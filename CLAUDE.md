@@ -14,6 +14,8 @@ El codigo nuevo va donde pertenece el concepto, no en el paquete donde esta el q
 
 Al terminar un cambio, decir el neto de lineas y que se reuso.
 
+Cuando se esta probando una idea, no se abandona ni se reemplaza por otra hasta agotar sus variantes. Cada complicacion se resuelve dentro de la idea, y "mi prueba tomo un atajo" no es "la idea falla". Cada informe dice que se probo, que fallo y por que, y que sigue dentro de la misma idea, con la lista de variantes probadas y pendientes. Cambiar de idea lo decide Fernando.
+
 
 
 Query Shape
