@@ -724,7 +724,7 @@ public class UnrolledRegisterBank extends RegisterBank {
 
     public void write(int value) {
       I = (value >>> 8) & 0xFF;
-      getLow().write(value);
+      getLow().write(value & 0xFF);
     }
 
     /** R counts on its own seven bits and never carries into I, so the pair moves when R does. */
