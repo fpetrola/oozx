@@ -69,6 +69,7 @@ a plugin's classes. → [Build a peripheral](Build-a-peripheral)
 | `WhatGameThisIs` | who says which game a file is, and shows what is known of it |
 | `AboutAGame` | a tile on a game's card: what you call it, how many there are for that game, and the page where they are seen and used. Pokes come this way |
 | `BesideTheGame` | something that travels next to a game's file. Spec256's colours are this |
+| `TheSameGameElsewhere` | who names the other copies of the same game on this machine that carry a kind of file, so colours found with one copy reach the others |
 
 **On the picture**
 

@@ -37,4 +37,14 @@ public interface FilesOfItsOwn {
   default java.util.Map<String, byte[]> files() {
     return java.util.Map.of();
   }
+
+  /**
+   * Told by whoever replays a recording on this machine, before it starts (true) and when it ends
+   * (false): while a replay runs, what this device keeps must not change under it.
+   * <p>
+   * It may be told true again while already replaying. It is told before the {@link #beside(String)}
+   * of the snapshot the replay starts from.
+   */
+  default void bySomeoneReplayingIt(boolean replaying) {
+  }
 }

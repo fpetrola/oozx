@@ -44,7 +44,7 @@ class AWayInSaysSoTest {
 
   @Test
   void theWaysInThisBuildHasCanBeAskedFor() {
-    for (Class<?> wayIn : new Class<?>[]{Extension.class, BesideTheGame.class}) {
+    for (Class<?> wayIn : new Class<?>[]{Extension.class, BesideTheGame.class, TheSameGameElsewhere.class}) {
       assertTrue(wayIn.isAnnotationPresent(RoleInterface.class), wayIn + " should be a way in");
       assertDoesNotThrow(() -> Plugins.found(wayIn), wayIn + " could not be asked for");
     }

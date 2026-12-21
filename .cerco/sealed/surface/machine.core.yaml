@@ -99,6 +99,10 @@ types:
       - "kindsBeside(java.io.File): java.util.List<String>"
       - "what(): String"
       - "whatIsBeside(String): String"
+  "com.fpetrola.oozx.plugins.TheSameGameElsewhere":
+    kind: interface
+    members:
+      - "with(String, String): List<String>"
   "com.fpetrola.oozx.speccy.machine.Paging128":
     kind: interface
     members:
@@ -248,6 +252,7 @@ types:
     kind: interface
     members:
       - "beside(String): void"
+      - "bySomeoneReplayingIt(boolean): void"
       - "files(): java.util.Map<String,byte[]>"
   "com.fpetrola.oozx.speccy.peripherals.Peripheral":
     kind: interface
