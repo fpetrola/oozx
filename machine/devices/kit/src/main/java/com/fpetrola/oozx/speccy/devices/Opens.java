@@ -17,6 +17,7 @@
 
 package com.fpetrola.oozx.speccy.devices;
 
+import com.fpetrola.oozx.games.TheGame;
 import java.io.File;
 
 /**
@@ -30,11 +31,11 @@ public interface Opens {
   void open(File file);
 
   /**
-   * The same, for a file the desk fetched rather than one picked off the disk: the address it
-   * came from and which file inside it this turned out to be, so it can be kept and found again.
+   * The same, with the game it is of; the file is the one of the game this player was found to open, {@code from} the
+   * address it came from, when it was fetched, and {@code entry} which file inside it this turned out to be.
    */
-  default void open(File file, String from, String entry) {
-    open(file);
+  default void open(TheGame game, File recognised, String from, String entry) {
+    open(recognised);
   }
 
   /** Nothing in it yet, so the next file can go here rather than in a second window. */

@@ -15,20 +15,17 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package com.fpetrola.oozx.speccy.devices;
 
-import com.fpetrola.oozx.speccy.config.OOZxConfiguration;
+package com.fpetrola.oozx.games;
 
-/**
- * A window that comes back where it was left: it says what to write down and reads it again.
- *
- * @deprecated the desk keeps where each window is, and the session what it has inside; this stays
- * while a published tool-games still implements it.
- */
-@Deprecated
-public interface KeepsItsPlace {
+import dev.crystal.plugins.api.RoleInterface;
+import java.nio.file.Path;
+import java.util.List;
 
-  OOZxConfiguration.WindowState saveWindowState();
+/** A file that carries others, a zip or a recording, understood by whoever takes out what it carries. */
+@RoleInterface
+public interface Carrier {
 
-  void restoreWindowState(OOZxConfiguration.WindowState state);
+  /** The files this one carries, taken out where they can be read, or an empty list when it is not one of its own. */
+  List<Path> takenOutOf(Path file);
 }

@@ -43,7 +43,17 @@ public interface SnapshotFile {
     /** Whether this is the format of that file. */
     boolean reads(File file);
 
-    SpectrumState load(File filename) throws SnapshotException;
+    SpectrumState load(byte[] content) throws SnapshotException;
+
+    default SpectrumState load(File file) throws SnapshotException {
+        try (java.io.InputStream in = new java.io.FileInputStream(file)) {
+            return load(in.readAllBytes());
+        } catch (java.io.FileNotFoundException missing) {
+            throw new SnapshotException("OPEN_FILE_ERROR", missing);
+        } catch (java.io.IOException unreadable) {
+            throw new SnapshotException("FILE_READ_ERROR", unreadable);
+        }
+    }
 
     boolean save(File filename, SpectrumState state) throws SnapshotException;
 

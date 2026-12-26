@@ -192,33 +192,7 @@ public class SnapshotZ80 implements SnapshotFile {
   }
 
   @Override
-  public SpectrumState load(File filename) throws SnapshotException {
-    spectrum = new SpectrumState();
-
-    try {
-      try {
-        fIn = new BufferedInputStream(new FileInputStream(filename));
-      } catch (FileNotFoundException ex) {
-        throw new SnapshotException("OPEN_FILE_ERROR", ex);
-      }
-
-      loadFromStream();
-
-    } catch (IOException ex) {
-      throw new SnapshotException("FILE_READ_ERROR", ex);
-    } finally {
-      try {
-        if (fIn != null)
-          fIn.close();
-      } catch (IOException ex) {
-        throw new SnapshotException("FILE_READ_ERROR", ex);
-      }
-    }
-
-    return spectrum;
-  }
-
-  public SpectrumState loadFromBytes(byte[] bytes) throws SnapshotException {
+  public SpectrumState load(byte[] bytes) throws SnapshotException {
     spectrum = new SpectrumState();
     fIn = new BufferedInputStream(new ByteArrayInputStream(bytes));
 
@@ -236,6 +210,12 @@ public class SnapshotZ80 implements SnapshotFile {
     }
 
     return spectrum;
+  }
+
+  /** The name this went by before every format took the content; published callers may still use it. */
+  @Deprecated
+  public SpectrumState loadFromBytes(byte[] bytes) throws SnapshotException {
+    return load(bytes);
   }
 
   public byte[] saveToBytes(SpectrumState state) throws SnapshotException {

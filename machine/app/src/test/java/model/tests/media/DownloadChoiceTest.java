@@ -17,6 +17,7 @@
 
 package model.tests.media;
 
+import com.fpetrola.oozx.games.Shelf;
 import dev.plugdesk.app.Configuration;
 import com.fpetrola.oozx.speccy.media.DownloadAndUnzip;
 import org.junit.jupiter.api.Test;
@@ -139,8 +140,8 @@ class DownloadChoiceTest {
     // the computer starts again. Two archives with a game.tap each also unpacked into the same
     // folder, so opening the second changed the first one's tape under it.
     Path archives = Files.createTempDirectory("archives");
-    Path one = new DownloadAndUnzip().unzip(zipWith(archives.resolve("one.zip"), "game.tap", 1).toUri().toString());
-    Path other = new DownloadAndUnzip().unzip(zipWith(archives.resolve("other.zip"), "game.tap", 2).toUri().toString());
+    Path one = Shelf.create().of(zipWith(archives.resolve("one.zip"), "game.tap", 1).toUri().toString()).fileHandedTo(file -> file);
+    Path other = Shelf.create().of(zipWith(archives.resolve("other.zip"), "game.tap", 2).toUri().toString()).fileHandedTo(file -> file);
     assertTrue(one.startsWith(Configuration.home().toPath()), "kept in " + one + ", which does not last");
     assertArrayEquals(new byte[]{1}, Files.readAllBytes(one), "the second archive's tape went over the first's");
     assertArrayEquals(new byte[]{2}, Files.readAllBytes(other));
@@ -151,7 +152,7 @@ class DownloadChoiceTest {
     // A folder named by a hash of the URL kept things apart and hid them: nobody could walk
     // ~/.oozx/downloads and find the tape they fetched last week. The address itself does both.
     Path archives = Files.createTempDirectory("archives");
-    Path tape = new DownloadAndUnzip().unzip(zipWith(archives.resolve("Big Brother.tzx.zip"), "game.tzx", 3).toUri().toString());
+    Path tape = Shelf.create().of(zipWith(archives.resolve("Big Brother.tzx.zip"), "game.tzx", 3).toUri().toString()).fileHandedTo(file -> file);
     assertEquals(Configuration.home().toPath().resolve("downloads").resolve("disk")
         .resolve(archives.toAbsolutePath().toString().substring(1)).resolve("Big Brother.tzx.zip").resolve("game.tzx"), tape);
     assertEquals(Path.of("zxinfo.dk", "media", "zxdb", "entries", "0030743", "BigBrother.z80.zip"),

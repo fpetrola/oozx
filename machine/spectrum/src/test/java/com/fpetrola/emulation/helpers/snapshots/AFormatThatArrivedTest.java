@@ -43,7 +43,7 @@ class AFormatThatArrivedTest {
       return SnapshotFile.named(file, ".nobody");
     }
 
-    public SpectrumState load(File file) {
+    public SpectrumState load(byte[] content) {
       return new SpectrumState();
     }
 

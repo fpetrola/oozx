@@ -4,37 +4,35 @@ types:
   "com.fpetrola.oozx.speccy.devices.AboutAGame":
     kind: interface
     members:
-      - "howMany(Desk.Game): int"
-      - "page(Desk.Game): JComponent"
+      - "howMany(TheGame.InTheCatalogue): int"
+      - "page(TheGame.InTheCatalogue, Optional<TheGame>): JComponent"
       - "what(): String"
   "com.fpetrola.oozx.speccy.devices.Desk":
     kind: interface
     members:
       - "bringBack(Session, List<WindowState>): void"
       - "choose(String): File"
+      - "choosePart(String, List<String>): String"
       - "configuration(): com.fpetrola.oozx.speccy.config.OOZxConfiguration"
       - "coreOf(java.awt.Component): com.fpetrola.oozx.speccy.peripherals.EmulatorCore"
       - "equipment(String): MachineFrame"
       - "equipmentOn(EmulatorWindow): java.util.Map<MachineFrame,String>"
+      - "gameOn(EmulatorWindow): java.util.Optional<TheGame>"
       - "isRunBy(Desk): void"
-      - "keep(Game): void"
+      - "keep(EmulatorWindow): void"
       - "keep(Session, JInternalFrame, File, int): WindowState"
       - "keep(Session, List<JInternalFrame>, File): List<WindowState>"
       - "keepRecording(String, String, String): void"
       - "machineFrom(File): EmulatorWindow"
       - "machines(): java.util.List<String>"
-      - "nameOf(JInternalFrame): String"
-      - "open(Game, Runnable): void"
       - "open(String): void"
+      - "open(TheGame, Runnable): void"
       - "openMachineFor(File, MachineFrame): void"
       - "openRecording(MachineFrame): void"
-      - "openSaved(String, String): void"
+      - "openSaved(com.fpetrola.oozx.speccy.config.OOZxConfiguration.SnapshotHistoryEntry): void"
       - "place(javax.swing.JInternalFrame): void"
-      - "play(String, String): void"
-      - "play(String, String, String): void"
       - "rememberScreen(String, String): void"
       - "show(com.fpetrola.oozx.Speccy, String, MachineFrame): EmulatorWindow"
-      - "showDetails(Game): void"
       - "theOne(): Desk"
       - "window(String): JInternalFrame"
   "com.fpetrola.oozx.speccy.devices.DeskEquipment":
@@ -44,7 +42,6 @@ types:
   "com.fpetrola.oozx.speccy.devices.EmulatorWindow":
     kind: interface
     members:
-      - "game(): Desk.Game"
       - "machine(): Speccy"
   "com.fpetrola.oozx.speccy.devices.Equipment":
     kind: interface
@@ -55,11 +52,6 @@ types:
       - "usedBy(com.fpetrola.oozx.Speccy): boolean"
   "com.fpetrola.oozx.speccy.devices.Explains":
     kind: interface
-  "com.fpetrola.oozx.speccy.devices.KeepsItsPlace":
-    kind: interface
-    members:
-      - "restoreWindowState(OOZxConfiguration.WindowState): void"
-      - "saveWindowState(): OOZxConfiguration.WindowState"
   "com.fpetrola.oozx.speccy.devices.LabelledRows":
     kind: interface
     members:
@@ -86,7 +78,7 @@ types:
       - "entryInside(): String"
       - "label(): String"
       - "open(File): void"
-      - "open(File, String, String): void"
+      - "open(TheGame, File, String, String): void"
   "com.fpetrola.oozx.speccy.devices.Session":
     kind: interface
     members:
@@ -98,8 +90,8 @@ types:
   "com.fpetrola.oozx.speccy.devices.WhatGameThisIs":
     kind: interface
     members:
-      - "gameIn(String): Desk.Game"
-      - "show(Desk.Game): void"
+      - "gameIn(TheGame): Optional<TheGame.InTheCatalogue>"
+      - "show(TheGame): void"
   "com.fpetrola.oozx.speccy.peripherals.EmulatorCore":
     kind: interface
     members:

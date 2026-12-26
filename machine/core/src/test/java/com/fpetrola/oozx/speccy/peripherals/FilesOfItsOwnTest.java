@@ -19,6 +19,7 @@ package com.fpetrola.oozx.speccy.peripherals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.fpetrola.oozx.games.Shelf;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -27,11 +28,11 @@ class FilesOfItsOwnTest {
 
   @Test
   void bySomeoneReplayingItDoesNothingUnlessTheDeviceCares() {
-    FilesOfItsOwn device = url -> { };
+    FilesOfItsOwn device = game -> { };
     assertDoesNotThrow(() -> {
       device.bySomeoneReplayingIt(true);
       device.bySomeoneReplayingIt(true);
-      device.beside("/games/exolon.sna");
+      device.beside(Shelf.create().of("/games/exolon.sna"));
       device.bySomeoneReplayingIt(false);
     });
     assertEquals(Map.of(), device.files());

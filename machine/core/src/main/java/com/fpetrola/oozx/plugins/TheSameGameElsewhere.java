@@ -18,13 +18,14 @@
 package com.fpetrola.oozx.plugins;
 
 import dev.crystal.plugins.api.RoleInterface;
+import com.fpetrola.oozx.games.TheGame;
 import java.util.List;
 
 /**
  * Other copies of the same game on this machine, found by whoever knows what each file is.
  * <p>
- * Asked by file and by kind ("gfx"), answered with files: whoever asks reads what is beside or
- * inside each one itself, so the one answering never keeps colours nor needs to know what they are.
+ * Asked by game and by kind, answered with files: whoever asks reads what is beside or
+ * inside each one itself, so the one answering never keeps what it finds nor needs to know what it is.
  */
 @RoleInterface
 public interface TheSameGameElsewhere {
@@ -32,15 +33,12 @@ public interface TheSameGameElsewhere {
   /**
    * Other files on this machine that are the same game as this one and have that kind beside them or inside.
    * <p>
-   * {@code game} is the path of a file on this machine, not a catalogue id; {@code kind} is a file
-   * ending, lower case and without the dot ({@code "gfx"}). The answer is paths of files that exist
-   * now, usable the same way as {@code game}, never {@code game} itself, and never null: an empty
-   * list when the game is not known or no copy has that kind. Best first, but the order is only a
-   * suggestion: whoever asks merges and drops repeats across everyone who answers.
+   * {@code kind} is a file ending, lower case and without the dot. The answer is paths of files that exist now, never
+   * the ones the game came from, and never null: an empty list when the game is not known or no copy has that kind.
+   * Best first, but the order is only a suggestion: whoever asks merges and drops repeats across everyone who answers.
    * <p>
    * It may identify files by their content, so it can be slow: it is asked from the thread that
    * loads the game, and whoever answers must be safe off the Swing thread.
    */
-  List<String> with(String game, String kind);
-
+  List<String> with(TheGame game, String kind);
 }

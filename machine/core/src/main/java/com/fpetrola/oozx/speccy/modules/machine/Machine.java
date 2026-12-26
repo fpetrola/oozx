@@ -152,7 +152,7 @@ public class Machine implements com.fpetrola.oozx.speccy.parts.Visitable {
   }
 
   private void selectMachine(Spectrum machine) {
-
+    machineChangeListeners.forEach(MachineChangeListener::aboutToChange);
     // Must be the new machine's own event: reusing the old one made a switched-to Pentagon
     // still run and count frames on the 48K's frame length.
     Task endOfFrame = machine.endOfFrame();
@@ -181,7 +181,7 @@ public class Machine implements com.fpetrola.oozx.speccy.parts.Visitable {
   }
 
   public void reset(boolean hardReset) {
-
+    machineChangeListeners.forEach(MachineChangeListener::aboutToChange);
     setVariableTimings(current);
 
     current.reset();

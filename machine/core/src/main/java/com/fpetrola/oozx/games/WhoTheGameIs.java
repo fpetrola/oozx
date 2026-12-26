@@ -15,14 +15,17 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package com.fpetrola.oozx.speccy.desktop;
 
-import com.fpetrola.oozx.speccy.devices.Opens;
+package com.fpetrola.oozx.games;
 
-/** What a chosen recording is: the file to play, and what it lasts as - a URL or a zip plus the entry inside it. */
-record Chosen(java.io.File file, String source, String entry) {
-  /** Into that player, keeping where it came from. */
-  void playIn(Opens player) {
-    player.open(file, source, entry);
-  }
+import dev.crystal.plugins.api.RoleInterface;
+import java.nio.file.Path;
+import java.util.Optional;
+
+/** Whoever recognises games, a catalogue: the id it gives a file is what the game's data is kept by. */
+@RoleInterface
+public interface WhoTheGameIs {
+
+  /** The catalogue's id of the game in this file, or empty when it is not recognised. */
+  Optional<String> keyOf(Path file);
 }

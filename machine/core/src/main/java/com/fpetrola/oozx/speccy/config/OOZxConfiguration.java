@@ -17,30 +17,26 @@
 
 package com.fpetrola.oozx.speccy.config;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.fpetrola.oozx.games.*;
 import dev.plugdesk.app.Configuration;
 import dev.plugdesk.app.Section;
 
 import java.beans.Transient;
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Section(value = "desktop", wasTheWholeFile = true)
-public class OOZxConfiguration implements Configuration.Saves {
-  /**
-   * Where a file chooser last was. Null until one has been, and answered as the home directory,
-   * which is not a default a configuration file should carry: it is a fact about the machine it
-   * was written on, and a file that carries it is a file that cannot be copied to another.
-   */
+public class OOZxConfiguration implements Configuration.Saves, KeepsGames {
+  /** Null until a chooser has been somewhere: the home directory is a fact about this machine, not one to write down. */
   @JsonProperty
   private String lastOpenDirectory;
   @JsonProperty
@@ -57,19 +53,10 @@ public class OOZxConfiguration implements Configuration.Saves {
   private List<String> skippedFolders = new ArrayList<>();
   /** The theme chosen from the Look&Feel menu, by its name, or null for whatever starts up. */
   private String lookAndFeel;
-  /**
-   * What a newly opened emulator starts its picture with, by knob key. Kept as plain text so a
-   * file written by another version still opens: an unknown key is ignored and a missing one
-   * leaves that knob alone.
-   */
+  /** Plain text by knob key, so a file of another version still opens. */
   private Map<String, String> screenDefaults = new LinkedHashMap<>();
   private boolean turboByDefault;
-  /** The processor a machine starts on, by name, or null for whichever one this build prefers. */
-  /**
-   * Looks someone saved, by name. A map of plain text rather than the profile objects
-   * themselves, for the same reason the defaults are: the file is read by versions that did not
-   * write it, and a knob that has been renamed should cost that knob and not the whole profile.
-   */
+  /** Saved looks by name, as plain text: a renamed knob costs that knob and not the profile. */
   private Map<String, Map<String, String>> keptScreenProfiles = new LinkedHashMap<>();
   private List<WindowState> openWindows = new ArrayList<>();
   private WindowState mainWindowState;
@@ -78,13 +65,7 @@ public class OOZxConfiguration implements Configuration.Saves {
   private static final int MAX_RECENT_FILES = 10;
   private static final int MAX_SNAPSHOT_HISTORY = 20;
 
-  /**
-   * Unknown fields are ignored rather than refused. A configuration file outlives the versions
-   * that write it: a setting dropped from the code would otherwise make the whole file
-   * unreadable, and because load() treats that as an ordinary read failure the emulator would
-   * start with an empty configuration — losing the favourites, the recent files and the window
-   * positions to say nothing of the setting that was removed.
-   */
+  /** Unknown fields are ignored: refusing them would start with an empty configuration and lose everything kept. */
   private static final ObjectMapper mapper = new ObjectMapper()
       .configure(com.fasterxml.jackson.databind.DeserializationFeature
           .FAIL_ON_UNKNOWN_PROPERTIES, false);
@@ -92,21 +73,12 @@ public class OOZxConfiguration implements Configuration.Saves {
   private Runnable onHistoryChanged;
   private Runnable onFavoritesChanged = () -> { };
 
-  public OOZxConfiguration() {
-  }
-
-  /**
-   * Reads one from text with the same mapper the file goes through, so what a test proves about
-   * an older file is true of the real thing rather than of a mapper the test made itself.
-   */
+  /** Read with the mapper the file goes through, so a test of an older file proves the real thing. */
   public static OOZxConfiguration read(String json) throws IOException {
     return mapper.readValue(json, OOZxConfiguration.class);
   }
 
-  /**
-   * Where this section came from, so that saving it saves the file it is one section of rather
-   * than the whole file it used to be. Set when the machine's configuration hands it out.
-   */
+  /** Where this section came from, so that saving it saves that file. */
   @JsonIgnore
   public Configuration configuration;
 
@@ -199,9 +171,7 @@ public class OOZxConfiguration implements Configuration.Saves {
 
   /** Keeps one entry per folder, and drops one that is inside another already being looked at. */
   public boolean addGameFolder(String folder) {
-    if (gameFolders.stream().anyMatch(kept -> folder.equals(kept) || folder.startsWith(kept + File.separator))) {
-      return false;
-    }
+    if (gameFolders.stream().anyMatch(kept -> folder.equals(kept) || folder.startsWith(kept + File.separator))) return false;
     gameFolders.removeIf(kept -> kept.startsWith(folder + File.separator));
     gameFolders.add(folder);
     save();
@@ -242,23 +212,56 @@ public class OOZxConfiguration implements Configuration.Saves {
     this.favorites = favorites;
   }
 
-  /** Keeps one entry per source, so favouriting the same game twice does not list it twice. */
+  /** Keeps one entry per source and part; by the source alone, every part of it counts. */
   public boolean addFavorite(Favorite favorite) {
-    if (favorites.stream().anyMatch(f -> f.getSource().equals(favorite.getSource()))) return false;
+    if (favorites.stream().anyMatch(favorite::opensTheSameAs)) return false;
     favorites.add(favorite);
-    save();
-    onFavoritesChanged.run();
+    favoritesChanged();
     return true;
   }
 
-  public void removeFavorite(String source) {
-    favorites.removeIf(f -> f.getSource().equals(source));
+  private void favoritesChanged() {
     save();
     onFavoritesChanged.run();
   }
 
-  public boolean isFavorite(String source) {
-    return source != null && favorites.stream().anyMatch(f -> f.getSource().equals(source));
+  @Override
+  public boolean keep(TheGame game, String title) {
+    Optional<TheGame.InTheCatalogue> known = game.inTheCatalogue();
+    Favorite favorite = new Favorite(game.origin(), title, "GAME",
+        known.map(TheGame.InTheCatalogue::id).orElse(null), game.part().orElse(null));
+    favorite.machine = game.machine().orElse(null);
+    return keepOrTeach(favorite, known.map(TheGame.InTheCatalogue::title).orElse(null));
+  }
+
+  @Override
+  public boolean keeps(KeptGame kept) {
+    return favorites.stream().anyMatch(asFavorite(kept)::opensTheSameAs);
+  }
+
+  @Override
+  public boolean keep(KeptGame kept) {
+    Favorite favorite = asFavorite(kept);
+    return keepOrTeach(favorite, favorite.gameId == null ? null : favorite.title);
+  }
+
+  private boolean keepOrTeach(Favorite favorite, String catalogueTitle) {
+    if (addFavorite(favorite)) return true;
+    favorites.stream().filter(favorite::opensTheSameAs).findFirst()
+        .filter(already -> already.learns(favorite, catalogueTitle)).ifPresent(learnt -> favoritesChanged());
+    return false;
+  }
+
+  @Override
+  public void forget(KeptGame kept) {
+    if (favorites.removeIf(asFavorite(kept)::opensTheSameAs)) favoritesChanged();
+  }
+
+  /** Read as it is written, where an entry of the history names what a favourite names: no asking what it is. */
+  private static Favorite asFavorite(KeptGame kept) {
+    Favorite same = mapper.convertValue(kept, Favorite.class);
+    Objects.requireNonNull(same.source, "nothing to open in " + kept);
+    return same;
   }
 
   public List<String> getRecentFiles() {
@@ -309,66 +312,43 @@ public class OOZxConfiguration implements Configuration.Saves {
     this.onHistoryChanged = callback;
   }
 
-  public void addToSnapshotHistory(String filePath, String gameName, String initialStateData) {
-    String key = new File(filePath).getAbsolutePath();
-    String stateId = saveSnapshot(initialStateData);
+  @Override
+  public void played(TheGame game, String title) {
+    SnapshotHistoryEntry entry = new SnapshotHistoryEntry(title, game.origin(), System.currentTimeMillis());
+    entry.gameId = game.inTheCatalogue().map(TheGame.InTheCatalogue::id).orElse(null);
+    entry.machine = game.machine().orElse(null);
+    entry.part = game.part().orElse(null);
+    note(entry);
+  }
 
-    SnapshotHistoryEntry entry = new SnapshotHistoryEntry(gameName, filePath, System.currentTimeMillis(), stateId);
+  /** One entry per file, the last noted at the end: the first one is the one dropped. */
+  private void note(SnapshotHistoryEntry entry) {
+    String key = new File(entry.getFilePath()).getAbsolutePath();
+    snapshotHistory.remove(key);
     snapshotHistory.put(key, entry);
 
     if (snapshotHistory.size() > MAX_SNAPSHOT_HISTORY) {
-      String oldestKey = snapshotHistory.keySet().iterator().next();
-      SnapshotHistoryEntry oldEntry = snapshotHistory.remove(oldestKey);
-      if (oldEntry.getInitialStateId() != null) {
-        snapshots.remove(oldEntry.getInitialStateId());
-      }
+      snapshotHistory.remove(snapshotHistory.keySet().iterator().next());
     }
     save();
 
-    if (onHistoryChanged != null) {
-      onHistoryChanged.run();
-    }
-  }
-
-  public void addToSnapshotHistory(String filePath, String gameName) {
-    addToSnapshotHistory(filePath, gameName, null);
+    if (onHistoryChanged != null) onHistoryChanged.run();
   }
 
   /** Runs before every save so a file removed elsewhere does not linger in the snapshot map forever. */
   private void cleanOrphanSnapshots() {
-    java.util.Set<String> referencedIds = new java.util.HashSet<>();
-
-    for (SnapshotHistoryEntry entry : snapshotHistory.values()) {
-      if (entry.getInitialStateId() != null) {
-        referencedIds.add(entry.getInitialStateId());
-      }
-    }
-
-    for (WindowState window : openWindows) {
-      if (window.getSnapshotId() != null) {
-        referencedIds.add(window.getSnapshotId());
-      }
-    }
-
-    java.util.Set<String> orphanIds = new java.util.HashSet<>(snapshots.keySet());
-    orphanIds.removeAll(referencedIds);
-
-    for (String orphanId : orphanIds) {
-      snapshots.remove(orphanId);
-    }
-  }
-
-  public String saveSnapshot(String snapshotData) {
-    String snapshotId = "snapshot_" + UUID.randomUUID().toString();
-    snapshots.put(snapshotId, snapshotData);
-    return snapshotId;
+    snapshots.keySet().retainAll(Stream.concat(snapshotHistory.values().stream().map(SnapshotHistoryEntry::getInitialStateId),
+        openWindows.stream().map(WindowState::getSnapshotId)).filter(Objects::nonNull).collect(Collectors.toSet()));
   }
 
   public String getSnapshot(String snapshotId) {
     return snapshots.get(snapshotId);
   }
 
-  public static class SnapshotHistoryEntry {
+  public static class SnapshotHistoryEntry implements KeptGame {
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String gameId, machine, part;
     private String gameName;
     private String filePath;
     private long loadedTime;
@@ -378,9 +358,7 @@ public class OOZxConfiguration implements Configuration.Saves {
     }
 
     public SnapshotHistoryEntry(String gameName, String filePath, long loadedTime) {
-      this.gameName = gameName;
-      this.filePath = filePath;
-      this.loadedTime = loadedTime;
+      this(gameName, filePath, loadedTime, null);
     }
 
     public SnapshotHistoryEntry(String gameName, String filePath, long loadedTime, String initialStateId) {
@@ -422,38 +400,40 @@ public class OOZxConfiguration implements Configuration.Saves {
       this.initialStateId = initialStateId;
     }
 
+    @Override
+    public TheGame on(Shelf shelf, Function<List<String>, String> ask) {
+      return asFavorite(this).on(shelf, ask);
+    }
+
+    @Override
+    public KeptGame onMachine(String machine) {
+      return asFavorite(this).onMachine(machine);
+    }
+
     @Transient
     public String getDisplayName() {
       return gameName + " (" + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date(loadedTime)) + ")";
     }
   }
 
-  @JsonPropertyOrder({
-      "type", "x", "y", "width", "height", "zOrder",
-      "filePath", "snapshotName", "searchQuery", "turboMode", "muted", "paused",
-      "snapshotId", "appliedPokes"
-  })
-  /**
-   * A game kept to play again, and enough to play it with.
-   * <p>
-   * The source is whatever the launcher already knows how to open: a URL or a local path, a
-   * tape, a snapshot or a recording. Storing that rather than the game's page is the difference
-   * between an entry that can be launched and one that can only be looked at.
-   */
-  public static class Favorite {
+  /** A game kept to play again: what the launcher opens, a URL or a path, rather than the page of the game. */
+  public static class Favorite implements KeptGame {
     /** What the launcher opens: a URL or a local path. */
+    @JsonAlias("filePath")
     private String source;
+    @JsonAlias("gameName")
     private String title;
     /** GAME goes to the emulator, RECORDING to the RZX player. */
     private String kind = "GAME";
     /** The ZXInfo id when it came from a search, so the entry can be looked up again. */
     private String gameId;
-    /**
-     * Which file inside the archive was the one played, when the source is a zip. Recordings
-     * often come several to a file, and without this a favourite would come back asking again
-     * which part was meant — or silently opening a different one.
-     */
+    /** The file inside the zip that was played, when there were several. */
+    @JsonAlias("part")
     private String entry;
+    /** The emulator's name of the machine the catalogue says it is for. */
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String machine;
 
     public Favorite() {
     }
@@ -470,13 +450,36 @@ public class OOZxConfiguration implements Configuration.Saves {
       this.entry = entry;
     }
 
-    /**
-     * Not a property: it reads the kind rather than holding anything, and Jackson would write
-     * it out as one and then refuse to read the file back, having no setter to put it in.
-     */
+    /** Not a property: written out, it could not be read back. */
     @JsonIgnore
     public boolean isRecording() {
       return "RECORDING".equals(kind);
+    }
+
+    @Override
+    public TheGame on(Shelf shelf, Function<List<String>, String> ask) {
+      Function<List<String>, String> which = parts -> entry != null && parts.contains(entry) ? entry : ask.apply(parts);
+      return (gameId == null ? shelf.of(source, which)
+          : shelf.of(source, which, TheGame.InTheCatalogue.of(gameId, title, Optional.ofNullable(machine)))).onMachine(machine);
+    }
+
+    @Override
+    public KeptGame onMachine(String machine) {
+      Favorite same = asFavorite(this);
+      same.machine = machine;
+      return same;
+    }
+
+    private boolean opensTheSameAs(Favorite other) {
+      return source.equals(other.source) && Objects.equals(entry, other.entry);
+    }
+
+    private boolean learns(Favorite other, String catalogueTitle) {
+      List<String> before = Arrays.asList(gameId, title, machine);
+      gameId = Objects.toString(other.gameId, gameId);
+      title = Objects.toString(catalogueTitle, title);
+      machine = Objects.toString(other.machine, machine);
+      return !before.equals(Arrays.asList(gameId, title, machine));
     }
 
     public String getSource() {
@@ -526,15 +529,8 @@ public class OOZxConfiguration implements Configuration.Saves {
     private int y;
     private int width;
     private int height;
-    private int zOrder;
     private String filePath;
-    private String snapshotName;
-    private String searchQuery;
-    private boolean turboMode;
-    private boolean muted;
-    private boolean paused;
     private String snapshotId;
-    private List<PokModState> appliedPokes = new ArrayList<>();
     /** What the session says the window is and has inside, which the desk keeps without reading. */
     private Map<String, String> inside;
     /** Maximised or minimised, over the place above, which is where it goes back to. */
@@ -616,14 +612,6 @@ public class OOZxConfiguration implements Configuration.Saves {
       this.height = height;
     }
 
-    public int getZOrder() {
-      return zOrder;
-    }
-
-    public void setZOrder(int zOrder) {
-      this.zOrder = zOrder;
-    }
-
     public String getFilePath() {
       return filePath;
     }
@@ -632,181 +620,12 @@ public class OOZxConfiguration implements Configuration.Saves {
       this.filePath = filePath;
     }
 
-    public String getSnapshotName() {
-      return snapshotName;
-    }
-
-    public void setSnapshotName(String snapshotName) {
-      this.snapshotName = snapshotName;
-    }
-
-    public String getSearchQuery() {
-      return searchQuery;
-    }
-
-    public void setSearchQuery(String searchQuery) {
-      this.searchQuery = searchQuery;
-    }
-
-    public boolean isTurboMode() {
-      return turboMode;
-    }
-
-    public void setTurboMode(boolean turboMode) {
-      this.turboMode = turboMode;
-    }
-
-    public boolean isMuted() {
-      return muted;
-    }
-
-    public void setMuted(boolean muted) {
-      this.muted = muted;
-    }
-
-    public boolean isPaused() {
-      return paused;
-    }
-
-    public void setPaused(boolean paused) {
-      this.paused = paused;
-    }
-
     public String getSnapshotId() {
       return snapshotId;
     }
 
     public void setSnapshotId(String snapshotId) {
       this.snapshotId = snapshotId;
-    }
-
-    public List<PokModState> getAppliedPokes() {
-      return appliedPokes;
-    }
-
-    public void setAppliedPokes(List<PokModState> appliedPokes) {
-      this.appliedPokes = appliedPokes;
-    }
-  }
-
-  /** A poke mod, kept in a form Jackson can write and read back to reverse it later. */
-  public static class PokModState {
-    private String name;
-    private String rawInstruction;
-    private String pokFileName;
-    private String gameName;
-    private String instructionType;
-    private String description;
-    private Integer previousValue;
-    private Integer previousBank;
-    private Integer previousAddress;
-
-    public PokModState() {
-    }
-
-    public PokModState(String name, String rawInstruction) {
-      this.name = name;
-      this.rawInstruction = rawInstruction;
-    }
-
-    public PokModState(String name, String rawInstruction, String pokFileName, String gameName, 
-                       String instructionType, String description) {
-      this.name = name;
-      this.rawInstruction = rawInstruction;
-      this.pokFileName = pokFileName;
-      this.gameName = gameName;
-      this.instructionType = instructionType;
-      this.description = description;
-    }
-
-    public PokModState(String name, String rawInstruction, String pokFileName, String gameName, 
-                       String instructionType, String description, Integer previousValue,
-                       Integer previousBank, Integer previousAddress) {
-      this(name, rawInstruction, pokFileName, gameName, instructionType, description);
-      this.previousValue = previousValue;
-      this.previousBank = previousBank;
-      this.previousAddress = previousAddress;
-    }
-
-    public String getName() {
-      return name;
-    }
-
-    public void setName(String name) {
-      this.name = name;
-    }
-
-    public String getRawInstruction() {
-      return rawInstruction;
-    }
-
-    public void setRawInstruction(String rawInstruction) {
-      this.rawInstruction = rawInstruction;
-    }
-
-    public String getPokFileName() {
-      return pokFileName;
-    }
-
-    public void setPokFileName(String pokFileName) {
-      this.pokFileName = pokFileName;
-    }
-
-    public String getGameName() {
-      return gameName;
-    }
-
-    public void setGameName(String gameName) {
-      this.gameName = gameName;
-    }
-
-    public String getInstructionType() {
-      return instructionType;
-    }
-
-    public void setInstructionType(String instructionType) {
-      this.instructionType = instructionType;
-    }
-
-    public String getDescription() {
-      return description;
-    }
-
-    public void setDescription(String description) {
-      this.description = description;
-    }
-
-    public Integer getPreviousValue() {
-      return previousValue;
-    }
-
-    public void setPreviousValue(Integer previousValue) {
-      this.previousValue = previousValue;
-    }
-
-    public Integer getPreviousBank() {
-      return previousBank;
-    }
-
-    public void setPreviousBank(Integer previousBank) {
-      this.previousBank = previousBank;
-    }
-
-    public Integer getPreviousAddress() {
-      return previousAddress;
-    }
-
-    public void setPreviousAddress(Integer previousAddress) {
-      this.previousAddress = previousAddress;
-    }
-
-    @Override
-    public String toString() {
-      return "PokModState{" +
-          "name='" + name + '\'' +
-          ", instructionType='" + instructionType + '\'' +
-          ", pokFileName='" + pokFileName + '\'' +
-          '}';
     }
   }
 }

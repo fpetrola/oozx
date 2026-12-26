@@ -262,11 +262,6 @@ public class SpeccyEmulatorCore extends MockEmulatorCore {
     Snapshots.of(speccy).save(filePath);
   }
 
-  @Override
-  public String packedState() {
-    return Snapshots.of(speccy).packed();
-  }
-
   /** What this one does about what it is told, which the window does not have to know. */
   {
     addEmulatorListener(new EmulatorListener() {

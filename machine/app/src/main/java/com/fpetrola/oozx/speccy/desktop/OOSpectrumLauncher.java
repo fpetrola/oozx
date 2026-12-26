@@ -17,6 +17,8 @@
 
 package com.fpetrola.oozx.speccy.desktop;
 
+import com.fpetrola.oozx.games.Shelf;
+import com.fpetrola.oozx.games.TheGame;
 import javax.swing.SwingUtilities;
 
 import com.fpetrola.oozx.speccy.modules.snapshot.Snapshots;
@@ -28,6 +30,8 @@ import com.fpetrola.oozx.speccy.peripherals.EmulatorCore;
 
 import java.io.File;
 import java.nio.file.Path;
+import java.util.Optional;
+import com.fpetrola.oozx.speccy.modules.machine.Machine;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.function.Function;
 
@@ -64,28 +68,25 @@ public class OOSpectrumLauncher {
 
     Function<String, EmulatorCore> mockCoreState =
         session -> known.apply(createSpeccy2(session));
-    ZXSpectrumDesktopApp zxSpectrumDesktopApp = new ZXSpectrumDesktopApp((filename, chosenMachine) -> {
-      Speccy speccy;
-      String string = null;
+    ZXSpectrumDesktopApp zxSpectrumDesktopApp = new ZXSpectrumDesktopApp(mockCoreState, (game, chosenMachine) -> {
+      // Nothing asked for: a machine at the BASIC prompt, which is what "New Machine" means.
+      if (game == null) return known.apply(createBareSpeccy(chosenMachine));
 
-      if (filename == null || filename.isBlank()) {
-        // Nothing asked for: a machine at the BASIC prompt, which is what "New Machine" means.
-        speccy = createBareSpeccy(chosenMachine);
-      } else {
-        string = filename;
-        speccy = createSpeccy(string, chosenMachine);
-      }
-
-      EmulatorCore mockCore = known.apply(speccy);
-      if (string != null) {
-        mockCore.setFilename(string);
-      }
+      EmulatorCore mockCore = known.apply(createSpeccy(game, chosenMachine));
+      mockCore.setFilename(game.fileHandedTo(Path::toString));
       return mockCore;
-    }, mockCoreState);
+    });
 
     appHolder[0] = zxSpectrumDesktopApp;
     zxSpectrumDesktopApp.comeBack();
     inItsWindow(zxSpectrumDesktopApp, toOpen);
+  }
+
+  private static java.util.function.Consumer<File> arrivingAt(ZXSpectrumDesktopApp desk) {
+    return file -> {
+      if (somethingOpens(file)) desk.loadInNewEmulator(file.getPath());
+      else desk.open(file.getPath());
+    };
   }
 
   /**
@@ -96,10 +97,11 @@ public class OOSpectrumLauncher {
    */
   private static void inItsWindow(ZXSpectrumDesktopApp desk, String[] toOpen) {
     java.util.function.Consumer<File> arrived = file -> {
-      // A game that arrives is to be played, so it gets a machine; a recording or a zip goes where the menu sends it.
-      if (file.getName().toLowerCase().matches(".*\\.(rzx|zip)")) desk.open(file.getPath());
-      else desk.loadInNewEmulator(file.getPath());
-      desk.showDetails(new com.fpetrola.oozx.speccy.devices.Desk.Game(file.getPath(), null, null, null));
+      arrivingAt(desk).accept(file);
+      java.util.Optional.ofNullable(WhatIsPluggedIn.theOne().aboutGames()).ifPresentOrElse(
+          knows -> knows.show(Shelf.create().of(file.getPath())),
+          () -> dev.plugdesk.app.TellsThePerson.thisBuildCannot("nada en este emulador sabe de juegos, asi que no hay"
+              + " detalles que mostrar de " + file.getName() + ".", "games"));
     };
     dev.plugdesk.desk.DeskWindow.dropping(desk, arrived);
     dev.plugdesk.desk.DeskWindow.open(dev.plugdesk.app.Application.it().said("title"), desk, desk.menus(), desk::keepTheSession);
@@ -114,7 +116,7 @@ public class OOSpectrumLauncher {
     Speccy speccy = Speccy.create();
     speccy.speed.emulation = Speed.REAL_TIME;
     speccy.init();
-    becomeTheMachineItWants(speccy, null, null, chosenMachine);
+    becomeTheMachineItWants(speccy.machine, Optional.ofNullable(chosenMachine));
     extracted(speccy);
     return speccy;
   }
@@ -131,15 +133,20 @@ public class OOSpectrumLauncher {
    * what a tape is.
    */
   public Speccy createSpeccy(String filename, String chosenMachine) {
+    return createSpeccy(Shelf.create().of(filename), chosenMachine);
+  }
+
+  private Speccy createSpeccy(TheGame game, String chosenMachine) {
+    File file = game.fileHandedTo(Path::toFile);
     Speccy speccy = Speccy.create();
-    File file = new File(filename);
     StartsAMachineOn opener = whoStartsOn(file);
 
     speccy.speed.emulation = Speed.REAL_TIME;
     speccy.init();
-    becomeTheMachineItWants(speccy, file, opener, chosenMachine);
+    becomeTheMachineItWants(speccy.machine, Optional.ofNullable(chosenMachine)
+        .or(() -> Optional.ofNullable(opener).flatMap(starter -> starter.machineFor(game))));
     if (opener == null) nothingHereOpensThat(file);
-    going = opener == null ? null : opener.start(speccy, file);
+    going = opener == null ? null : opener.start(speccy, game);
 
     extracted(speccy);
 
@@ -195,17 +202,11 @@ public class OOSpectrumLauncher {
    * can be that machine at all is a question for whoever is watching, which is why it is asked
    * here and not by the file.
    */
-  private void becomeTheMachineItWants(Speccy speccy, File file, StartsAMachineOn opener,
-                                       String chosenMachine) {
-    String wanted = chosenMachine != null ? chosenMachine
-        : opener == null ? null : opener.machineFor(file);
-    if (wanted == null) {
-      return;
-    }
-    speccy.machine.model(wanted).ifPresent(type -> {
+  private void becomeTheMachineItWants(Machine machine, Optional<String> wanted) {
+    wanted.flatMap(machine::model).ifPresent(type -> {
       if (!dev.plugdesk.app.Configuration.shared().of(com.fpetrola.oozx.config.RomFiles.class).readyFor(type)) return;
-      speccy.machine.selectDefault();
-      speccy.machine.select(type);
+      machine.selectDefault();
+      machine.select(type);
     });
   }
 

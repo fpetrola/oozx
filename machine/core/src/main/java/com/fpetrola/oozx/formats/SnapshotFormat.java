@@ -83,8 +83,8 @@ public interface SnapshotFormat {
 
   /**
    * What the file carries beside the machine, each under the name it has there, so that whoever
-   * uses it needs to know nothing of the format: in an EZX, what a game otherwise keeps in files
-   * beside it ("gfx", "cfg"); in an SZX, the blocks it does not read itself.
+   * uses it needs to know nothing of the format: what a game otherwise keeps in files beside it,
+   * or the blocks the format does not read itself.
    */
   default java.util.Map<String, byte[]> carried(byte[] file) {
     return java.util.Map.of();

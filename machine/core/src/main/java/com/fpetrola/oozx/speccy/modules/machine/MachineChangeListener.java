@@ -21,4 +21,8 @@ import com.fpetrola.oozx.speccy.machine.SpectrumMachine;
 
 public interface MachineChangeListener {
   void machineChanged(SpectrumMachine newMachine);
+
+  /** It is still what it was, on its own thread: a reset or another model comes next. */
+  default void aboutToChange() {
+  }
 }

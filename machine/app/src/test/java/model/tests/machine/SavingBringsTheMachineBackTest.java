@@ -18,6 +18,8 @@
 package model.tests.machine;
 
 import com.fpetrola.oozx.Speccy;
+import com.fpetrola.oozx.speccy.machine.SpectrumMachine;
+import com.fpetrola.oozx.speccy.modules.machine.MachineChangeListener;
 import com.fpetrola.oozx.speccy.modules.snapshot.Snapshots;
 import com.fpetrola.oozx.speccy.modules.z80.SpectrumZ80Clock;
 import com.fpetrola.oozx.speccy.modules.sound.SoundCard;
@@ -27,6 +29,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -78,5 +82,29 @@ class SavingBringsTheMachineBackTest {
 
     assertEquals(0x5A, reopened.memory.peek(16384 + 100) & 0xFF,
         "the machine that came back is not the machine that was written");
+  }
+
+  @Test
+  void whoKeepsAMachineIsToldBeforeItIsResetOrItsModelChosen() {
+    Speccy speccy = machine();
+    List<String> told = new ArrayList<>();
+    speccy.machine.addMachineChangeListener(new MachineChangeListener() {
+      public void aboutToChange() {
+        told.add(speccy.machine.current.getName() + " " + speccy.cpu.getOoz80().getState().getPc().read());
+      }
+
+      public void machineChanged(SpectrumMachine newMachine) {
+      }
+    });
+    String before = speccy.machine.current.getName();
+
+    speccy.cpu.getOoz80().getState().getPc().write(0x8123);
+    speccy.machine.reset(true);
+    assertEquals(before + " " + 0x8123, told.get(0));
+
+    told.clear();
+    speccy.cpu.getOoz80().getState().getPc().write(0x8124);
+    speccy.machine.select(speccy.machine.current);
+    assertEquals(before + " " + 0x8124, told.get(0));
   }
 }

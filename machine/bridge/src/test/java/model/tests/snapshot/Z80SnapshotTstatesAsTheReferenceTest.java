@@ -76,7 +76,7 @@ class Z80SnapshotTstatesAsTheReferenceTest {
     SpectrumState state = new SnapshotZ80().load(V3.toFile());
     for (int tstates : new int[]{0, 4, 17472, 34943, 69887}) {
       state.setTstates(tstates);
-      SpectrumState back = new SnapshotZ80().loadFromBytes(new SnapshotZ80().saveToBytes(state));
+      SpectrumState back = new SnapshotZ80().load(new SnapshotZ80().saveToBytes(state));
       assertEquals(tstates, back.getTstates(), "saved at " + tstates);
     }
   }

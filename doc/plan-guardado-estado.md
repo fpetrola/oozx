@@ -39,11 +39,11 @@ Todo vive en `~/.oozx/config.json`, en la sección `desktop` (`OOZxConfiguration
 Lo que sabe que se guarda, y deja de saberlo:
 
 - ~~`MachineTool.remember/restore`~~ y ~~`EmulatorInternalFrame.saveWindowState/restoreWindowState`~~:
-  se fueron con el paso 3. Los campos de herramientas de `WindowState` (`appliedPokes`, `muted`,
-  `turboMode`, `paused`, `snapshotName`, `zOrder`) y `PokModState` quedan sin uso hasta que se
-  publique un `tool-pokes` que ya no los nombre (`plugin-binary-api`).
-- ~~`KeepsItsPlace`~~: el catálogo y el historial escribían su `WindowState`. Se fue con el paso 8;
-  la interfaz queda deprecada en el kit mientras un tool-games publicado la implemente.
+  se fueron con el paso 3. ~~Los campos de herramientas de `WindowState` (`muted`,
+  `turboMode`, `paused`, `snapshotName`, `searchQuery`, `zOrder`)~~, ~~`appliedPokes`~~ y
+  ~~`PokModState`~~ se fueron el 2026-12-25.
+- ~~`KeepsItsPlace`~~: el catálogo y el historial escribían su `WindowState`. Se fue con el paso 8,
+  y la interfaz el 2026-12-25.
 - `RestoredFromASnapshot` (el AY, con `AyFromASnapshot`): el camino viejo de `Snapshots`, que usa
   el historial.
 
@@ -495,8 +495,7 @@ Uno por commit. Cada uno nace con su prueba en rojo.
    - **El catálogo:** `GamesFrame.Search`, que `search()` lee de los controles y `search(Search)`
      pone. `performSearch` lee por ahí. Una máquina o un género que las listas no trajeron todavía
      entra en ellas.
-   - **Se fue:** el uso de `KeepsItsPlace` (deprecado mientras un tool-games publicado lo
-     implemente), `DeskEquipment.keeps()` y sus cuatro versiones, lo que guardaban el catálogo y el
+   - **Se fue:** `KeepsItsPlace`, `DeskEquipment.keeps()` y sus cuatro versiones, lo que guardaban el catálogo y el
      historial, `setSearchQuery` y `deskKindThatKeeps`.
 
    Prueba: `theOtherWindowsOfTheDeskComeBackAsTheyWereLeft` (`AMachineComesBackWithItsWindowTest`).

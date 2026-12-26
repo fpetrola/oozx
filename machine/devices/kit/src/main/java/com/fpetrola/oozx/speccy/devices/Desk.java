@@ -17,6 +17,7 @@
 
 package com.fpetrola.oozx.speccy.devices;
 
+import com.fpetrola.oozx.games.TheGame;
 import com.fpetrola.oozx.speccy.config.OOZxConfiguration.WindowState;
 
 import javax.swing.JInternalFrame;
@@ -45,20 +46,22 @@ import java.util.stream.Collectors;
  */
 public interface Desk extends dev.plugdesk.desk.Desk {
 
-  /**
-   * A game as the desk opens it: which file to load, on which machine, and what the catalogue
-   * called it. The window that asks knows far more about it than this; this is the part the
-   * desk needs to open it and to be able to come back to it.
-   */
-  record Game(String file, String machine, String id, String title) {
-  }
-
   Desk NOBODY = new Desk() {
   };
 
   /** A file from whoever is in front, or null if they did not pick one. */
   default File choose(String what) {
     return null;
+  }
+
+  /**
+   * Asks whoever is in front which of those parts to open, from any thread, and not at all when there is only one. It
+   * serves as the {@code which} of {@link com.fpetrola.oozx.games.Shelf#of(String, java.util.function.Function)} and as
+   * the {@code ask} of {@link com.fpetrola.oozx.games.KeptGame#on}; with no desk it picks none, which leaves the shelf
+   * to take the best. Cancelled, it throws {@link java.util.concurrent.CancellationException}: nothing is to be opened.
+   */
+  default String choosePart(String label, List<String> parts) {
+    return "";
   }
 
   /**
@@ -71,17 +74,13 @@ public interface Desk extends dev.plugdesk.desk.Desk {
   }
 
   /**
-   * Opens a game: fetched if it has to be, on a machine of its own.
+   * Opens a game, fetched if it has to be, as whoever is in front would: on a machine of its own, or in what plays it.
    *
    * @param whenDone run on the event thread once it is up or the attempt failed, so that whoever
    *                 asked can stop saying it is working on it
    */
-  default void open(Game game, Runnable whenDone) {
+  default void open(TheGame game, Runnable whenDone) {
     whenDone.run();
-  }
-
-  /** Plays a recording from wherever it lives, which is a machine driven by it. */
-  default void play(String url, String label) {
   }
 
   /**
@@ -111,12 +110,13 @@ public interface Desk extends dev.plugdesk.desk.Desk {
   default void keepRecording(String url, String entry, String title) {
   }
 
-  /** Keeps a game to come back to, which is what the desk's favourites are. */
-  default void keep(Game game) {
+  /** Keeps what that machine runs to come back to: its game, or the recording driving it. */
+  default void keep(EmulatorWindow machine) {
   }
 
-  /** Shows what the catalogue knows about it, the same page the machine's own button opens. */
-  default void showDetails(Game game) {
+  /** The game opened on that machine, which may be long after it was opened; empty when the desk knows of none. */
+  default java.util.Optional<TheGame> gameOn(EmulatorWindow machine) {
+    return java.util.Optional.empty();
   }
 
   /** The machines this build can open a game on, for offering them beside it. */
@@ -133,14 +133,8 @@ public interface Desk extends dev.plugdesk.desk.Desk {
   default void open(String path) {
   }
 
-  /** Una maquina desde un estado guardado; si ya no esta, desde el archivo de donde salio. */
-  default void openSaved(String savedStateId, String file) {
-    open(file);
-  }
-
-  /** Una grabacion, eligiendo de entrada que parte de un zip, cuando ya se sabe. */
-  default void play(String url, String label, String entry) {
-    play(url, label);
+  /** A kept entry of the history: its game, or the machine saved with it when its file is gone. */
+  default void openSaved(com.fpetrola.oozx.speccy.config.OOZxConfiguration.SnapshotHistoryEntry entry) {
   }
 
   /** La maquina detras de esa ventana, o null si no es la de una maquina. */
@@ -160,12 +154,6 @@ public interface Desk extends dev.plugdesk.desk.Desk {
   /** A new window of the equipment offered under that name, on the desk and clipped onto nothing; null where none is. */
   default MachineFrame equipment(String name) {
     return null;
-  }
-
-  /** @deprecated the base's {@link #nameOf(javax.swing.JComponent)}; stays for the published tool-mappings. */
-  @Deprecated
-  default String nameOf(JInternalFrame window) {
-    return nameOf((javax.swing.JComponent) window);
   }
 
   @Override

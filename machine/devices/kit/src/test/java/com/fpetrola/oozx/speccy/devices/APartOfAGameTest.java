@@ -17,10 +17,12 @@
 
 package com.fpetrola.oozx.speccy.devices;
 
+import com.fpetrola.oozx.games.TheGame;
 import org.junit.jupiter.api.Test;
 
 import javax.swing.JComponent;
 import javax.swing.JLabel;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -32,22 +34,22 @@ class APartOfAGameTest {
       return "Hints";
     }
 
-    public int howMany(Desk.Game game) {
-      return "2589".equals(game.id()) ? 3 : 0;
+    public int howMany(TheGame.InTheCatalogue known) {
+      return "2589".equals(known.id()) ? 3 : 0;
     }
 
-    public JComponent page(Desk.Game game) {
-      return new JLabel(howMany(game) + " hints for " + game.title());
+    public JComponent page(TheGame.InTheCatalogue known, Optional<TheGame> asked) {
+      return new JLabel(howMany(known) + " hints for " + known.title());
     }
   };
 
   @Test
   void itCountsWhatThatGameHasAndNoOtherAndItsPageIsOfThatGame() {
-    Desk.Game willy = new Desk.Game("cinta3.tzx", null, "2589", "Jet Set Willy");
+    TheGame.InTheCatalogue willy = TheGame.InTheCatalogue.of("2589", "Jet Set Willy", Optional.empty());
 
     assertEquals("Hints", hints.what());
     assertEquals(3, hints.howMany(willy));
-    assertEquals(0, hints.howMany(new Desk.Game("other.tap", null, "1257", "Dark Fusion")), "with none, nothing is shown of it");
-    assertEquals("3 hints for Jet Set Willy", hints.page(willy).getAccessibleContext().getAccessibleName());
+    assertEquals(0, hints.howMany(TheGame.InTheCatalogue.of("1257", "Dark Fusion", Optional.empty())), "with none, nothing is shown of it");
+    assertEquals("3 hints for Jet Set Willy", hints.page(willy, Optional.empty()).getAccessibleContext().getAccessibleName());
   }
 }

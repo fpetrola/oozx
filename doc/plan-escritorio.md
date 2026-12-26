@@ -59,16 +59,16 @@ Lo que está roto o repartido:
    reusar como hace `show(Equipment)`. `ScreenSettingsInternalFrame` es un `JInternalFrame` pelado:
    no sigue a la máquina, no se guarda, no es `Equipment`.
 9. **Al volver la sesión.** Una enganchada vuelve justo delante de su máquina aunque hubiera otra
-   entre las dos; `WindowState.zOrder` existe y nadie lo escribe ni lo lee. Dos máquinas guardadas
+   entre las dos. Dos máquinas guardadas
    con y negativa (-26 y -4 en `config.json`) vuelven con la barra de título fuera del escritorio.
 10. **Equipo que se abre solo.** El `Timer` de un segundo `openWhatTheMachineUses` abre la ventana
     del aparato que la máquina empieza a usar, a un tercio del ancho y a la derecha, sin recordar el
     tamaño que se le dejó.
 11. **Treinta timers.** Cada ventana enganchada tiene su `Timer` de refresco con su `REFRESH_MILLIS`
     (de 10 a 1000 ms) y su `stop()` en `internalFrameClosed`. Todos paran; es el mismo idioma copiado.
-12. **Muerto.** `stateCapture` en `createNewEmulator` nunca arranca. `WindowState` lleva nueve campos
-    que la sesión no usa (`filePath`, `snapshotName`, `searchQuery`, `turboMode`, `muted`, `paused`,
-    `snapshotId`, `appliedPokes`, `zOrder`); `plugin-binary-api` dice por qué siguen. El historial
+12. **Muerto.** `stateCapture` en `createNewEmulator` nunca arranca. De los campos de `WindowState` que
+    la sesión no usaba se fueron `snapshotName`, `searchQuery`, `turboMode`, `muted`, `paused`,
+    `appliedPokes` y `zOrder`. El historial
     sigue con snapshots empaquetados en `config.json` (`openSaved`, `getSnapshot`).
 
 13. **Una grabación en curso no sigue al volver.** Encontrado por Fernando el 26 de octubre. La
@@ -83,16 +83,16 @@ Lo que está roto o repartido:
     máquina está pausada.
 
 14. **La máquina de una grabación no sabe qué juego es.** Encontrado por Fernando el 26 de octubre:
-    pokes y detalles dicen "No game loaded". La cadena: el navegador conoce el juego (`result` tiene
-    id y título) y llama `Desk.play(url, label)`, que no lleva el juego; `Desk.show(machine, title,
-    asking)` arma `SpeccyEmulatorCore(machine)` sin archivo y sin `Desk.Game`; `PokesTool` pregunta
-    por `control.getFilename()` más `gameIn(file)`, `GameDetailsTool` por `window.game()` y si no por
-    el archivo: dos maneras de saber el juego (la cuarta vez que un concepto tiene dos dueños en este
+    pokes y detalles dicen "No game loaded". La cadena: quien abre conoce el juego (un `TheGame`,
+    con id y título), pero `Desk.show(machine, title, asking)` arma `SpeccyEmulatorCore(machine)`
+    sin archivo y el escritorio no le anota juego a esa ventana: `Desk.gameOn(window)` contesta vacío
+    y `PokesTool` y `GameDetailsTool` caen en `control.getFilename()`, que tampoco está:
+    dos maneras de saber el juego (la cuarta vez que un concepto tiene dos dueños en este
     plan), y a esta máquina no le llega ninguna. Encima un `.rzx` no se identifica ni por archivo:
     ningún `SnapshotFormat` lo lee, `SnapshotFactory.payloadOf` toma los bytes crudos y la huella no
     es la de ninguna RAM, aunque la grabación trae su snapshot (`RzxFile.getSnapshotBlock`, que
     `RzxSession.open` ya extrae). El escritorio ya sabe que "el juego de una máquina manejada por una
-    grabación es el de la grabación": `keepAsFavorite` lo resuelve con `playingInto`, solo para
+    grabación es el de la grabación": `keep(window)` lo resuelve con `playingInto`, solo para
     favoritos.
 
 Pendientes de `plan-guardado-estado.md` que son de esto mismo: el lado al que vuelve el botón de
@@ -188,21 +188,19 @@ SZX, se rebobina y se corre.
    es la misma que la de la grabación corrida de un tirón hasta N+10. Trampa: `tool-rzx` publicado
    no tiene esa API; el mapeo es `@OnlyWith` de la clase, así que sin el plugin nuevo no se rompe.
 
-0c. **Una máquina sabe su juego de una sola manera** (14). `EmulatorWindow.game()` es la única
-   pregunta; el escritorio la contesta siempre que pueda, en `createNewEmulator`: lo que vino del
-   navegador tal cual, y para un archivo `has.aboutGames().gameIn(file)` una vez (hoy lo hace
-   `PokesTool` en cada click). `PokesTool` y `GameDetailsTool` dejan de mirar `getFilename` y se
-   llevan la limpieza del nombre (-12 en pokes). Para una grabación, el juego viaja con ella:
-   `Chosen` lo lleva, `Desk.play(url, label, entry)` gana una sobrecarga con `Game` (la vieja queda
-   por el `tool-games` publicado), `Opens` dice `game()` (default null) y `Desk.show(machine, title,
-   asking)` arma la ventana con `asking.game()` y `control.setFilename` del archivo de la grabación.
-   Una grabación abierta por archivo se identifica por su snapshot: un `SnapshotFormat` para `.rzx`
-   en `devices/snapshots` que `reads` y devuelve en `ram` la RAM del snapshot que trae (lo que
-   `RzxSession.open` ya saca con `RzxParser`), así `SnapshotPayload.of` le saca la huella de
-   siempre. Pruebas en rojo: la ventana armada para una grabación lanzada desde el navegador contesta
-   `game()` con ese id; un `.rzx` de un juego del catálogo lo identifica `LocalGames.whoIs`; `PokesTool`
-   sobre esa máquina encuentra los pokes por id. Va antes del 0b porque lo que la sesión guarda del
-   player (0b) incluye el juego, y el `RzxMapping` lo toma de `game()`, no de otro lado.
+0c. **Una máquina sabe su juego de una sola manera** (14). `Desk.gameOn(window)` es la única
+   pregunta; el escritorio la contesta siempre que pueda, también en la máquina que arma `show`.
+   `PokesTool` y `GameDetailsTool` dejan de mirar `getFilename` y se llevan la limpieza del nombre
+   (-12 en pokes). Para una grabación, el juego viaja con ella: el player ya lo recibe en
+   `Opens.open(TheGame, …)` y `Desk.show(machine, title, asking)` lo anota en la ventana y pone en
+   `control.setFilename` el archivo de la grabación. Una grabación abierta por archivo se identifica
+   por su snapshot: un `SnapshotFormat` para `.rzx` en `devices/snapshots` que `reads` y devuelve en
+   `ram` la RAM del snapshot que trae (lo que `RzxSession.open` ya saca con `RzxParser`), así
+   `SnapshotPayload.of` le saca la huella de siempre. Pruebas en rojo: la ventana armada para una
+   grabación lanzada desde el navegador contesta `gameOn` con ese id; un `.rzx` de un juego del
+   catálogo lo identifica `LocalGames.whoIs`; `PokesTool` sobre esa máquina encuentra los pokes por
+   id. Va antes del 0b porque lo que la sesión guarda del player (0b) incluye el juego, y el
+   `RzxMapping` lo toma de `gameOn`, no de otro lado.
 1. **El apilado es de `AttachedFrame`** (1 y 2). `setMachineWindow` agrega al `machineEnd` que ya
    escucha a la máquina un `internalFrameActivated` que llama a `keepWithMachine`, y el propio
    frame hace lo mismo al activarse (sube la máquina y se pone delante). Las dos en `invokeLater`,
@@ -251,8 +249,7 @@ SZX, se rebobina y se corre.
 8. **El orden al volver** (9). `Desk.keep` guarda las ventanas de atrás hacia adelante y `bringBack`
    las abre en ese orden, así que el orden ya está en la lista; lo que lo rompe es `place()` de la
    enganchada, que la pone justo delante de su máquina. En `bringBack`, después de abrir todas, una
-   pasada que aplica el orden de la lista con `setComponentZOrder`. `zOrder` de `WindowState` se
-   queda sin uso hasta el paso 10. Las coordenadas se acotan al escritorio al volver (y ≥ 0, x tal
+   pasada que aplica el orden de la lista con `setComponentZOrder`. Las coordenadas se acotan al escritorio al volver (y ≥ 0, x tal
    que entre la barra de título): es de `bringBack`, no de quien guardó. Prueba: tres ventanas con
    una entre máquina y enganchada vuelven en ese orden; una con y negativa vuelve con y 0.
 9. **El refresco es de `AttachedFrame`** (11, 10 por la decisión 3). `AttachedFrame.refreshEvery(ms,

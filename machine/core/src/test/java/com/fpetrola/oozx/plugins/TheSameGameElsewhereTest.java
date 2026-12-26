@@ -20,6 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+import com.fpetrola.oozx.games.Shelf;
+import com.fpetrola.oozx.games.TheGame;
 import dev.plugdesk.app.Plugins;
 import java.util.List;
 import java.util.Map;
@@ -35,7 +37,8 @@ class TheSameGameElsewhereTest {
         "/colours/exolon.ezx", List.of("/games/exolon.sna"));
 
     @Override
-    public List<String> with(String game, String kind) {
+    public List<String> with(TheGame asked, String kind) {
+      String game = asked.origin();
       if (!"gfx".equals(kind)) return List.of();
       return copies.getOrDefault(game, List.of()).stream().filter(other -> !other.equals(game)).toList();
     }
@@ -48,7 +51,7 @@ class TheSameGameElsewhereTest {
 
   @Test
   void theOtherCopiesAreNamedByTheirFilesAndNeverTheAskedOne() {
-    List<String> others = new TwoCopies().with("/games/exolon.sna", "gfx");
+    List<String> others = new TwoCopies().with(game("/games/exolon.sna"), "gfx");
     assertEquals(List.of("/colours/exolon.ezx"), others);
     assertFalse(others.contains("/games/exolon.sna"));
   }
@@ -56,8 +59,12 @@ class TheSameGameElsewhereTest {
   @Test
   void anUnknownGameOrAKindNoCopyHasIsAnEmptyListNotNull() {
     TheSameGameElsewhere elsewhere = new TwoCopies();
-    assertNotNull(elsewhere.with("/games/unknown.sna", "gfx"));
-    assertEquals(List.of(), elsewhere.with("/games/unknown.sna", "gfx"));
-    assertEquals(List.of(), elsewhere.with("/games/exolon.sna", "pok"));
+    assertNotNull(elsewhere.with(game("/games/unknown.sna"), "gfx"));
+    assertEquals(List.of(), elsewhere.with(game("/games/unknown.sna"), "gfx"));
+    assertEquals(List.of(), elsewhere.with(game("/games/exolon.sna"), "pok"));
+  }
+
+  private static TheGame game(String path) {
+    return Shelf.create().of(path);
   }
 }

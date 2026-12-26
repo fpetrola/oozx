@@ -1,7 +1,6 @@
 # cerco baseline v1 handed-out-whole: count, key
 1	emulator/src/main/java/com/fpetrola/z80/helpers/MultipleItemsInvoker.java|com.fpetrola.z80.helpers.MultipleItemsInvoker.getList()|multipleItems
 1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|com.fpetrola.oozx.config.Settings.Mirror.properties()|properties
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|com.fpetrola.oozx.speccy.config.OOZxConfiguration.WindowState.getAppliedPokes()|appliedPokes
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|com.fpetrola.oozx.speccy.config.OOZxConfiguration.WindowState.getInside()|inside
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|com.fpetrola.oozx.speccy.config.OOZxConfiguration.getFavorites()|favorites
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|com.fpetrola.oozx.speccy.config.OOZxConfiguration.getGameFolders()|gameFolders

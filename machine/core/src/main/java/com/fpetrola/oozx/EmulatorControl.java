@@ -106,11 +106,6 @@ public interface EmulatorControl {
 
   void finishEmulation();
 
-  /** The machine as it stands, packed into text, or null where there is no machine behind this. */
-  default String packedState() {
-    return null;
-  }
-
   default boolean isMuted() {
     return false;
   }

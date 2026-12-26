@@ -175,7 +175,7 @@ cualquiera, suya o de un plugin, por su clase en una línea (`placing(PluginsWin
 | `tools/mappings` `WindowInside` | el de la base |
 | core `Plugins`, `PluginReleases`, `WhereAPluginComesFrom`, `TellsThePerson`, `Configuration` | `app` de la base; en core quedan delegados deprecados con los mismos nombres (`Plugins.managing/found/asModule/add/readWhatArrived/whoBrought/generation/whenHeld/beforeTakingOut`, `TellsThePerson.that/thisBuildCannot/listens`, `Configuration extends` la de la base) |
 | core `Extension`, `BesideTheGame` | se quedan |
-| `OOZxConfiguration` | pierde `mainWindowState`, `openWindows`, `lookAndFeel` (van a `DeskConfiguration`); `WindowState` queda deprecado mientras `KeepsItsPlace` y un plugin lo nombren |
+| `OOZxConfiguration` | pierde `mainWindowState`, `openWindows`, `lookAndFeel` (van a `DeskConfiguration`); `WindowState` es lo que el `Desk` del kit guarda de cada ventana |
 | ui `Widgets` | base; el de oozx delega en lo publicado (`saveFile`, `scrollingWhenLong`, `iconButton`, `tighten`...) |
 | ui `SvgIconLoader`, `SvgIconLoader0`, batik | se van: la base carga SVG con `PluginIcons` (jsvg), que ya viaja en `framework-swing` |
 | ui `AttachedFrame`, `MachineWindow`, `KnobRows`, `screen/*` | se quedan (29 subclases publicadas; el enganche es de máquinas). `AttachedFrame` puede ir al layout `Mdi` después, con una subclase de compatibilidad |
@@ -286,8 +286,7 @@ IdeSeed pierde su parte de `Workbench` (paso 8); hasta ahí la base suma.
   devolverla con lo que tiene adentro (`inside`/`bringBack`). `SzxSession` usa eso para toda ventana
   que no es una máquina y se queda solo con el plegado de las enganchadas. El `Workbench` de la base
   guarda y devuelve sus ventanas con su lugar (`keep`/`bringBack`), que es lo que va a usar IdeSeed.
-  El `Desk` del kit extiende el de la base; su `nameOf(JInternalFrame)` queda deprecado y delega,
-  porque el tool-mappings publicado lo llama. `DeskEquipment` es una `Window` con camino
+  El `Desk` del kit extiende el de la base. `DeskEquipment` es una `Window` con camino
   `Emulator/<nombre>` y `Explains` con `Help/<nombre>`. Lo que el paso 3 decía de sacar del app
   (`showOnTheDesk`, `fillTheDeskWindows`, `fillHelpMenu`, los botones) espera al paso 4: hasta que
   oozx arme sus menús con las acciones de la base, esos métodos son los que los arman.
@@ -426,7 +425,7 @@ tiene tag, en la otra sesión. crystal no cambia en ninguno.
    defecto. Es la prueba de que crystal es la herramienta de evolución del IDE, no solo del
    emulador. Después Claude y planes, y run.
 10. **Lo que queda después.** `AttachedFrame` al layout `Mdi` con subclase de compatibilidad;
-    `KeepsItsPlace`, `WindowState`, `Session.keep/bringBack` y los delegados de core se borran
+    `Session.keep/bringBack` y los delegados de core se borran
     cuando ningún plugin publicado los nombre (`javap` contra `~/.oozx/plugin-cache`).
 
 ## Riesgos y trampas

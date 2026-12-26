@@ -17,6 +17,11 @@
 
 package com.fpetrola.oozx.speccy.modules.snapshot;
 
+import com.fpetrola.emulation.helpers.snapshots.SnapshotFactory;
+import com.fpetrola.oozx.games.Shelf;
+import com.fpetrola.oozx.games.TheGame;
+import com.fpetrola.oozx.speccy.machine.StartsAMachineOn;
+import java.nio.file.Path;
 import dev.plugdesk.app.TellsThePerson;
 
 import com.fpetrola.emulation.helpers.machine.MachineTypes;
@@ -159,20 +164,23 @@ public class Snapshots extends AbstractPeripheral {
   }
 
   public void load(String url) {
+    load(Shelf.create().of(url));
+  }
+
+  /** The snapshot of a game, so that whoever keeps something of it is told of the game that was chosen. */
+  private void load(TheGame game) {
+    String url = game.fileHandedTo(Path::toString);
     java.io.File file = new java.io.File(url);
     java.util.Optional<com.fpetrola.oozx.formats.SnapshotFormat> format = formats().stream().filter(one -> one.reads(file)).findFirst();
     if (format.isPresent()) {
       loadWith(format.get(), file);
-      whateverKeepsFilesBesideIt(url);
-      return;
+    } else {
+      SpectrumState snapshot = SnapshotLoader.readSnapshot(url);
+      if (snapshot == null) return;
+      load(snapshot);
+      state().clock.setTStates(snapshot.getTstates());
     }
-    SpectrumState snapshot = SnapshotLoader.readSnapshot(url);
-    if (snapshot == null) {
-      return;
-    }
-    load(snapshot);
-    state().clock.setTStates(snapshot.getTstates());
-    whateverKeepsFilesBesideIt(url);
+    whateverKeepsFilesBesideIt(game);
   }
 
   /** The formats that walk the machine, asked each time: one plugged in while running counts from then. */
@@ -200,13 +208,13 @@ public class Snapshots extends AbstractPeripheral {
 
   /**
    * A snapshot came from somewhere, and a device may keep a file of its own next to it. This is
-   * the only thing said about that path, and it is said to whoever asked to hear it. The screen is
+   * the only thing said about the game, and it is said to whoever asked to hear it. The screen is
    * drawn again after, because what it keeps may be the colours it is drawn in.
    */
-  private void whateverKeepsFilesBesideIt(String url) {
+  private void whateverKeepsFilesBesideIt(TheGame game) {
     com.fpetrola.oozx.speccy.peripherals.FilesOfItsOwn device =
         peripherals.anyThatIs(com.fpetrola.oozx.speccy.peripherals.FilesOfItsOwn.class);
-    if (device != null) device.beside(url);
+    if (device != null) device.beside(game);
     display.paintNow();
   }
 
@@ -311,4 +319,34 @@ public class Snapshots extends AbstractPeripheral {
     parts.forEach(part -> part.restore(spectrumState));
   }
 
+  /**
+   * A machine put back as it was: a snapshot is a machine that already ran, so there is nothing
+   * to load and nothing to type. It reads the formats there are, which is whatever this build
+   * knows plus whatever arrived.
+   */
+  public static final class ASnapshotStartsAMachine implements StartsAMachineOn {
+
+    private static final Going ALREADY_THERE = new Going() {
+      @Override
+      public boolean done() {
+        return true;
+      }
+
+      @Override
+      public void step() {
+      }
+    };
+
+    @Override
+    public boolean handles(java.io.File file) {
+      return formats().stream().anyMatch(format -> format.reads(file))
+          || SnapshotFactory.getSnapshot(file) != null;
+    }
+
+    @Override
+    public Going start(Speccy machine, TheGame game) {
+      Snapshots.of(machine).load(game);
+      return ALREADY_THERE;
+    }
+  }
 }

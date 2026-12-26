@@ -39,7 +39,7 @@ import java.util.Set;
  * carga los plugins y se guardaba una copia, asi que tenia que acordarse de volver a pedirla
  * cada vez que la carpeta cambiaba - y cuando se olvidaba, el menu mentia.
  */
-public class WhatIsPluggedIn {
+public class WhatIsPluggedIn implements ToldAMachineGoes {
 
   /**
    * El unico del programa, armado una vez. Un segundo injector daria un segundo de cada cosa, y
@@ -80,6 +80,11 @@ public class WhatIsPluggedIn {
   public List<MachineTool> tools() {
     return tools.stream().sorted(Comparator.comparingInt(MachineTool::place)
         .thenComparing(MachineTool::tooltip)).toList();
+  }
+
+  @Override
+  public void closed(com.fpetrola.oozx.speccy.devices.EmulatorWindow window) {
+    tools.forEach(tool -> tool.closed(window));
   }
 
   /** Quien sabe de juegos, o nadie: un catalogo es un jar y puede no estar puesto. */
@@ -125,4 +130,8 @@ public class WhatIsPluggedIn {
   public List<SnapshotFile> formats() {
     return List.copyOf(formats);
   }
+}
+
+interface ToldAMachineGoes {
+  void closed(com.fpetrola.oozx.speccy.devices.EmulatorWindow window);
 }

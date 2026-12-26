@@ -203,7 +203,7 @@ public class SnapshotSaver {
       byte[] compressedBytes = SnapshotUnicodePacker.unpackFromUnicodeString(unicodePacked);
       byte[] decompressedBytes = gzipDecompress(compressedBytes);
       SnapshotZ80 snapshot = new SnapshotZ80();
-      return snapshot.loadFromBytes(decompressedBytes);
+      return snapshot.load(decompressedBytes);
     } catch (Exception e) {
       throw new RuntimeException("Error decompressing snapshot: " + e.getMessage());
     }

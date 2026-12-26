@@ -16,11 +16,13 @@
  */
 package com.fpetrola.oozx.speccy.machine;
 
+import com.fpetrola.oozx.games.TheGame;
 import dev.crystal.plugins.api.RoleInterface;
 
 import com.fpetrola.oozx.Speccy;
 
 import java.io.File;
+import java.util.Optional;
 
 /**
  * What a file does to a machine that is being built for it: a tape is put in and loaded, a
@@ -37,21 +39,21 @@ public interface StartsAMachineOn {
   boolean handles(File file);
 
   /**
-   * Which machine the file wants, or null if it has no opinion. A tape that says it is for a
+   * Which machine the game wants, or nothing if it has no opinion. A tape that says it is for a
    * 128 is the tape asking; what is done about it is the desk's, since a machine it has no ROM
    * for is a question for whoever is watching.
    */
-  default String machineFor(File file) {
-    return null;
+  default Optional<String> machineFor(TheGame game) {
+    return Optional.empty();
   }
 
   /**
-   * Puts the file in and gets it going, on a machine that is already up.
+   * Puts the game in and gets it going, on a machine that is already up.
    *
    * @return what has to be stepped alongside the machine's own loop until it is done - typing
    *         LOAD "" is that - or null when there is nothing to step
    */
-  Going start(Speccy machine, File file);
+  Going start(Speccy machine, TheGame game);
 
   /** Something that goes on happening after the file is in: keys typed, a loader watched. */
   interface Going {

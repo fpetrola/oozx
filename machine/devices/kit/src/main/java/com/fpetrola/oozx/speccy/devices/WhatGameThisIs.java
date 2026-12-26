@@ -18,7 +18,10 @@
 
 package com.fpetrola.oozx.speccy.devices;
 
+import com.fpetrola.oozx.games.TheGame;
 import dev.crystal.plugins.api.RoleInterface;
+
+import java.util.Optional;
 
 /**
  * Quien sabe de juegos: como se llama el que esta cargado y que se sabe de el.
@@ -32,14 +35,11 @@ import dev.crystal.plugins.api.RoleInterface;
 public interface WhatGameThisIs {
 
   /**
-   * Que juego es el de ese archivo, con el nombre y el numero que le da el catalogo, o nada
-   * cuando no se lo reconoce. Por el numero se encuentran los pokes de ese juego y no los de
-   * otro que se llama igual.
+   * Que juego es, con el nombre y el numero que le da el catalogo, o nada cuando no se lo reconoce. Por el numero se
+   * encuentran los pokes de ese juego y no los de otro que se llama igual.
    */
-  default Desk.Game gameIn(String file) {
-    return null;
-  }
+  Optional<TheGame.InTheCatalogue> gameIn(TheGame game);
 
   /** Muestra lo que se sabe de ese juego, buscandolo por lo que traiga: su id, su nombre o su archivo. */
-  void show(Desk.Game game);
+  void show(TheGame game);
 }

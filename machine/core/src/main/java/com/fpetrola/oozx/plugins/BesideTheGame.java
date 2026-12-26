@@ -17,6 +17,8 @@
 
 package com.fpetrola.oozx.plugins;
 
+import com.fpetrola.oozx.games.Shelf;
+import com.fpetrola.oozx.games.TheGame;
 import dev.plugdesk.app.Plugins;
 
 import dev.plugdesk.app.Releases;
@@ -27,24 +29,25 @@ import dev.crystal.plugins.api.RoleInterface;
  * Something a game carries beside its own file, recognised by whoever can read it.
  * <p>
  * The library and the browser say that a game has it without knowing what it is: the only one who
- * knows that a {@code .gfx} beside a snapshot is a set of colours is the board that paints them,
- * and that board is a jar that may not even be here.
+ * knows what a file beside a snapshot means is the device or tool that uses it,
+ * and that one is a jar that may not even be here.
  */
 @RoleInterface
 public interface BesideTheGame {
 
-  /** What it is, in the words the person reading it will see: "256 colors". */
+  /** What it is, in the words the person reading it will see. */
   String what();
 
   /** Whether this game has it beside it. */
-  boolean isBeside(String game);
+  boolean isBeside(TheGame game);
 
   /** What this game brings, if anything here can recognise it. */
-  static String whatIsBeside(String game) {
+  static String whatIsBeside(String file) {
+    TheGame game = Shelf.create().of(file);
     for (BesideTheGame kind : Plugins.found(BesideTheGame.class)) {
       if (kind.isBeside(game)) return kind.what();
     }
-    return whoWouldSay(game);
+    return whoWouldSay(file);
   }
 
   /**
@@ -83,9 +86,5 @@ public interface BesideTheGame {
         !other.equals(file.getName()) && other.replaceFirst("\\.[^.]*$", "").equalsIgnoreCase(name));
     return beside == null ? java.util.List.of() : java.util.Arrays.stream(beside)
         .map(other -> other.getName().replaceFirst("^.*\\.", "").toLowerCase()).distinct().toList();
-  }
-
-  static boolean anythingBeside(String game) {
-    return whatIsBeside(game) != null;
   }
 }

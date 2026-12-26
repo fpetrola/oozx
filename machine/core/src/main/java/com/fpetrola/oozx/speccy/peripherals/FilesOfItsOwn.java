@@ -27,8 +27,11 @@ package com.fpetrola.oozx.speccy.peripherals;
  * to is not something it can be made to name.
  */
 public interface FilesOfItsOwn {
-  /** Where the snapshot came from, so that whoever keeps something beside it can go and look. */
-  void beside(String url);
+  /**
+   * The game the snapshot belongs to, already taken out of whatever carried it: a device asks it for what it keeps
+   * ({@link com.fpetrola.oozx.games.TheGame#dataOf}) instead of looking beside a path.
+   */
+  void beside(com.fpetrola.oozx.games.TheGame game);
 
   /**
    * What it keeps beside a snapshot as it stands now, each under the name it looks for it by: a snapshot with room
@@ -42,7 +45,7 @@ public interface FilesOfItsOwn {
    * Told by whoever replays a recording on this machine, before it starts (true) and when it ends
    * (false): while a replay runs, what this device keeps must not change under it.
    * <p>
-   * It may be told true again while already replaying. It is told before the {@link #beside(String)}
+   * It may be told true again while already replaying. It is told before the {@link #beside}
    * of the snapshot the replay starts from.
    */
   default void bySomeoneReplayingIt(boolean replaying) {

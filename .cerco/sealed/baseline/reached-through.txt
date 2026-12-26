@@ -3,7 +3,6 @@
 1	emulator/src/main/java/com/fpetrola/z80/tstates/UncontendedTiming.java|com.fpetrola.z80.tstates.UncontendedTiming.contend(int, int, int, Contention.Kind)|state.clock
 2	emulator/src/main/java/com/fpetrola/z80/tstates/UncontendedTiming.java|com.fpetrola.z80.tstates.UncontendedTiming.costWith(int[], int, int)|state.clock
 1	emulator/src/main/java/com/fpetrola/z80/tstates/UncontendedTiming.java|com.fpetrola.z80.tstates.UncontendedTiming.interruptedTo(int)|state.clock
-3	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/OOSpectrumLauncher.java|com.fpetrola.oozx.speccy.desktop.OOSpectrumLauncher.becomeTheMachineItWants(Speccy, File, StartsAMachineOn, String)|speccy.machine
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/OOSpectrumLauncher.java|com.fpetrola.oozx.speccy.desktop.OOSpectrumLauncher.extracted(Speccy)|speccy.loop
 2	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/OOSpectrumLauncher.java|com.fpetrola.oozx.speccy.desktop.OOSpectrumLauncher.extracted(Speccy)|speccy.session
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/peripherals/SpeccyEmulatorCore.java|com.fpetrola.oozx.speccy.peripherals.SpeccyEmulatorCore.SpeccyEmulatorCore(Speccy)|speccy.machine

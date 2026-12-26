@@ -17,9 +17,11 @@
 
 package com.fpetrola.oozx.speccy.devices;
 
+import com.fpetrola.oozx.games.TheGame;
 import dev.crystal.plugins.api.RoleInterface;
 
 import javax.swing.JComponent;
+import java.util.Optional;
 
 /**
  * Something a plugin has of one game, for whoever shows what is known of it: what it calls them, how many there
@@ -31,7 +33,8 @@ public interface AboutAGame {
   String what();
 
   /** How many of them that game has; with none, nothing is shown of this. */
-  int howMany(Desk.Game game);
+  int howMany(TheGame.InTheCatalogue known);
 
-  JComponent page(Desk.Game game);
+  /** {@code asked} is the game it was looked up for, empty when it was only asked about by name. */
+  JComponent page(TheGame.InTheCatalogue known, Optional<TheGame> asked);
 }

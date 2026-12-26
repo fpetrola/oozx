@@ -17,172 +17,199 @@
 
 package com.fpetrola.oozx.speccy.media;
 
-
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.io.*;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLConnection;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
+import java.util.Optional;
 import java.util.function.Function;
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
+import java.net.URLDecoder;
+import java.util.stream.Stream;
 import java.util.zip.*;
 
-public class DownloadAndUnzip {
+public class DownloadAndUnzip implements Download {
+  private static final Map<Path, Object> READING = new ConcurrentHashMap<>();
+  private static final Pattern ESCAPED = Pattern.compile("(%(?!00)\\p{XDigit}{2})+");
+  private final String url;
+  private final Path place;
+  private final boolean zip;
+  private final Path held;
 
-  public static void main(String[] args) {
-    new DownloadAndUnzip().unzip("https://zxinfo.dk/media/zxdb/sinclair/entries/0030743/BigBrother.z80.zip");
+  DownloadAndUnzip(String url) {
+    this.url = url;
+    place = placeFor(url);
+    zip = isZip(url);
+    held = place.resolveSibling(place.getFileName() + ".held");
   }
 
   /**
-   * The file to load out of whatever is at a URL, brought down as {@link #fetchAll} keeps it. Not
-   * every one of them is a zip: ZXDB hands out .tzx.zip, the TOSEC set at archive.org hands out
-   * the .z80 itself, and reading the second as a zip finds nothing in it.
+   * Fetches whatever is at a URL into a folder of the caller's and returns what to load: a zip is unpacked and the entry
+   * worth loading chosen, anything else is written as it comes. The catalogue builder keeps each game's image with the game.
    */
-  public Path unzip(String url) {
-    try {
-      Path file = fetch(url);
-      if (file == null) {
-        throw new IOException("nothing this emulator can open came down from " + url);
-      }
-      return file;
-    } catch (IOException failure) {
-      throw new RuntimeException(failure.getMessage(), failure);
-    }
-  }
-
-  /**
-   * Fetches whatever is at a URL and returns what to load: a zip is unpacked and the entry worth
-   * loading chosen, anything else is written as it comes. The RZX Archive offers both - 3188
-   * recordings as plain files and 859 inside zips.
-   */
-  public static Path fetch(String url) throws IOException {
-    return chooseLoadable(fetchAll(url));
-  }
-
-  /** The same, kept in a folder of the caller's: the catalogue builder keeps each game's image with the game. */
   public static Path fetch(String url, Path into) throws IOException {
     return chooseLoadable(fetchAll(url, into));
   }
 
-  /**
-   * Everything worth loading that came out of a URL, in the order the archive held it.
-   * <p>
-   * A zip does not always hold one thing: a recording of a game played over several sittings
-   * comes as one file per part, and taking any single one of them plays a fifth of the game and
-   * looks like a failure. The caller decides what to do with more than one.
-   * <p>
-   * Kept with the person's things, at {@link #placeFor the URL's own path}: a session goes on
-   * pointing at the tape a machine had, which the temporary folder does not keep past a restart,
-   * and two archives with a file of the same name inside would otherwise share it.
-   */
-  public static List<Path> fetchAll(String url) throws IOException {
-    Path place = placeFor(url);
-    return fetchAll(url, isZip(url) ? place : place.getParent());
+  @Override
+  public Optional<Path> onThisDisk() {
+    if (!url.regionMatches(true, 0, "file:", 0, 5))
+      return url.contains("://") ? Optional.empty() : Optional.of(Path.of(url));
+    String written = url.substring(5).replaceFirst("^(?i)//localhost(?=/)", "");
+    Path asWritten = new File(written).toPath();
+    String unescaped = ESCAPED.matcher(written)
+        .replaceAll(run -> Matcher.quoteReplacement(URLDecoder.decode(run.group(), StandardCharsets.UTF_8)));
+    return Optional.of(Files.exists(asWritten) ? asWritten : new File(unescaped).toPath());
+  }
+
+  @Override
+  public List<Path> brought() throws IOException {
+    synchronized (READING.computeIfAbsent(place, taken -> new Object())) {
+      List<Path> kept = kept();
+      if (!kept.isEmpty()) return inOrder(kept.stream());
+      if (!zip) return fetchAll(url, place.getParent());
+      Files.createDirectories(place);
+      Files.write(held, List.of());
+      List<Path> all = unzipAll(url, place);
+      Files.write(held, all.stream().map(file -> place.relativize(file).toString()).toList());
+      return inOrder(all.stream());
+    }
+  }
+
+  @Override
+  public boolean isHere() {
+    try {
+      return onThisDisk().map(Files::exists).orElse(!kept().isEmpty());
+    } catch (IOException | UncheckedIOException cannotBeKnown) {
+      System.err.println("Taken as not here: " + cannotBeKnown);
+      return false;
+    }
+  }
+
+  /** What an address brought and is still worth having; nothing for a file of this disk, read every time. */
+  private List<Path> kept() throws IOException {
+    if (onThisDisk().isPresent()) return List.of();
+    if (!zip) return Files.isRegularFile(place) ? List.of(place) : List.of();
+    boolean noted = Files.exists(held);
+    if (!noted && !Files.isDirectory(place)) return List.of();
+    try (Stream<Path> files = noted ? Files.readAllLines(held).stream().map(place::resolve) : Files.walk(place)) {
+      List<Path> all = files.filter(Files::isRegularFile).toList();
+      return worthListing(all.stream()).isEmpty() ? List.of() : all;
+    }
+  }
+
+  private static List<Path> worthListing(Stream<Path> files) {
+    return inOrder(files.filter(file -> loadable(file.getFileName().toString())));
+  }
+
+  private static List<Path> inOrder(Stream<Path> files) {
+    return files.sorted(Comparator.comparing((Path file) -> file.getFileName().toString()).thenComparing(Function.identity()))
+        .toList();
   }
 
   public static List<Path> fetchAll(String url, Path into) throws IOException {
     Files.createDirectories(into);
-    if (isZip(url)) {
-      List<Path> entries = new ArrayList<>();
-      for (Path entry : unzipAll(url, into)) {
-        if (!Files.isDirectory(entry) && scoreOf(entry.getFileName().toString()) > Integer.MIN_VALUE + 1) {
-          entries.add(entry);
-        }
-      }
-      entries.sort(Comparator.comparing(path -> path.getFileName().toString()));
-      return entries;
-    }
+    if (isZip(url)) return worthListing(unzipAll(url, into).stream());
     Path file = into.resolve(nameOf(url).isEmpty() ? "download" : nameOf(url));
-    Files.write(file, downloadFile(new URL(url)));
+    replaceIfChanged(file, downloadFile(new URL(url)));
     return List.of(file);
   }
 
   private static boolean isZip(String url) {
-    return url.toLowerCase().endsWith(".zip");
+    return url.toLowerCase().endsWith(".zip") || nameOf(url).toLowerCase().endsWith(".zip");
   }
 
   /**
-   * Where what comes from a URL is kept: under ~/.oozx/downloads, by host and then the path as it
-   * reads, so the folders can be walked through and say where each thing came from. A zip is a
-   * folder of its name with its entries inside; anything else is a file at its own path. It used
-   * to be a folder named by a hash of the URL, which nobody could find anything in.
+   * Under ~/.oozx/downloads, by host and then the path as it reads, so the folders say where each thing came from.
+   * A zip is a folder of its name with its entries inside; what a query asks for goes in a folder of its own.
    */
   public static Path placeFor(String url) {
     String host = "disk";
     String path = url;
+    String query = null;
     try {
       URI address = new URI(url);
       if (address.getHost() != null) host = address.getHost();
       if (address.getPath() != null) path = address.getPath();
+      query = address.getRawQuery();
     } catch (URISyntaxException unescaped) {
-      path = url.replaceFirst("^[a-zA-Z]+://", "");
+      String[] parts = url.replaceFirst("^[a-zA-Z]+://", "").split("\\?", 2);
+      path = parts[0];
+      if (parts.length > 1) query = parts[1];
     }
     Path place = dev.plugdesk.app.Configuration.home().toPath().resolve("downloads").resolve(host);
     for (String segment : path.split("/")) {
       if (!segment.isEmpty() && !segment.equals(".") && !segment.equals("..")) place = place.resolve(segment);
     }
-    return nameOf(url).isEmpty() ? place.resolve("download") : place;
+    if (nameOf(url).isEmpty()) place = place.resolve("download");
+    return query == null ? place : place.resolveSibling(folderFor(query)).resolve(place.getFileName());
   }
 
+  private static String folderFor(String query) {
+    String spelt = URLEncoder.encode(query, StandardCharsets.UTF_8).replace("*", "%2A");
+    return "query-" + (spelt.length() > 100 ? UUID.nameUUIDFromBytes(query.getBytes(StandardCharsets.UTF_8)) : spelt);
+  }
+
+  /** The whole archive is read before any of it is written, so one that arrived broken leaves nothing behind. */
   private static List<Path> unzipAll(String zipUrl, Path extractTo) throws IOException {
-    List<Path> result= new ArrayList<>();
-    byte[] zipData = downloadFile(new URL(zipUrl));
-
-    // 2. Descomprimir en memoria
-    try (ByteArrayInputStream bais = new ByteArrayInputStream(zipData);
-         ZipInputStream zis = new ZipInputStream(bais)) {
-
-      ZipEntry entry;
-      while ((entry = zis.getNextEntry()) != null) {
-        Path filePath = extractTo.resolve(entry.getName()).normalize();
-        result.add(filePath);
-        // Seguridad: evitar path traversal (../)
-        if (!filePath.startsWith(extractTo)) {
-          throw new IOException("Entrada ZIP maliciosa: " + entry.getName());
-        }
-
-        if (entry.isDirectory()) {
-          Files.createDirectories(filePath);
-        } else {
-          Files.createDirectories(filePath.getParent());
-          try (OutputStream out = Files.newOutputStream(filePath)) {
-            byte[] buffer = new byte[8192];
-            int len;
-            while ((len = zis.read(buffer)) > 0) {
-              out.write(buffer, 0, len);
-            }
+    Path packed = Files.createTempFile("oozx", ".zip");
+    try {
+      Files.write(packed, downloadFile(new URL(zipUrl)));
+      Map<Path, byte[]> entries = new LinkedHashMap<>();
+      try (ZipFile zip = new ZipFile(packed.toFile())) {
+        for (ZipEntry entry : Collections.list(zip.entries())) {
+          Path filePath = extractTo.resolve(entry.getName()).normalize();
+          if (!filePath.startsWith(extractTo)) throw new IOException("Entrada ZIP maliciosa: " + entry.getName());
+          if (entry.isDirectory()) continue;
+          try (InputStream in = zip.getInputStream(entry)) {
+            entries.put(filePath, in.readAllBytes());
           }
         }
-        zis.closeEntry();
       }
+      for (Map.Entry<Path, byte[]> entry : entries.entrySet()) replaceIfChanged(entry.getKey(), entry.getValue());
+      return List.copyOf(entries.keySet());
+    } finally {
+      Files.delete(packed);
     }
+  }
 
-    return result;
+  private static void replaceIfChanged(Path file, byte[] content) throws IOException {
+    if (Files.isRegularFile(file) && Arrays.equals(Files.readAllBytes(file), content)) return;
+    Files.createDirectories(file.getParent());
+    Path fresh = file.resolveSibling(UUID.randomUUID() + ".writing");
+    try {
+      Files.write(fresh, content);
+      Files.move(fresh, file, StandardCopyOption.ATOMIC_MOVE);
+    } finally {
+      Files.deleteIfExists(fresh);
+    }
   }
 
   /**
-   * Picks the file to load out of a zip's entries, or out of a folder left by an earlier run. The
-   * first entry is not it: a zip often holds several variants, and which one comes first is
-   * whatever order the archive happens to have. Human Killing Machine lists its 128K tape first,
-   * so taking entry zero handed a 128K tape to an emulator that boots a 48K machine, and the load
-   * died with the machine back in the ROM. Neither is the first entry the answer when none of them
-   * is loadable: Pac-Man Emulator is published as a zip of its own build, and its Makefile was
-   * being handed to the snapshot reader.
+   * The file to load out of a zip's entries. Not the first one: that is whatever order the archive has, which may be a
+   * 128K tape for a 48K machine, or a Makefile.
    */
   public static Path chooseLoadable(List<Path> entries) {
     return preferred(entries, entry -> entry.getFileName().toString());
   }
 
   /**
-   * Picks the best of several candidates by name, or null when none is loadable.
-   * <p>
-   * The same choice has to be made twice over: once among the files ZXDB lists for a game, which
-   * are separate downloads, and again among the entries of the zip that comes back. Three Weeks
-   * in Paradise is listed as seven files including both a 48K and a 128K tape, and taking the
-   * first handed a 128K tape to a 48K machine even though the chooser inside the zip was right.
+   * Picks the best of several candidates by name, or null when none is loadable. The one choice both among the files
+   * ZXDB lists for a game and among the entries of the zip that comes back, so the two cannot disagree.
    */
   public static <T> T preferred(List<T> candidates, Function<T, String> nameOf) {
     T best = null;
@@ -197,11 +224,7 @@ public class DownloadAndUnzip {
     return bestScore <= UNLOADABLE ? null : best;
   }
 
-  /**
-   * The same candidates, best first, so somebody can be offered the choice in the order this
-   * would have made it. One rule decides both, which is the point: the list a person sees and
-   * the one picked for them cannot disagree.
-   */
+  /** The same candidates, best first by the same rule, so the list a person sees cannot disagree with the pick. */
   public static <T> List<T> byPreference(List<T> candidates, Function<T, String> nameOf) {
     List<T> ordered = new ArrayList<>(candidates);
     ordered.sort((one, other) -> Integer.compare(scoreOf(nameOf.apply(other)),
@@ -221,10 +244,9 @@ public class DownloadAndUnzip {
    * format reads, asked of them so a format plugged in later counts at once.
    */
   private static boolean aSnapshot(String name) {
-    File file = new File(name);
     return name.endsWith(".z80") || name.endsWith(".sna") || name.endsWith(".szx")
         || dev.plugdesk.app.Plugins.found(com.fpetrola.oozx.formats.SnapshotFormat.class).stream()
-        .anyMatch(format -> format.reads(file));
+        .anyMatch(format -> format.reads(new File(name)));
   }
 
   private static int scoreOf(String fileName) {
@@ -272,15 +294,7 @@ public class DownloadAndUnzip {
     return score;
   }
 
-  /**
-   * A download that did not happen, carrying a sentence worth showing someone.
-   * <p>
-   * The reason a file will not come down is nearly always about the file - the archive is not
-   * allowed to distribute it, or has not got it any more - and that is worth saying plainly.
-   * What was said instead came from {@link URL#openStream()}, which answers a refusal with
-   * "Server returned HTTP response code: 403 for URL: https://..." - the whole URL, the class
-   * name in front of it, and nothing about what to do.
-   */
+  /** A download that did not happen, with a sentence worth showing someone: the URL and a status number say nothing. */
   public static class DownloadFailed extends IOException {
     public DownloadFailed(String message) {
       super(message);
@@ -302,15 +316,18 @@ public class DownloadAndUnzip {
     if (status / 100 != 2) {
       throw new DownloadFailed(refusal(url, status));
     }
-    try (InputStream in = connection.getInputStream();
-         ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-
-      byte[] buffer = new byte[8192];
-      int bytesRead;
-      while ((bytesRead = in.read(buffer)) != -1) {
-        baos.write(buffer, 0, bytesRead);
+    // A page that says it is missing, or asks for something, answers 200 like the file would.
+    String type = String.valueOf(connection.getContentType()).toLowerCase();
+    try (InputStream in = connection.getInputStream()) {
+      byte[] body = in.readAllBytes();
+      long announced = connection.getContentLengthLong();
+      if (announced >= 0 && body.length != announced) throw new DownloadFailed(url.getHost() + " cut " + nameOf(url) + " short");
+      // Some hosts label every file text/html, so a page also has to begin like one.
+      if (type.startsWith("text/html") && !nameOf(url.toString()).matches("(?i)(.*\\.html?)?")
+          && new String(body, StandardCharsets.ISO_8859_1).matches("(?s)(\u00ef\u00bb\u00bf)?\\s*<.*")) {
+        throw new DownloadFailed(url.getHost() + " sent a web page instead of " + nameOf(url));
       }
-      return baos.toByteArray();
+      return body;
     } catch (java.net.SocketTimeoutException timeout) {
       throw new DownloadFailed(url.getHost() + " stopped sending " + nameOf(url) + " partway through");
     }
@@ -322,14 +339,7 @@ public class DownloadAndUnzip {
     return line == null || !line.startsWith("HTTP/") ? 200 : Integer.parseInt(line.split(" ")[1]);
   }
 
-  /**
-   * Why a file did not come down, in words rather than in numbers.
-   * <p>
-   * The status code is left out of the ordinary answers. Whether the archive said 403 or 404 is
-   * a distinction about the archive, not about anything the person can do: either way the file is
-   * not available and that is the whole of it. It stays on the odd ones, where a number is the
-   * only clue anybody has.
-   */
+  /** In words: whether the archive said 403 or 404 changes nothing the person can do. */
   private static String refusal(URL url, int status) {
     String file = nameOf(url);
     String host = url.getHost();
@@ -362,18 +372,13 @@ public class DownloadAndUnzip {
     return url.getHost() + " could not be reached: " + failure.getMessage();
   }
 
-  /**
-   * What the thing at a URL or a path is called, as it reads and not as a URL spells it: a TOSEC
-   * file arrives with its spaces and brackets escaped, and that escaping belongs neither in the
-   * name of a file kept on disk nor in a menu somebody reads.
-   */
+  /** What the thing at a URL or a path is called, as it reads and not as a URL spells it: without the escaping. */
   public static String nameOf(String urlOrPath) {
-    String path = urlOrPath;
+    String path = urlOrPath.contains("://") ? urlOrPath.split("\\?", 2)[0] : urlOrPath;
     try {
       String decoded = new URI(urlOrPath).getPath();
-      path = decoded == null ? urlOrPath : decoded;
+      path = decoded == null ? path : decoded;
     } catch (URISyntaxException aPathAndNotAUrl) {
-      // A name with a space or a backslash in it is a path, and already reads as it is.
     }
     return path.substring(Math.max(path.lastIndexOf('/'), path.lastIndexOf(File.separatorChar)) + 1);
   }
