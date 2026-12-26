@@ -13,10 +13,13 @@ import org.junit.jupiter.api.Test;
 
 import javax.swing.JDialog;
 import javax.swing.JInternalFrame;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import java.awt.Rectangle;
+import java.awt.SecondaryLoop;
+import java.awt.Toolkit;
 import java.awt.Window;
 import java.io.File;
 import java.io.IOException;
@@ -30,6 +33,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -38,6 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mockStatic;
 
@@ -274,6 +279,104 @@ class AWindowNothingOpensYetTest {
       back.run();
       assertEquals(2, desk.backToFront().size());
     });
+  }
+
+  @Test
+  void forgettingItDeletesThatMachineAndNothingElse() throws Exception {
+    Path machine = machineKept("0.toy"), other = alsoKept("1.toy", "another one");
+    answering(notice -> notice.contains("the one before") ? 1 : 0, () -> {
+      desk.comeBack();
+      dealWithWhatIsPending();
+    });
+    assertFalse(Files.exists(machine));
+    assertTrue(Files.exists(other));
+    assertEquals(List.of(other.toString()), machinesKept());
+    assertEquals(2, desk.configuration().getOpenWindows().size());
+  }
+
+  @Test
+  void twoMachinesDamagedAlikeAreEachAskedAbout() throws Exception {
+    Path machine = machineKept("0.toy"), other = alsoKept("1.toy", "the one before");
+    List<String> asked = new ArrayList<>();
+    answering(notice -> asked.add(notice) ? 1 : 0, () -> {
+      desk.comeBack();
+      dealWithWhatIsPending();
+    });
+    assertEquals(2, asked.size(), asked.toString());
+    assertFalse(Files.exists(machine));
+    assertFalse(Files.exists(other));
+    assertEquals(List.of(), machinesKept());
+  }
+
+  @Test
+  void anythingElseLeavesItKeptAndItIsTriedAgain() throws Exception {
+    for (int answer : new int[]{0, JOptionPane.CLOSED_OPTION}) {
+      Path machine = machineKept("0.toy");
+      reads = false;
+      answering(notice -> answer, () -> {
+        desk.comeBack();
+        dealWithWhatIsPending();
+        desk.keepTheSession();
+        assertEquals(List.of(machine.toString()), machinesKept());
+        reads = true;
+        desk.somethingWasPluggedIn();
+        assertEquals(1, desk.backToFront().size());
+        desk.backToFront().getFirst().dispose();
+      });
+    }
+  }
+
+  @Test
+  void forgottenWhileTheRestIsStillComingBackTheRestIsKept() throws Exception {
+    Path machine = machineKept("0.toy");
+    desk.configuration().setOpenWindows(desk.configuration().getOpenWindows().reversed());
+    meanwhile = AWindowNothingOpensYetTest::dealWithWhatIsPending;
+    answering(notice -> 1, () -> {
+      desk.comeBack();
+      assertFalse(Files.exists(machine), "without waiting for the session to be written");
+      desk.keepTheSession();
+    });
+    assertEquals(List.of("Notes"), kept());
+  }
+
+  @Test
+  void aMachineIsAskedAboutOnce() throws Exception {
+    machineKept("0.toy");
+    WindowState machine = desk.configuration().getOpenWindows().getFirst();
+    List<String> asked = new ArrayList<>();
+    answering(notice -> {
+      asked.add(notice);
+      return 0;
+    }, () -> {
+      desk.sayItDidNotComeBack(machine, "damaged");
+      desk.sayItDidNotComeBack(machine, "damaged");
+      dealWithWhatIsPending();
+    });
+    assertEquals(List.of("damaged"), asked);
+  }
+
+  private void answering(ToIntFunction<String> answer, Runnable doing) throws Exception {
+    withTheToy(() -> {
+      try (var person = mockStatic(JOptionPane.class)) {
+        person.when(() -> JOptionPane.showOptionDialog(any(), any(), any(), anyInt(), anyInt(), any(), any(), any()))
+            .thenAnswer(asked -> answer.applyAsInt(asked.getArgument(1)));
+        doing.run();
+      }
+    });
+  }
+
+  private static void dealWithWhatIsPending() {
+    SecondaryLoop pending = Toolkit.getDefaultToolkit().getSystemEventQueue().createSecondaryLoop();
+    SwingUtilities.invokeLater(pending::exit);
+    pending.enter();
+  }
+
+  private Path alsoKept(String name, String content) throws Exception {
+    Path file = Files.writeString(Configuration.home().toPath().resolve("session").resolve(name), content);
+    WindowState machine = new WindowState("EMULATOR", 20, 20, 200, 200);
+    machine.setFilePath(file.toString());
+    desk.configuration().setOpenWindows(Stream.concat(desk.configuration().getOpenWindows().stream(), Stream.of(machine)).toList());
+    return file;
   }
 
   private boolean reads, writes = true;

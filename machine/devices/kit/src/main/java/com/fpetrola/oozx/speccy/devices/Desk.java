@@ -268,10 +268,15 @@ public interface Desk extends dev.plugdesk.desk.Desk {
     return state.getInside() != null || state.getFilePath() != null && new File(state.getFilePath()).isFile();
   }
 
-  private static void tellItDidNotComeBack(WindowState state, Throwable cannot) {
+  private void tellItDidNotComeBack(WindowState state, Throwable cannot) {
     System.err.println("Error restaurando " + (state.getFilePath() != null ? state.getFilePath() : state.getInside()) + ": " + cannot);
-    if (state.getFilePath() != null) dev.plugdesk.app.TellsThePerson.thisBuildCannot(
+    if (state.getFilePath() != null) sayItDidNotComeBack(state,
         "A machine that was open did not come back, and is kept until it can: " + dev.plugdesk.desk.Widgets.reason(cannot));
+  }
+
+  /** A desk with somebody in front may offer, with that notice, to forget the machine. */
+  default void sayItDidNotComeBack(WindowState machine, String notice) {
+    dev.plugdesk.app.TellsThePerson.thisBuildCannot(notice);
   }
 
   /** Un ajuste de pantalla que quedo elegido, para las maquinas que se abran despues. */

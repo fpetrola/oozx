@@ -1031,8 +1031,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
   }
 
   /** Lo que falta se ofrece junto con lo que se queria: traido, se abre ese mismo archivo. */
-  private void nothingOpens(String chosen, TheGame taking, java.io.File file, List<String> beside, String title,
-                            boolean mayAsk) {
+  private void nothingOpens(String chosen, TheGame taking, java.io.File file, List<String> beside, String title, boolean mayAsk) {
     String saidIt = "Nothing in this build knows how to open " + file.getName() + ".";
     if (!mayAsk) {
       JOptionPane.showMessageDialog(this, saidIt + "\n\nWhat was brought in did not change that.",
@@ -1100,16 +1099,12 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
     // A plugin can bring a machine: the list learnt before it came is asked again when next wanted.
     models = java.util.List.of();
     whatThereIs();
-    refillMachineToolBars();
+    machines.forEach(EmulatorInternalFrame::refillTools);
     workbench.changed();
     kept.again();
     // What could not be done before may be done now, so it is worth saying again if it is not.
     TellsThePerson.thatMayHaveChanged();
     offered.look(workbench::changed);
-  }
-
-  private void refillMachineToolBars() {
-    machines.forEach(EmulatorInternalFrame::refillTools);
   }
 
   /**
@@ -1356,6 +1351,11 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
   public List<OOZxConfiguration.WindowState> bringBack(com.fpetrola.oozx.speccy.devices.Session session, List<OOZxConfiguration.WindowState> kept) {
     kept.forEach(this::reopenPacked);
     return Desk.super.bringBack(session, kept.stream().filter(state -> config.getSnapshot(state.getSnapshotId()) == null).toList());
+  }
+
+  @Override
+  public void sayItDidNotComeBack(OOZxConfiguration.WindowState machine, String notice) {
+    kept.offerToForget(notice, machine);
   }
 
   /** A machine kept in the configuration itself, as they were before sessions were files. */

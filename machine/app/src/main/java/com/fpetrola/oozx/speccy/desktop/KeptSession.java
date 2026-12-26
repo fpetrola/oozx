@@ -25,12 +25,15 @@ import dev.plugdesk.app.TellsThePerson;
 import dev.plugdesk.desk.Widgets;
 
 import javax.swing.JInternalFrame;
+import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import java.awt.SecondaryLoop;
 import java.awt.Toolkit;
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * The windows of a desk from one start to the next. Each one kept is always either open or waiting, and only what the
@@ -40,6 +43,7 @@ class KeptSession implements DeskSession {
   private final ZXSpectrumDesktopApp desk;
   /** The windows kept that are not open: they come back when something is plugged in, or are kept again as they were. */
   private List<WindowState> waiting = new ArrayList<>();
+  private final Set<WindowState> asked = new HashSet<>();
   /** False until they first came back, and while they do: what was written stays as it was. */
   private boolean settled;
 
@@ -76,6 +80,20 @@ class KeptSession implements DeskSession {
     } catch (RuntimeException | Error failed) {
       TellsThePerson.thisBuildCannot("Something that was open did not come back, and is kept until it can: " + Widgets.reason(failed));
     }
+  }
+
+  @Override
+  public void offerToForget(String notice, WindowState machine) {
+    if (!asked.add(machine)) return;
+    TellsThePerson.that(notice);
+    SwingUtilities.invokeLater(() -> {
+      String[] choices = {"OK", "Forget it"};
+      if (JOptionPane.showOptionDialog(desk, notice, "This build cannot do that", JOptionPane.DEFAULT_OPTION,
+          JOptionPane.WARNING_MESSAGE, null, choices, choices[0]) == 1 && waiting.remove(machine)) {
+        new File(machine.getFilePath()).delete();
+        write();
+      }
+    });
   }
 
   @Override

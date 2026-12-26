@@ -17,6 +17,8 @@
 
 package com.fpetrola.oozx.speccy.desktop;
 
+import com.fpetrola.oozx.speccy.config.OOZxConfiguration.WindowState;
+
 /** What a desk does with the windows it has from one start to the next. None is lost on the way: each is open, or kept. */
 interface DeskSession {
 
@@ -25,6 +27,9 @@ interface DeskSession {
 
   /** The ones that could not come back, tried once more, as when something was plugged in. */
   void again();
+
+  /** Says that machine did not come back, once, offering to forget it. */
+  void offerToForget(String notice, WindowState machine);
 
   /** Every window there is, for the next start; unless they are still coming back, when what was written stays. */
   void write();

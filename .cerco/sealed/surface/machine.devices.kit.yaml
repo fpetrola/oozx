@@ -32,6 +32,7 @@ types:
       - "openSaved(com.fpetrola.oozx.speccy.config.OOZxConfiguration.SnapshotHistoryEntry): void"
       - "place(javax.swing.JInternalFrame): void"
       - "rememberScreen(String, String): void"
+      - "sayItDidNotComeBack(WindowState, String): void"
       - "show(com.fpetrola.oozx.Speccy, String, MachineFrame): EmulatorWindow"
       - "theOne(): Desk"
       - "window(String): JInternalFrame"
