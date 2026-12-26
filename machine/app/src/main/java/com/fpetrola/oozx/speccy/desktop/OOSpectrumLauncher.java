@@ -78,7 +78,6 @@ public class OOSpectrumLauncher {
     });
 
     appHolder[0] = zxSpectrumDesktopApp;
-    zxSpectrumDesktopApp.comeBack();
     inItsWindow(zxSpectrumDesktopApp, toOpen);
   }
 
@@ -105,6 +104,8 @@ public class OOSpectrumLauncher {
     };
     dev.plugdesk.desk.DeskWindow.dropping(desk, arrived);
     dev.plugdesk.desk.DeskWindow.open(dev.plugdesk.app.Application.it().said("title"), desk, desk.menus(), desk::keepTheSession);
+    // On the screen already: Swing maximises again a window that was before, and takes its size then for its own.
+    desk.comeBack();
     for (String path : toOpen) arrived.accept(new File(path).getAbsoluteFile());
     if (java.awt.Desktop.isDesktopSupported() && java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.APP_OPEN_FILE))
       java.awt.Desktop.getDesktop().setOpenFileHandler(opened ->

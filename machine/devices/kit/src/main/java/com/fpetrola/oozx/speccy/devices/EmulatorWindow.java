@@ -23,4 +23,9 @@ import com.fpetrola.oozx.speccy.windows.MachineWindow;
 /** A machine's window says which machine it shows, for the equipment clipped onto it. */
 public interface EmulatorWindow extends MachineWindow {
   Speccy machine();
+
+  /** The desk's window it is, when it is one, for putting it where it was. */
+  default java.util.Optional<javax.swing.JInternalFrame> frame() {
+    return java.util.Optional.empty();
+  }
 }

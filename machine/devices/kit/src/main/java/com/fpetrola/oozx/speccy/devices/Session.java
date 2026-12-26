@@ -66,6 +66,7 @@ public interface Session {
     }
 
     public void bringBack(byte[] file, EmulatorWindow window) {
+      throw new IllegalStateException("nothing installed reads a machine back");
     }
   };
 }

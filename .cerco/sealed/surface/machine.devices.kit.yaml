@@ -10,7 +10,7 @@ types:
   "com.fpetrola.oozx.speccy.devices.Desk":
     kind: interface
     members:
-      - "bringBack(Session, List<WindowState>): void"
+      - "bringBack(Session, List<WindowState>): List<WindowState>"
       - "choose(String): File"
       - "choosePart(String, List<String>): String"
       - "configuration(): com.fpetrola.oozx.speccy.config.OOZxConfiguration"
@@ -42,6 +42,7 @@ types:
   "com.fpetrola.oozx.speccy.devices.EmulatorWindow":
     kind: interface
     members:
+      - "frame(): java.util.Optional<javax.swing.JInternalFrame>"
       - "machine(): Speccy"
   "com.fpetrola.oozx.speccy.devices.Equipment":
     kind: interface

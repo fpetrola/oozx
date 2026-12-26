@@ -44,7 +44,6 @@ import com.fpetrola.oozx.speccy.devices.MachineFrame;
 import com.fpetrola.oozx.speccy.devices.WhatGameThisIs;
 import com.fpetrola.oozx.speccy.peripherals.EmulatorCore;
 import com.fpetrola.oozx.speccy.peripherals.SpeccyEmulatorCore;
-import java.awt.GraphicsEnvironment;
 import com.sun.net.httpserver.HttpServer;
 import java.awt.Window;
 import java.net.InetSocketAddress;
@@ -85,7 +84,6 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.RETURNS_DEFAULTS;
@@ -865,8 +863,7 @@ class TheDeskKeepsTheChosenGameTest {
 
   @Test
   void aZipWithSeveralPartsAsksWhichOnTheScreen() throws Exception {
-    assumeFalse(GraphicsEnvironment.isHeadless(), "the part is asked for from a worker thread, with a real dialog");
-    assertEquals("machine zf.z80", arriving(packed("several.zip", "zf.z80", "zg.z80"), ".rzx", ".tap"));
+    assertEquals("machine zg.z80", arriving(packed("several.zip", "zf.z80", "zg.z80"), ".rzx", ".tap"));
   }
 
   @Test

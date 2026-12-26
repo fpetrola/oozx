@@ -697,7 +697,7 @@ public abstract class AttachedFrame extends JInternalFrame {
    * play into. Asking for a machine is asking to be plugged into it.
    */
   public void attachTo(JInternalFrame machine) {
-    attachTo(machine, Dock.BOTTOM);
+    attachTo(machine, preferred);
   }
 
   /** The same, against that side of the machine, and put there now rather than when it next moves. */
@@ -720,7 +720,7 @@ public abstract class AttachedFrame extends JInternalFrame {
     // The machine keeps the size it was made at; the controls are the ones that fit under it.
     machine.setLocation(getX(), Math.max(0, getY() - machine.getHeight() + seamOn(machine, Dock.TOP)));
     setSize(machine.getWidth(), getHeight());
-    attachTo(machine);
+    attachTo(machine, Dock.BOTTOM);
   }
 
   /** Which side of the machine's window this is attached to, or FREE. */

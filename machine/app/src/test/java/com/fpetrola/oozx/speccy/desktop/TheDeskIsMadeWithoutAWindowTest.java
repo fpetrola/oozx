@@ -7,12 +7,17 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.SwingUtilities;
 import java.awt.Component;
+import java.awt.GraphicsEnvironment;
+import java.awt.Window;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /**
  * The desk is a panel the base puts in a window, not the window: so it is built where there is no screen, and what it
@@ -34,6 +39,31 @@ class TheDeskIsMadeWithoutAWindowTest {
     assertEquals(List.of("TV"), items(menus.getMenu(2)),
         "the window menu, the looks and the help are plugins, and with plugins off they are not here");
     assertTrue(!names(menus).contains("Help") && !names(menus).contains("Discover"));
+  }
+
+  /** Swing maximises again, once shown, a window that was before, and takes the size it finds then for its own. */
+  @Test
+  void whatWasOpenComesBackOnceTheDeskIsOnTheScreen() throws Exception {
+    assumeFalse(GraphicsEnvironment.isHeadless(), "a window needs a screen");
+    Method opening = OOSpectrumLauncher.class.getDeclaredMethod("inItsWindow", ZXSpectrumDesktopApp.class, String[].class);
+    opening.setAccessible(true);
+    List<Boolean> onTheScreen = new ArrayList<>();
+    SwingUtilities.invokeAndWait(() -> {
+      ZXSpectrumDesktopApp desk = new ZXSpectrumDesktopApp((file, machine) -> null, session -> null) {
+        @Override
+        public void comeBack() {
+          onTheScreen.add(isShowing());
+        }
+      };
+      try {
+        opening.invoke(null, desk, new String[0]);
+      } catch (ReflectiveOperationException broken) {
+        throw new IllegalStateException(broken);
+      } finally {
+        java.util.Optional.ofNullable(SwingUtilities.getWindowAncestor(desk)).ifPresent(Window::dispose);
+      }
+    });
+    assertEquals(List.of(true), onTheScreen);
   }
 
   private static List<String> names(JMenuBar bar) {

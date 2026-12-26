@@ -7,12 +7,12 @@ Plan: `wiki/plans/el-juego-plan.md`
 | Fase | Objetivo | Estado |
 |------|----------|--------|
 | 0 | Inventario de consumidores, duplicaciones y firmas públicas usadas por plugins | ✅ Hecho (b0f7e9a en oozx-plugins-analisis) |
-| 1 | `TheGame`, armador y datos de cada plugin por juego con fuentes enchufables (al lado, adentro, guardado) [cerco] | ✅ Aprobada en la tercera revisión, sin commitear (falta: datos al lado de otra copia) |
-| 2 | Spec256: `ColoursOfAGame` sobre los datos por juego, combo con origen y gfx elegido por juego [plugins] | ✅ Aprobada, tests completos, sin commitear — falta probar el combo en el emulador real |
-| 3 | Abrir/cargar/openRecording pasan por el juego [cerco] | ✅ Aprobada e instalada, sin commitear — `app` espera el cambio de una palabra en plugdesk; queda `MakeFixtures` en plugins |
+| 1 | `TheGame`, armador y datos de cada plugin por juego con fuentes enchufables (al lado, adentro, guardado) [cerco] | ✅ Aprobada en la tercera revisión (falta: datos al lado de otra copia) |
+| 2 | Spec256: `ColoursOfAGame` sobre los datos por juego, combo con origen y gfx elegido por juego [plugins] | ✅ Aprobada, tests completos — falta probar el combo en el emulador real |
+| 3 | Abrir/cargar/openRecording pasan por el juego [cerco] | ✅ Aprobada e instalada — `app` espera el cambio de una palabra en plugdesk; queda `MakeFixtures` en plugins |
 | 4 | Puentes con default para los roles con String; `BesideTheGame` sin estáticos [cerco] | ✅ Aprobada, firmada (0019) e instalada; plugdesk 0.1.7 publicado y en uso |
-| 5 | RzxSession, TheGamesKnown y la huella usan el juego [plugins] | ✅ Aprobada; batería de plugins corrida, sin commitear |
-| 6 | Buscador, recientes y favoritos guardan y entregan juegos | ✅ Aprobada; batería completa corrida, sin commitear — falta probarla en pantalla |
+| 5 | RzxSession, TheGamesKnown y la huella usan el juego [plugins] | ✅ Aprobada; batería de plugins corrida |
+| 6 | Buscador, recientes y favoritos guardan y entregan juegos | ✅ Aprobada; batería completa corrida — falta probarla en pantalla |
 | 7 | (juntada con la 3) | — |
 | 7b | Varios medios por juego (depende de 3) | ✅ Aprobada para cintas; disquetes y microdrive postergados |
 | 7c | Continuar una grabación, con los medios como quedaron (D18; depende de 5 y 7b) | ✅ Aprobada |

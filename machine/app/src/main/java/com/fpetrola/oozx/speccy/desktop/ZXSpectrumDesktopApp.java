@@ -31,7 +31,6 @@ import dev.plugdesk.desk.Widgets;
 import com.fpetrola.oozx.speccy.windows.AttachedFrame;
 import com.fpetrola.oozx.speccy.devices.EmulatorWindow;
 import com.fpetrola.oozx.speccy.devices.Desk;
-import com.fpetrola.oozx.speccy.devices.WhatGameThisIs;
 import com.fpetrola.oozx.speccy.devices.DeskEquipment;
 import com.fpetrola.oozx.speccy.devices.Equipment;
 import com.fpetrola.oozx.speccy.devices.Opens;
@@ -56,7 +55,6 @@ import java.awt.*;
 import java.awt.event.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.CancellationException;
 import java.io.File;
 import java.util.function.Function;
@@ -69,6 +67,11 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow {
   @Override
   public JComponent picture() {
     return emulatorCore.getPanel();
+  }
+
+  @Override
+  public java.util.Optional<JInternalFrame> frame() {
+    return java.util.Optional.of(this);
   }
 
   /**
@@ -92,14 +95,6 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow {
   /** The toolbar's small change lives below this now; these keep the name every caller here uses. */
   public static ImageIcon loadIcon(String iconFile) {
     return Widgets.loadIcon(iconFile);
-  }
-
-  static JButton iconButton(String iconFile, String text, String tooltip) {
-    return Widgets.iconButton(iconFile, text, tooltip);
-  }
-
-  static JToggleButton iconToggle(String iconFile, String text, String tooltip) {
-    return Widgets.iconToggle(iconFile, text, tooltip);
   }
 
   static void tighten(Container toolBar) {
@@ -137,10 +132,6 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow {
     // Bind data
     emulatorCore.addEmulatorListener(new EmulatorListener() {
       @Override
-      public void onEmulationStateChanged(String state) {
-      }
-
-      @Override
       public void onError(String message) {
         JOptionPane.showMessageDialog(EmulatorInternalFrame.this, message, "Error", JOptionPane.ERROR_MESSAGE);
       }
@@ -149,10 +140,6 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow {
       public void onModelChanged(String model) {
         modelCombo.setSelectedItem(model);
         setTitle("ZX Spectrum Emulator - " + model);
-      }
-
-      @Override
-      public void onTapeStatusChanged(String status) {
       }
     });
   }
@@ -228,25 +215,9 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow {
       if (shown != null) statusBar.add(shown);
     }
     statusBar.add(whatTheEmulatorHasToSay());
-    emulatorCore.addEmulatorListener(new EmulatorListener() {
-      public void onModelChanged(String model) {
-        modelCombo.setSelectedItem(model);
-      }
-    });
-
     return statusBar;
   }
 
-  /**
-   * A button showing a drawing, falling back to its word if the drawing will not load — the
-   * loader throws on a missing file, so without this a mistyped name takes the whole window
-   * down instead of one picture.
-   */
-
-  /**
-   * The same, for a button that stays down: a toggle is not a JButton, so {@link #iconButton}
-   * cannot make one and the border button was the last unguarded drawing in this toolbar.
-   */
   private JToolBar toolBar;
 
   private JToolBar createToolBar() {
@@ -568,20 +539,19 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
       desk.place(new Rectangle(main.getX(), main.getY(), main.getWidth(), main.getHeight()));
   }
 
+  private final DeskSession kept = new KeptSession(this);
+
   /**
    * What was open when the desktop was last closed comes back. Not from the constructor: a machine
    * being rebuilt asks the desktop to take it, and the desktop is not there until it is built.
-   * Machines kept packed in the configuration, from before sessions were files, come back that way once.
    */
   public void comeBack() {
-    List<OOZxConfiguration.WindowState> kept = config.getOpenWindows();
-    kept.stream().filter(ZXSpectrumDesktopApp::packed).forEach(this::reopenPacked);
-    bringBack(session(), kept.stream().filter(state -> !packed(state)).toList());
+    kept.comeBack();
   }
 
   /** Every window open, written down for the next start to find it as it was, whichever way the desk closes. */
   public void keepTheSession() {
-    config.setOpenWindows(keep(session(), backToFront(), sessionFolder()));
+    kept.write();
     machines.forEach(WhatIsPluggedIn.theOne()::closed);
   }
 
@@ -878,7 +848,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
           if (!isCancelled()) java.util.Optional.ofNullable(get()).ifPresent(then);
         } catch (Exception itWouldNot) {
           JOptionPane.showMessageDialog(ZXSpectrumDesktopApp.this,
-              whenItFails + "\n\n" + reason(itWouldNot), "Open", JOptionPane.ERROR_MESSAGE);
+              whenItFails + "\n\n" + Widgets.reason(itWouldNot), "Open", JOptionPane.ERROR_MESSAGE);
         }
       }
     }.execute();
@@ -983,11 +953,6 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
     return chosen(selected.getName(), selected.getPath());
   }
 
-  /** What went wrong, without the wrappers that carried it here. */
-  static String reason(Throwable failure) {
-    return dev.plugdesk.desk.Widgets.reason(failure);
-  }
-
   public void loadInNewEmulator(String path) {
     load(path, () -> Shelf.create().of(path), null, () -> { }, true);
   }
@@ -1009,7 +974,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
           (isCancelled() ? whenDone : get()).run();
         } catch (Exception e) {
           JOptionPane.showMessageDialog(ZXSpectrumDesktopApp.this, "Could not load "
-              + (title != null ? "\"" + title + "\"" : path) + ".\n\n" + reason(e),
+              + (title != null ? "\"" + title + "\"" : path) + ".\n\n" + Widgets.reason(e),
               "Load failed", JOptionPane.ERROR_MESSAGE);
           whenDone.run();
         }
@@ -1126,7 +1091,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
       .onChange(() -> javax.swing.SwingUtilities.invokeLater(this::somethingWasPluggedIn));
 
   {
-    dev.plugdesk.app.Plugins.whenHeld(leaving -> putMachinesAway());
+    dev.plugdesk.app.Plugins.whenHeld(leaving -> kept.putMachinesAway());
     dev.plugdesk.app.Plugins.whenCatalogArrives(() -> SwingUtilities.invokeLater(() -> offered.look(workbench::changed)));
   }
 
@@ -1137,6 +1102,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
     whatThereIs();
     refillMachineToolBars();
     workbench.changed();
+    kept.again();
     // What could not be done before may be done now, so it is worth saying again if it is not.
     TellsThePerson.thatMayHaveChanged();
     offered.look(workbench::changed);
@@ -1334,7 +1300,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
   /** A machine's window joins the machines on the desk, and leaves them and lets its machine go when closed. */
   private void onTheDesk(EmulatorInternalFrame frame, EmulatorCore core) {
     machines.add(frame);
-    if (session() == com.fpetrola.oozx.speccy.devices.Session.WITHOUT_MACHINES) TellsThePerson.thisBuildCannot(
+    if (dev.plugdesk.app.Plugins.found(com.fpetrola.oozx.speccy.devices.Session.class).isEmpty()) TellsThePerson.thisBuildCannot(
         "Nothing installed keeps machines when the desk closes, nor what is plugged into them.", com.fpetrola.oozx.speccy.devices.Session.ASKED_AS);
     frame.addInternalFrameListener(new InternalFrameAdapter() {
       @Override
@@ -1386,31 +1352,19 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
     return List.of(desktop.getAllFrames()).reversed();
   }
 
-  private static File sessionFolder() {
-    return new File(dev.plugdesk.app.Configuration.home(), "session");
+  @Override
+  public List<OOZxConfiguration.WindowState> bringBack(com.fpetrola.oozx.speccy.devices.Session session, List<OOZxConfiguration.WindowState> kept) {
+    kept.forEach(this::reopenPacked);
+    return Desk.super.bringBack(session, kept.stream().filter(state -> config.getSnapshot(state.getSnapshotId()) == null).toList());
   }
 
-  private static com.fpetrola.oozx.speccy.devices.Session session() {
-    return dev.plugdesk.app.Plugins.found(com.fpetrola.oozx.speccy.devices.Session.class)
-        .stream().findFirst().orElse(com.fpetrola.oozx.speccy.devices.Session.WITHOUT_MACHINES);
-  }
-
-  private static boolean packed(OOZxConfiguration.WindowState windowState) {
-    return windowState.getSnapshotId() != null && !windowState.getSnapshotId().isEmpty();
-  }
-
+  /** A machine kept in the configuration itself, as they were before sessions were files. */
   private void reopenPacked(OOZxConfiguration.WindowState windowState) {
-    try {
-      String snapshotData = config.getSnapshot(windowState.getSnapshotId());
-      if (snapshotData != null && !snapshotData.isEmpty()) {
-        EmulatorInternalFrame window = createNewEmulator(mockCoreState.apply(snapshotData), windowState.getFilePath());
-        if (windowState.getWidth() > 0) {
-          window.setBounds(windowState.getX(), windowState.getY(), windowState.getWidth(), windowState.getHeight());
-        }
-      }
-    } catch (Exception e) {
-      System.err.println("Error restaurando snapshot desde configuración: " + e.getMessage());
-    }
+    String snapshotData = config.getSnapshot(windowState.getSnapshotId());
+    if (snapshotData == null || snapshotData.isEmpty()) return;
+    EmulatorInternalFrame window = createNewEmulator(mockCoreState.apply(snapshotData), windowState.getFilePath());
+    if (windowState.getWidth() > 0)
+      window.setBounds(windowState.getX(), windowState.getY(), windowState.getWidth(), windowState.getHeight());
   }
 
   /** El archivo no es de donde salio la maquina: eso lo dice la sesion. */
@@ -1419,41 +1373,5 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
     EmulatorCore core = mockCore.apply(Shelf.create().of(file.getPath()), null);
     core.setFilename(null);
     return createNewEmulator(core);
-  }
-
-  /**
-   * Guarda cada maquina abierta y la cierra; lo devuelto las vuelve a abrir desde ahi. Una maquina
-   * retiene los plugins con que se armo, y esto es lo que la deja rearmarse sin uno. La que nadie
-   * puede guardar queda como esta.
-   */
-  Runnable putMachinesAway() {
-    File away;
-    try {
-      away = java.nio.file.Files.createTempDirectory("oozx-away").toFile();
-    } catch (java.io.IOException cannot) {
-      return () -> { };
-    }
-    List<OOZxConfiguration.WindowState> were = new ArrayList<>();
-    for (EmulatorInternalFrame machine : machinesFrontToBack().reversed()) {
-      OOZxConfiguration.WindowState state = keep(session(), machine, away, were.size());
-      if (state == null) continue;
-      were.add(state);
-      machine.dispose();
-    }
-    // Lo que las maquinas dejaron encolado para este hilo las nombra: se atiende antes de volver,
-    // sin salir del evento que pregunto, como hace un dialogo modal.
-    if (SwingUtilities.isEventDispatchThread()) {
-      java.awt.SecondaryLoop pending = Toolkit.getDefaultToolkit().getSystemEventQueue().createSecondaryLoop();
-      SwingUtilities.invokeLater(pending::exit);
-      pending.enter();
-    }
-    return () -> {
-      bringBack(session(), were);
-      were.forEach(state -> new File(state.getFilePath()).delete());
-      away.delete();
-    };
-  }
-
-  public static void main(String[] args) {
   }
 }

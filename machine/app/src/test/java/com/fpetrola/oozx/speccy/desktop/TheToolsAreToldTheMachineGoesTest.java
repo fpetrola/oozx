@@ -65,6 +65,7 @@ class TheToolsAreToldTheMachineGoesTest {
   @Test
   void leavingTheDeskTellsThemAfterTheSessionIsWritten() throws Exception {
     onTheDesk((desk, machine) -> {
+      desk.comeBack();
       Object before = desk.configuration().getOpenWindows();
       desk.keepTheSession();
       assertEquals(List.of("told"), happened);

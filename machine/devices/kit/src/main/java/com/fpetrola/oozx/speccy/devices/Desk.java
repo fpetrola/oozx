@@ -23,11 +23,8 @@ import com.fpetrola.oozx.speccy.config.OOZxConfiguration.WindowState;
 import javax.swing.JInternalFrame;
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * What a window that was found can ask of the desk it was opened on.
@@ -185,18 +182,17 @@ public interface Desk extends dev.plugdesk.desk.Desk {
 
   /**
    * Those windows, from the back to the front, written down so that opening them again in that order
-   * leaves them stacked as they were: each machine as a file of that folder, and any other window the
-   * session knows. What the folder held before and is not kept now goes.
+   * leaves them stacked as they were: each machine as a new file of that folder, and any other window the
+   * session knows.
    */
   default List<WindowState> keep(Session session, List<JInternalFrame> windows, File folder) {
     List<WindowState> kept = new ArrayList<>();
+    int n = 0;
     for (JInternalFrame window : windows) {
-      WindowState state = keep(session, window, folder, kept.size());
+      while (new File(folder, n + "." + session.extension()).exists()) n++;
+      WindowState state = keep(session, window, folder, n);
       if (state != null) kept.add(state);
     }
-    Set<String> files = kept.stream().map(WindowState::getFilePath).filter(Objects::nonNull).collect(Collectors.toSet());
-    File[] before = folder.listFiles();
-    if (before != null) Arrays.stream(before).filter(file -> !files.contains(file.getPath())).forEach(File::delete);
     return kept;
   }
 
@@ -212,11 +208,7 @@ public interface Desk extends dev.plugdesk.desk.Desk {
       state.setMaximum(window.isMaximum());
       state.setIcon(window.isIcon());
       if (window instanceof EmulatorWindow machine) {
-        File file = new File(folder, n + "." + session.extension());
-        byte[] bytes = session.write(machine);
-        folder.mkdirs();
-        java.nio.file.Files.write(file.toPath(), bytes);
-        state.setFilePath(file.getPath());
+        state.setFilePath(writtenIn(new File(folder, n + "." + session.extension()), session, machine, window));
         return state;
       }
       state.setInside(session.keep(window));
@@ -227,28 +219,59 @@ public interface Desk extends dev.plugdesk.desk.Desk {
     }
   }
 
-  /** Each window kept, in that order, where it was: a machine from its file as any file opens, any other as the session brings it back. */
-  default void bringBack(Session session, List<WindowState> kept) {
-    for (WindowState state : kept) {
+  /** The file that machine is in now: that one, or the one it was last in when it cannot be written, if it ever was. */
+  private static String writtenIn(File file, Session session, EmulatorWindow machine, JInternalFrame window) throws Exception {
+    try {
+      byte[] bytes = session.write(machine);
+      file.getParentFile().mkdirs();
+      java.nio.file.Files.write(file.toPath(), bytes);
+      window.putClientProperty("written in", file.getPath());
+    } catch (Exception | LinkageError cannot) {
+      if (window.getClientProperty("written in") == null) throw cannot;
+      System.err.println("Error guardando la ventana " + window.getTitle() + ", que queda como estaba: " + cannot);
+    }
+    return window.getClientProperty("written in").toString();
+  }
+
+  /**
+   * Each window kept, in that order, where it was: a machine from its file as any file opens, any other as the session
+   * brings it back. Those that could not come back are returned, but not a machine whose file is gone.
+   */
+  default List<WindowState> bringBack(Session session, List<WindowState> kept) {
+    List<WindowState> notBack = new ArrayList<>();
+    for (WindowState state : kept.stream().filter(Desk::isStillThere).toList()) {
+      JInternalFrame window = null;
       try {
-        JInternalFrame window = null;
         if ("EMULATOR".equals(state.getType())) {
           File file = new File(state.getFilePath());
-          EmulatorWindow machine = file.isFile() ? machineFrom(file) : null;
-          if (machine != null) session.bringBack(java.nio.file.Files.readAllBytes(file.toPath()), machine);
-          if (machine instanceof JInternalFrame frame) window = frame;
-        } else if (state.getInside() != null) {
-          window = session.bringBack(state.getInside());
-          if (window != null) place(window);
+          EmulatorWindow machine = machineFrom(file);
+          window = machine.frame().orElseThrow();
+          session.bringBack(java.nio.file.Files.readAllBytes(file.toPath()), machine);
+          window.putClientProperty("written in", file.getPath());
+        } else {
+          window = Objects.requireNonNull(session.bringBack(state.getInside()), "nothing here opens it");
+          place(window);
         }
-        if (window == null) continue;
         if (state.getWidth() > 0) window.setBounds(state.getX(), state.getY(), state.getWidth(), state.getHeight());
         window.setMaximum(state.isMaximum());
         window.setIcon(state.isIcon());
       } catch (Exception | LinkageError cannot) {
-        System.err.println("Error restaurando " + (state.getFilePath() != null ? state.getFilePath() : state.getInside()) + ": " + cannot);
+        tellItDidNotComeBack(state, cannot);
+        if (window != null) window.dispose();
+        notBack.add(state);
       }
     }
+    return notBack;
+  }
+
+  private static boolean isStillThere(WindowState state) {
+    return state.getInside() != null || state.getFilePath() != null && new File(state.getFilePath()).isFile();
+  }
+
+  private static void tellItDidNotComeBack(WindowState state, Throwable cannot) {
+    System.err.println("Error restaurando " + (state.getFilePath() != null ? state.getFilePath() : state.getInside()) + ": " + cannot);
+    if (state.getFilePath() != null) dev.plugdesk.app.TellsThePerson.thisBuildCannot(
+        "A machine that was open did not come back, and is kept until it can: " + dev.plugdesk.desk.Widgets.reason(cannot));
   }
 
   /** Un ajuste de pantalla que quedo elegido, para las maquinas que se abran despues. */

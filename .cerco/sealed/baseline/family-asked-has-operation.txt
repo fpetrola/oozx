@@ -1,0 +1,4 @@
+# cerco baseline v1 family-asked-has-operation: count, key
+1	emulator/src/main/java/com/fpetrola/z80/instructions/types/Instruction.java|com.fpetrola.z80.instructions.types.Instruction
+1	emulator/src/main/java/com/fpetrola/z80/opcodes/references/OpcodeReferenceBase.java|com.fpetrola.z80.opcodes.references.OpcodeReferenceBase
+1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/memory/MemoryPart.java|com.fpetrola.oozx.speccy.modules.memory.MemoryPart
