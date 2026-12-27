@@ -19,6 +19,7 @@ package com.fpetrola.oozx;
 
 import com.fpetrola.oozx.speccy.modules.z80.SpectrumZ80Clock;
 import com.fpetrola.oozx.speccy.machine.Spectrum;
+import com.fpetrola.oozx.speccy.peripherals.HoldsUnsaved;
 import com.fpetrola.oozx.speccy.peripherals.PeripheralRegistry;
 import com.fpetrola.oozx.speccy.modules.display.Picture;
 import com.fpetrola.oozx.speccy.modules.scheduler.Scheduler;
@@ -45,7 +46,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 
 @Singleton
-public class Speccy implements Likeness {
+public class Speccy implements Likeness, HoldsUnsaved {
   public final SpectrumZ80Clock zxClock;
   public final EmulationSession session;
   public final Speed speed;
@@ -221,6 +222,13 @@ public class Speccy implements Likeness {
    */
   public void init() {
     machine.selectDefault();
+  }
+
+  @Override
+  public java.util.Map<Object, String> unsaved() {
+    java.util.Map<Object, String> unsaved = new java.util.LinkedHashMap<>();
+    peripheralRegistry.allThatAre(HoldsUnsaved.class).forEach(device -> unsaved.putAll(device.unsaved()));
+    return unsaved;
   }
 
   /** What has to be let go of: everything else is dropped with this. */

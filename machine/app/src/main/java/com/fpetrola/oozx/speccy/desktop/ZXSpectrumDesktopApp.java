@@ -66,13 +66,7 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow, To
     return java.util.Optional.of(this);
   }
 
-  /**
-   * This machine's keyboard, asked for once.
-   * <p>
-   * getKeyListener builds a new one on every call, which was harmless while it was called once
-   * per window and would be one keyboard per keystroke now that the keys are routed rather than
-   * bound to the panel.
-   */
+  /** Asked for once: getKeyListener builds a new keyboard on every call, and keys are routed here. */
   KeyListener keys() {
     if (keys == null) {
       keys = emulatorCore.getKeyListener();
@@ -123,12 +117,7 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow, To
     });
   }
 
-  /**
-   * The last thing the emulator had to say, beside the speed. A snapshot asking for a machine
-   * this build does not carry, a plugin that could not be read: the emulator carries on, and
-   * this is where the person is told what it did instead. It stays for a while and then goes;
-   * the tooltip keeps the last few, since they arrive faster than they can be read.
-   */
+  /** The last thing the emulator had to say, for a while; the tooltip keeps the last few. */
   private JLabel whatTheEmulatorHasToSay() {
     JLabel said = new JLabel();
     said.setForeground(new Color(0x80, 0x60, 0x00));
@@ -144,6 +133,18 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow, To
       clears.restart();
     }));
     return said;
+  }
+
+  /** The X, the window's menu and setClosed all ask here before closing. */
+  @Override
+  protected void fireVetoableChange(String property, Object was, Object becomes) throws java.beans.PropertyVetoException {
+    if (IS_CLOSED_PROPERTY.equals(property) && becomes == Boolean.TRUE && !mayGo())
+      throw new java.beans.PropertyVetoException("kept for what is unsaved", null);
+    super.fireVetoableChange(property, was, becomes);
+  }
+
+  private boolean mayGo() {
+    return Desk.theOne().discards(this, machine() == null ? List.of() : machine().unsaved().values());
   }
 
   /** Told here and not on closed: by then the windows clipped onto it have unplugged their devices. */
@@ -163,11 +164,7 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow, To
     TellsThePerson.stops(listening);
   }
 
-  /**
-   * Cerrada, suelta todo lo que llega a su maquina. Swing y los looks guardan en caches suyas
-   * piezas de la ventana - la barra pintada, quien tuvo el foco - y desde cualquiera se llegaba a
-   * la maquina: el plugin con que se armo seguia retenido y no se podia sacar.
-   */
+  /** Cerrada, suelta todo lo que llega a su maquina: caches de Swing la retenian, y con ella sus plugins. */
   void letGoOfTheMachine() {
     emptied(getContentPane());
     emulatorCore = null;
@@ -185,9 +182,10 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow, To
 
   @Override
   public void replaceWith(TheGame game) {
-    if (isClosed()) return;
+    PlaceOfAMachine next = new PlaceOfAMachine(parentApp, this);
+    if (next.givenUp()) return;
     if (heading != null) heading.giveUp();
-    heading = new PlaceOfAMachine(parentApp, this);
+    heading = next;
     new Opening(heading, game, java.util.Optional.empty(), () -> { }).execute();
   }
 
@@ -238,12 +236,7 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow, To
     toolBar.repaint();
   }
 
-  /**
-   * A right click on the picture opens the few things a person changes while playing.
-   * <p>
-   * The menu is built again on every click rather than kept, so what it shows is what the machine
-   * says right then: nothing here holds a copy of the speed, the volume or the look.
-   */
+  /** Built on every click, so what it shows is what the machine says right then. */
   private void onRightClick(JComponent picture) {
     picture.addMouseListener(new MouseAdapter() {
       @Override
@@ -276,10 +269,7 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow, To
     return menu;
   }
 
-  /**
-   * The look, the speed, the volume and the way out, which is what is worth reaching with no
-   * toolbar in sight. Every item writes where the toolbar writes, so the two never disagree.
-   */
+  /** What is worth reaching with no toolbar in sight, writing where the toolbar writes. */
   private JPopupMenu quickMenu() {
     JPopupMenu menu = new JPopupMenu();
 

@@ -17,6 +17,8 @@
 
 package com.fpetrola.oozx.speccy.desktop;
 
+import java.util.List;
+import java.util.ArrayList;
 import com.fpetrola.oozx.Speccy;
 import com.fpetrola.oozx.speccy.devices.MachineFrame;
 import com.fpetrola.oozx.speccy.peripherals.EmulatorCore;
@@ -35,6 +37,7 @@ class PlaceOfAMachine implements Place {
   private final EmulatorInternalFrame old;
   private final EmulatorCore running;
   private boolean givenUp;
+  private final Collection<String> accepted = new ArrayList<>();
 
   PlaceOfAMachine(ZXSpectrumDesktopApp desk, EmulatorInternalFrame old) {
     this.desk = desk;
@@ -70,9 +73,19 @@ class PlaceOfAMachine implements Place {
     givenUp = true;
   }
 
+  /** Also when what is unsaved here, from before or written while the next one was coming, is to be kept. */
   @Override
   public boolean givenUp() {
+    if (!givenUp && !old.isClosed()) givenUp = !discarded();
     return givenUp || old.isClosed();
+  }
+
+  private boolean discarded() {
+    List<String> news = new ArrayList<>(old.machine() == null ? List.of() : old.machine().unsaved().values());
+    news.removeAll(accepted);
+    if (!desk.discards(old, news)) return false;
+    accepted.addAll(news);
+    return true;
   }
 
   /** A window of a kind the new machine brought one of, its deck, sits as the one here did. */

@@ -271,7 +271,7 @@ class DropOverlay extends JComponent implements DropZones {
 
     @Override
     public void inPlace(TheGame game) {
-      machine.replaceWith(game);
+      SwingUtilities.invokeLater(() -> machine.replaceWith(game));
     }
 
     @Override

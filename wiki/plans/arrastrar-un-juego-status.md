@@ -16,7 +16,7 @@ Plan: `wiki/plans/arrastrar-un-juego-plan.md`
 | 3 | El juego nuevo ocupa el lugar del anterior y recibe las ventanas enganchadas | ✅ En main (2026-12-26) |
 | 4 | Zonas Snapshot, Cassette y Replay, marca de 256 colores y "Elegir otra versión…" | ✅ En main (2026-12-26) |
 | 5 | Revisión y prueba en pantalla | ✅ En main (2026-12-26) |
-| 6 | Aviso de cambios sin guardar en disco, microdrive o IDE: al cerrar o reemplazar un emulador, al salir de oozx y al sacar o cambiar un disco (aprobado 2026-12-26) | ⬜ Pendiente, después de las tres correcciones |
+| 6 | Aviso de cambios sin guardar en disco, microdrive o IDE: al cerrar o reemplazar un emulador, al salir de oozx y al sacar o cambiar un disco (aprobado 2026-12-26) | ✅ En main (2026-12-27) |
 - Orden: iba después de `sin-jspeccy`; Fernando pidió avanzar en paralelo (2026-12-26). Se une después de `sin-jspeccy`.
 - A mirar en pantalla (fase 5): la figura bajo el puntero, que al soltar no quede elegida la tarjeta, y que arrastrar desde la descripción no resalte el texto.
 - 3a, a firmar al pasar a `main`: `EmulatorWindow.replaceWith`, `ResetsOnPlugging`, `EmulatorCore.handOverTo` y `wear`. El `.cerco/sealed` de esa rama no se lleva.
@@ -31,3 +31,4 @@ Plan: `wiki/plans/arrastrar-un-juego-plan.md`
 - Discos: lo grabado en disco o microdrive vive en memoria hasta Guardar; cerrar con la X ya lo pierde hoy, y reemplazar también. Aviso propuesto a Fernando, sin respuesta.
 
 - **En `main` (2026-12-26):** firma 0033, 3.908 tests sin fallas, visto en pantalla (cinta de 128K rápida, mapa y Spec256 enganchados, la sesión vuelve). `CostRegressionTest` es inestable desde antes: 12 bytes en una de diez tandas sin el arrastre.
+- **Aviso de discos en `main` (2026-12-27):** firma 0034, 3.916 tests. Visto en pantalla con microdrive en los cuatro casos; IDE, MMC y disquetes solo con tests. Queda abierto: avisar antes de actualizar o sacar un plugin (pregunta hecha a Fernando); que DISCiPLE y Didaktik viajen en la sesión.

@@ -342,6 +342,10 @@ types:
       - "beside(com.fpetrola.oozx.games.TheGame): void"
       - "bySomeoneReplayingIt(boolean): void"
       - "files(): java.util.Map<String,byte[]>"
+  "com.fpetrola.oozx.speccy.peripherals.HoldsUnsaved":
+    kind: interface
+    members:
+      - "unsaved(): Map<Object,String>"
   "com.fpetrola.oozx.speccy.peripherals.Matching":
     kind: interface
     members:

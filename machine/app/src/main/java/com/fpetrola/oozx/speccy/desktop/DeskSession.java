@@ -36,4 +36,7 @@ interface DeskSession {
 
   /** Every machine that can be written, written and closed, and what brings them back. */
   Runnable putMachinesAway();
+
+  /** Asked once for all machines, of what leaving would lose: whether the desk may be closed. */
+  boolean mayLeave();
 }

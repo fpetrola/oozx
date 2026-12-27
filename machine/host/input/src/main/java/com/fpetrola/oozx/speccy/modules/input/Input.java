@@ -72,6 +72,11 @@ public class Input extends AbstractPeripheral implements Typing {
     return setup;
   }
 
+  /** The numbers a toolkit gives its keys, as keys of the host. */
+  public interface KeyNumbering {
+    InputKey keyOf(int code);
+  }
+
   public enum InputKey {
     INPUT_KEY_NONE(0x00),
     INPUT_KEY_Tab(0x09),

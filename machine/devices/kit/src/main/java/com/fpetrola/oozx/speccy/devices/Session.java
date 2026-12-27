@@ -41,6 +41,11 @@ public interface Session {
   /** La maquina de esa ventana y lo que tiene alrededor. */
   byte[] write(EmulatorWindow window) throws IOException;
 
+  /** What was written on that machine's media and would not come back from what {@link #write} writes. */
+  default java.util.List<String> loses(com.fpetrola.oozx.Speccy machine) {
+    return java.util.List.copyOf(machine.unsaved().values());
+  }
+
   /** Sobre la maquina ya leida de ese archivo, lo que su ventana tenia alrededor. */
   void bringBack(byte[] file, EmulatorWindow window);
 

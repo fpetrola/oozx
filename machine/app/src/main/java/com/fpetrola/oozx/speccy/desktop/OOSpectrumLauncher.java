@@ -122,7 +122,7 @@ public class OOSpectrumLauncher {
               + " detalles que mostrar de " + file.getName() + ".", "games"));
     };
     dev.plugdesk.desk.DeskWindow.dropping(desk, arrived);
-    dev.plugdesk.desk.DeskWindow.open(dev.plugdesk.app.Application.it().said("title"), desk, desk.menus(), desk::keepTheSession);
+    dev.plugdesk.desk.DeskWindow.open(dev.plugdesk.app.Application.it().said("title"), desk, desk.menus(), () -> new KeptSession(desk).mayLeave(), desk::keepTheSession);
     // On the screen already: Swing maximises again a window that was before, and takes its size then for its own.
     desk.comeBack();
     for (String path : toOpen) arrived.accept(new File(path).getAbsoluteFile());

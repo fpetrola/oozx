@@ -279,6 +279,15 @@ public interface Desk extends dev.plugdesk.desk.Desk {
     dev.plugdesk.app.TellsThePerson.thisBuildCannot(notice);
   }
 
+  /** Whether what was changed may be lost: asked once, naming it, and not at all when nothing was. */
+  default boolean discards(java.awt.Component over, java.util.Collection<String> changed) {
+    if (changed.isEmpty()) return true;
+    Object[] choices = {"Discard", "Cancel"};
+    return javax.swing.JOptionPane.showOptionDialog(over, "What was written and not saved will be lost:\n" + String.join("\n", changed),
+        "Unsaved changes", javax.swing.JOptionPane.DEFAULT_OPTION, javax.swing.JOptionPane.WARNING_MESSAGE, null,
+        choices, choices[1]) == 0;
+  }
+
   /** Un ajuste de pantalla que quedo elegido, para las maquinas que se abran despues. */
   default void rememberScreen(String setting, String value) {
   }

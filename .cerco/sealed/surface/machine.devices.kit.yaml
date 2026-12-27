@@ -15,6 +15,7 @@ types:
       - "choosePart(String, List<String>): String"
       - "configuration(): com.fpetrola.oozx.speccy.config.OOZxConfiguration"
       - "coreOf(java.awt.Component): com.fpetrola.oozx.speccy.peripherals.EmulatorCore"
+      - "discards(java.awt.Component, java.util.Collection<String>): boolean"
       - "equipment(String): MachineFrame"
       - "equipmentOn(EmulatorWindow): java.util.Map<MachineFrame,String>"
       - "gameOn(EmulatorWindow): java.util.Optional<TheGame>"
@@ -102,6 +103,7 @@ types:
       - "bringBack(java.util.Map<String,String>): javax.swing.JInternalFrame"
       - "extension(): String"
       - "keep(javax.swing.JInternalFrame): java.util.Map<String,String>"
+      - "loses(com.fpetrola.oozx.Speccy): java.util.List<String>"
       - "write(EmulatorWindow): byte[]"
   "com.fpetrola.oozx.speccy.devices.WhatGameThisIs":
     kind: interface

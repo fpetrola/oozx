@@ -17,6 +17,7 @@
 
 package com.fpetrola.oozx.speccy.desktop;
 
+import java.util.stream.Collectors;
 import java.awt.dnd.DropTargetDragEvent;
 import java.awt.dnd.DropTargetDropEvent;
 import static org.mockito.Mockito.mockingDetails;
@@ -52,6 +53,9 @@ import com.fpetrola.oozx.speccy.devices.ResetsOnPlugging;
 import com.fpetrola.oozx.speccy.peripherals.EmulatorCore;
 import com.fpetrola.oozx.speccy.peripherals.MockEmulatorCore;
 import com.fpetrola.oozx.speccy.peripherals.Peripheral;
+import com.fpetrola.oozx.speccy.peripherals.HoldsUnsaved;
+import com.fpetrola.oozx.speccy.devices.Session;
+import static org.mockito.ArgumentMatchers.any;
 import com.fpetrola.oozx.speccy.peripherals.Pluggable;
 import com.fpetrola.oozx.speccy.peripherals.SpeccyEmulatorCore;
 import com.fpetrola.oozx.speccy.screen.SpeccyScreen;
@@ -159,6 +163,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     onScreen(() -> {
       messages = mockStatic(JOptionPane.class, asked -> {
         if (asked.getMethod().getName().equals("showMessageDialog")) said.add(String.valueOf(asked.<Object>getArgument(1)));
+        if (asked.getMethod().getName().equals("showOptionDialog")) return ask(asked.<Object>getArgument(1));
         return null;
       });
       dialogs = mockConstruction(JDialog.class);
@@ -747,7 +752,14 @@ public class AGameOpenedInPlaceOfAMachineTest {
   }
 
   @Singleton
-  public static class ToyBoard extends PluggablePeripheral {
+  public static class ToyBoard extends PluggablePeripheral implements HoldsUnsaved {
+    List<String> unsaved = List.of();
+
+    @Override
+    public Map<Object, String> unsaved() {
+      return unsaved.stream().collect(Collectors.toMap(name -> name, name -> name));
+    }
+
     int hardResets;
     private int volume = 10;
     private String card = "none";
@@ -931,14 +943,14 @@ public class AGameOpenedInPlaceOfAMachineTest {
     File game = file("other.z80");
     TheGame real = Shelf.create().of(game.getPath());
     AtomicBoolean broken = new AtomicBoolean();
-    TheGame breaking = (TheGame) Proxy.newProxyInstance(TheGame.class.getClassLoader(), new Class<?>[] {TheGame.class},
+    Supplier<TheGame> breaking = () -> (TheGame) Proxy.newProxyInstance(TheGame.class.getClassLoader(), new Class<?>[] {TheGame.class},
         (proxy, method, arguments) -> {
           if (broken.get()) throw new IllegalStateException("broken");
           return method.invoke(real, arguments);
         });
     Transferable card = new Carried(new DraggedGame() {
       public void offer(Starts to) {
-        to.offered("A game", List.of(breaking), List.of());
+        to.offered("A game", List.of(breaking.get(), breaking.get()), List.of());
       }
 
       public void doubleClicked() {
@@ -949,7 +961,9 @@ public class AGameOpenedInPlaceOfAMachineTest {
       DropOverlay.OverAMachine over = new DropOverlay.OverAMachine(old, desk);
       over(over, card, middleOf(old));
       broken.set(true);
-      assertThrows(RuntimeException.class, () -> dropped(over, card, middleOf(old)));
+      DropOverlay zones = shownOn(old).getFirst();
+      Point onTheRest = SwingUtilities.convertPoint(zones, zones.getWidth() / 2, zones.getHeight() - 10, old);
+      assertThrows(RuntimeException.class, () -> dropped(over, card, onTheRest));
       assertEquals(List.of(), shownOn(old));
     });
   }
@@ -977,6 +991,153 @@ public class AGameOpenedInPlaceOfAMachineTest {
         return true;
       }
     });
+  }
+
+  private int answer;
+  private final List<String> asked = new ArrayList<>();
+
+  private int ask(Object message) {
+    asked.add(String.valueOf(message));
+    return answer;
+  }
+
+  private static final int DISCARD = 0, CANCEL = 1;
+
+  private EmulatorInternalFrame machineWithUnsaved(String... changed) throws Exception {
+    Speccy speccy = Speccy.create();
+    speccy.init();
+    SpeccyEmulatorCore core = new SpeccyEmulatorCore(speccy);
+    board(speccy, ToyBoard.class).plugIn(true);
+    speccy.peripheralRegistry.update();
+    board(speccy, ToyBoard.class).unsaved = List.of(changed);
+    return machine(core);
+  }
+
+  @Test
+  void theWindowOfAMachineWithUnsavedMediaClosesOnlyIfTheyAreDiscarded() throws Exception {
+    try (MockedStatic<Plugins> plugins = withToyBoards()) {
+      EmulatorInternalFrame old = machineWithUnsaved("disk 1: game.dsk");
+      onScreen(() -> {
+        answer = CANCEL;
+        old.doDefaultCloseAction();
+        assertFalse(old.isClosed());
+        assertEquals(List.of(), happened);
+        assertEquals(old, theOnlyMachine());
+        assertEquals(1, asked.size());
+        assertTrue(asked.getFirst().contains("disk 1: game.dsk"), asked.toString());
+        answer = DISCARD;
+        old.doDefaultCloseAction();
+        assertTrue(old.isClosed());
+        assertEquals(2, asked.size());
+      });
+    }
+  }
+
+  @Test
+  void aMachineWithNothingUnsavedClosesWithoutAsking() throws Exception {
+    try (MockedStatic<Plugins> plugins = withToyBoards()) {
+      EmulatorInternalFrame old = machineWithUnsaved();
+      onScreen(() -> {
+        old.doDefaultCloseAction();
+        assertTrue(old.isClosed());
+        assertTrue(desk.discards(desk, List.of()), "nothing to lose");
+        assertEquals(List.of(), asked);
+      });
+    }
+  }
+
+  @Test
+  void aGameDoesNotTakeThePlaceOfAMachineWhoseUnsavedMediaAreKept() throws Exception {
+    try (MockedStatic<Plugins> plugins = withToyBoards()) {
+      next = Running::new;
+      EmulatorInternalFrame old = machineWithUnsaved("disk 1: game.dsk");
+      File game = file("kept.z80");
+      int loadings = dialogs.constructed().size();
+      onScreen(() -> {
+        answer = CANCEL;
+        old.replaceWith(Shelf.create().of(game.getPath()));
+        assertEquals(1, asked.size());
+        assertEquals(loadings, dialogs.constructed().size(), "nothing started");
+        assertEquals(old, theOnlyMachine());
+      });
+      answer = DISCARD;
+      replace(old, old::isClosed);
+      assertEquals(2, asked.size(), "asked once, not again when the old machine goes");
+    }
+  }
+
+  @Test
+  void whatIsWrittenWhileTheNextGameLoadsIsAskedForBeforeTheOldMachineGoes() throws Exception {
+    try (MockedStatic<Plugins> plugins = withToyBoards()) {
+      Running late = new Running();
+      CountDownLatch loading = new CountDownLatch(1), let = heldBack(loading, late, new Running());
+      EmulatorInternalFrame old = machineWithUnsaved("disk 1: game.dsk");
+      File game = file("late.z80");
+      answer = DISCARD;
+      onScreen(() -> old.replaceWith(Shelf.create().of(game.getPath())));
+      loading.await(20, TimeUnit.SECONDS);
+      board(old.emulatorCore.machine().orElseThrow(), ToyBoard.class).unsaved = List.of("disk 1: game.dsk", "disk 2: save.dsk");
+      answer = CANCEL;
+      let.countDown();
+      waitFor(() -> late.finished);
+      onScreen(() -> {
+        assertEquals(old, theOnlyMachine());
+        assertEquals(2, asked.size(), asked.toString());
+        assertTrue(asked.getLast().contains("save.dsk") && !asked.getLast().contains("game.dsk"), asked.toString());
+      });
+    }
+  }
+
+  @Test
+  void aDroppedGameAsksOnlyOnceTheDropIsOver() throws Exception {
+    try (MockedStatic<Plugins> plugins = withToyBoards()) {
+      next = Running::new;
+      EmulatorInternalFrame old = machineWithUnsaved("disk 1: game.dsk");
+      File game = file("dropped.z80");
+      answer = CANCEL;
+      onScreen(() -> {
+        assertTrue(dropped(overTheMiddleOf(old), card(game, () -> { }), middleOf(old)));
+        assertEquals(List.of(), asked, "the drop is still going on");
+        assertEquals(List.of(), shownOn(old));
+      });
+      waitFor(() -> asked.size() == 1);
+      onScreen(() -> assertEquals(old, theOnlyMachine()));
+    }
+  }
+
+  @Test
+  void leavingAsksOnceForWhatNoSessionCarries() throws Exception {
+    try (MockedStatic<Plugins> plugins = withToyBoards()) {
+      machineWithUnsaved("IDE master: disk.hdf");
+      machineWithUnsaved("card: other.mmc");
+      onScreen(() -> {
+        answer = CANCEL;
+        assertFalse(new KeptSession(desk).mayLeave());
+        assertEquals(1, asked.size());
+        assertTrue(asked.getFirst().contains("disk.hdf") && asked.getFirst().contains("other.mmc"), asked.toString());
+        answer = DISCARD;
+        assertTrue(new KeptSession(desk).mayLeave());
+      });
+    }
+  }
+
+  @Test
+  void leavingAsksOnlyForWhatTheSessionSaysItLoses() throws Exception {
+    try (MockedStatic<Plugins> plugins = withToyBoards()) {
+      machineWithUnsaved("disk 1: game.dsk");
+      onScreen(() -> {
+        Session carrying = mock(Session.class);
+        try (MockedStatic<Plugins> here = mockStatic(Plugins.class, CALLS_REAL_METHODS)) {
+          here.when(() -> Plugins.found(Session.class)).thenReturn(List.of(carrying));
+          assertTrue(new KeptSession(desk).mayLeave());
+          assertEquals(List.of(), asked);
+          when(carrying.loses(any())).thenReturn(List.of("disk.hdf"));
+          answer = CANCEL;
+          assertFalse(new KeptSession(desk).mayLeave());
+          assertTrue(asked.getFirst().contains("disk.hdf"), asked.toString());
+        }
+      });
+    }
   }
 
   private interface Board extends Peripheral, Pluggable {

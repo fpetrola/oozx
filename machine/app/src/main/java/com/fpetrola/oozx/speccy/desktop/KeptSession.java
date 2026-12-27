@@ -151,6 +151,13 @@ class KeptSession implements DeskSession {
     pending.enter();
   }
 
+  @Override
+  public boolean mayLeave() {
+    Session session = session();
+    return desk.discards(desk, desk.backToFront().stream().map(desk::coreOf).filter(java.util.Objects::nonNull)
+        .flatMap(core -> core.machine().stream()).flatMap(machine -> session.loses(machine).stream()).toList());
+  }
+
   private Session session() {
     return Plugins.found(Session.class).stream().findFirst().orElse(Session.WITHOUT_MACHINES);
   }

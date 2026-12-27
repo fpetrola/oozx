@@ -23,6 +23,7 @@ import model.harness.MachineTest;
 import org.junit.jupiter.api.Test;
 
 import javax.swing.JPanel;
+import com.fpetrola.oozx.speccy.modules.input.AwtKeyTable;
 import java.awt.event.KeyEvent;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -58,5 +59,12 @@ class TypingReachesTheMachineTest {
     typing.keyPressed(new KeyEvent(window, KeyEvent.KEY_PRESSED, 0, 0, KeyEvent.VK_BACK_SPACE, '\b'));
     assertEquals(KEYS & ~0x01, speccy.ports.read(0xEFFE) & KEYS, "backspace holds 0");
     assertEquals(KEYS & ~0x01, speccy.ports.read(0xFEFE) & KEYS, "and caps shift with it");
+  }
+
+  @Test
+  void aKeyOfThisToolkitIsTheHostKeyOfItsNumber() {
+    Input.KeyNumbering numbering = new AwtKeyTable();
+    assertEquals(Input.InputKey.INPUT_KEY_apostrophe, numbering.keyOf(KeyEvent.VK_QUOTE));
+    assertEquals(Input.InputKey.INPUT_KEY_NONE, numbering.keyOf(KeyEvent.VK_WINDOWS));
   }
 }
