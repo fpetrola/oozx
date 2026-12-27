@@ -1,6 +1,6 @@
 # El emulador como plugin
 
-**Estado: propuesto (2026-12-27), espera la aprobación de Fernando. No se tocó código.**
+**Estado: aprobado por Fernando (2026-12-27), con las tres propuestas.**
 
 Idea de Fernando: el núcleo no trae ningún emulador; todo se arma con plugins, y el emulador es uno más.
 
@@ -74,7 +74,7 @@ Orden: 0 decide si se sigue y qué hace falta en la 4. Después 1 → 2 → 3, y
 - Un segundo emulador. `machine/bridge` ya habla con Fuse y sería el candidato natural para comprobar que el contrato sirve.
 - Partir el emulador en más plugins (procesador, 48K, sonido).
 
-## Decisiones de Fernando
+## Decisiones de Fernando (aprobadas las tres propuestas, 2026-12-27)
 
 1. **¿Un plugin o varios?** Propuesto: uno solo, con Z80, 48K, ULA y procesador rápido.
 2. **¿Antes o después de publicar la 0.2.0?** Propuesto: publicar la 0.2.0 con lo que ya está y hacer esto para la 0.3.0. En contra:

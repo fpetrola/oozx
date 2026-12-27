@@ -2,16 +2,16 @@
 
 Plan: `wiki/plans/emulador-plugin-plan.md`.
 
-- **Current Phase**: Planning
+- **Current Phase**: Implementation (ensayo)
 - **Plan Phases**: 0 de 7
-- **Last Action**: plan escrito (2026-12-27)
-- **Next Action**: aprobación de Fernando
+- **Last Action**: plan aprobado (2026-12-27); arrancó el ensayo
+- **Next Action**: leer el resultado del ensayo y decidir si se sigue con la fase 1
 
 ## Tabla de estado
 
 | Fase | Objetivo | Estado |
 |---|---|---|
-| 0 | Ensayo en una copia: el emulador como plugin con un solo dispositivo | ⬜ Pendiente |
+| 0 | Ensayo en una copia: el emulador como plugin con un solo dispositivo | 🔄 En curso, en una copia aparte |
 | 1 | Un contrato entre el escritorio y el emulador, sin `Speccy` | ⬜ Pendiente |
 | 2 | Partir `core`: juegos, descargas y configuración van con el escritorio | ⬜ Pendiente |
 | 3 | Partir `kit` y `app` | ⬜ Pendiente |

@@ -3,7 +3,7 @@
 - **Current Phase**: Complete
 - **Plan Phases**: 4 de 4
 - **Last Action**: causa encontrada (2026-12-27): los colores elegidos a mano para un juego se ponían en cualquier copia; en `renegade.rzx` encajan 12% y el mínimo es 50%
-- **Next Action**: commits en plugins y plugdesk, si Fernando los aprueba
+- **Next Action**: nada; commits hechos y subidos (2026-12-27)
 
 ## Tabla de estado
 
