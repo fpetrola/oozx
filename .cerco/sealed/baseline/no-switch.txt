@@ -12,4 +12,3 @@
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/machine/Spectrum.java|com.fpetrola.oozx.speccy.machine.Spectrum.unattachedPort(int)|switch(into % 8)
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|com.fpetrola.oozx.speccy.media.DownloadAndUnzip.refusal(URL, int)|switch(status)
 1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/devices/InstructionListing.java|com.fpetrola.oozx.speccy.devices.InstructionListing.Lines.getValueAt(int, int)|switch(column)
-1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/peripherals/MockEmulatorCore.java|com.fpetrola.oozx.speccy.peripherals.MockEmulatorCore.setScreenOption(String, Object)|switch(option)

@@ -27,20 +27,7 @@ import java.util.List;
 /** A machine as a window has it: everything you can do to one, plus the picture and the keys. */
 public interface EmulatorCore extends EmulatorControl {
 
-  /** The machine this core drives; none for one that only stands for the defaults or for a test. */
-  default java.util.Optional<com.fpetrola.oozx.Speccy> machine() {
-    return java.util.Optional.empty();
-  }
   JComponent getPanel();
-
-  /** What was set on this machine's window while playing, set on the one that takes its place. */
-  default void handOverTo(EmulatorCore next) {
-    next.setGeneralOption("speed", (int) getEmulationSpeed());
-    next.setGeneralOption("mute", isMuted());
-  }
-
-  default void wear(java.util.Map<String, String> look, double zoom) {
-  }
 
   /**
    * The devices that said they have settings, with somewhere to read and write them. A machine

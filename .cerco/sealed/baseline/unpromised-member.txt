@@ -839,13 +839,11 @@
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/WhatIsPluggedIn.java|WhatIsPluggedIn.opening/1
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/WhatIsPluggedIn.java|WhatIsPluggedIn.tools/0
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/WhatIsPluggedIn.java|WhatIsPluggedIn.whoStartsOn/1
-1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|EmulatorInternalFrame.EmulatorInternalFrame(EmulatorCore, int, int, ZXSpectrumDesktopApp)
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|EmulatorInternalFrame.field[emulatorCore]
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|EmulatorInternalFrame.keys/0
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|EmulatorInternalFrame.letGoOfTheMachine/0
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|EmulatorInternalFrame.refillTools/0
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|EmulatorInternalFrame.stopsBeingTold/0
-1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|ZXSpectrumDesktopApp.ZXSpectrumDesktopApp(java.util.function.BiFunction<String, String, EmulatorCore>, Function<String, EmulatorCore>)
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|ZXSpectrumDesktopApp.backToFront/0
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|ZXSpectrumDesktopApp.comeBack/0
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|ZXSpectrumDesktopApp.createNewEmulator/1
@@ -1636,7 +1634,6 @@
 1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/peripherals/MockEmulatorCore.java|MockEmulatorCore.announceMachine/1
 1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/peripherals/MockEmulatorCore.java|MockEmulatorCore.notifyEmulationSpeedChange/1
 1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/peripherals/MockEmulatorCore.java|MockEmulatorCore.notifyPauseStateChange/1
-1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/peripherals/MockEmulatorCore.java|MockEmulatorCore.notifyStateChange/1
 1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/peripherals/MockEmulatorCore.java|MockEmulatorCore.notifyTurboModeChange/1
 1	machine/host/input/src/main/java/com/fpetrola/oozx/speccy/devices/input/InputDevices.java|InputDevices.configure/0
 1	machine/host/input/src/main/java/com/fpetrola/oozx/speccy/modules/input/Input.java|Input.Input of(Speccy)

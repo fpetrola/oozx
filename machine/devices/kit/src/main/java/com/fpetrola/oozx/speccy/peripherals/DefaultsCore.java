@@ -17,10 +17,7 @@
 package com.fpetrola.oozx.speccy.peripherals;
 
 import com.fpetrola.oozx.speccy.config.OOZxConfiguration;
-import com.fpetrola.oozx.speccy.screen.ScreenSettings;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 /**
  * What a machine starts with when nobody has configured it, answering as if it were a machine so
@@ -33,9 +30,9 @@ import java.util.Map;
  * Built when somebody first asks, because most sessions never open these settings; switched on is
  * the one thing it never is.
  * <p>
- * What is set here is written where the next machine will read it: the configuration file, the
- * screen's defaults, and the two statics that a machine reads as it starts - which Spectrum it
- * becomes and which processor it runs on.
+ * What is set here is written where the next machine will read it: the configuration file, and the
+ * two statics that a machine reads as it starts - which Spectrum it becomes and which processor it
+ * runs on.
  */
 public class DefaultsCore extends MockEmulatorCore {
   private final OOZxConfiguration config;
@@ -130,14 +127,6 @@ public class DefaultsCore extends MockEmulatorCore {
   public void setProcessor(String processor) {
     chosenProcessor = processor;
     dev.plugdesk.app.Configuration.shared().setValue("machine", "processor", processor);
-  }
-
-  @Override
-  public void setVideoOption(String option, Object value) {
-    Map<String, String> screen = new LinkedHashMap<>(config.getScreenDefaults());
-    screen.put(option, String.valueOf(value));
-    ScreenSettings.setDefaults(screen);
-    config.setScreenDefaults(screen);
   }
 
   @Override

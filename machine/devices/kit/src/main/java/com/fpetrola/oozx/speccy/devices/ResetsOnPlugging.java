@@ -17,12 +17,12 @@
 
 package com.fpetrola.oozx.speccy.devices;
 
-import com.fpetrola.oozx.speccy.peripherals.EmulatorCore;
+import com.fpetrola.oozx.speccy.peripherals.MachineCore;
 
 public interface ResetsOnPlugging {
 
   /** Whether clipping this onto that machine resets it, losing what it has loaded. */
-  default boolean resetsOnPlugging(EmulatorCore onto) {
+  default boolean resetsOnPlugging(MachineCore onto) {
     return false;
   }
 }

@@ -4,6 +4,7 @@ import com.fpetrola.oozx.games.Shelf;
 import com.fpetrola.oozx.speccy.config.OOZxConfiguration.WindowState;
 import com.fpetrola.oozx.speccy.devices.EmulatorWindow;
 import com.fpetrola.oozx.speccy.devices.Session;
+import com.fpetrola.oozx.speccy.peripherals.MachineCore;
 import com.fpetrola.oozx.speccy.peripherals.MockEmulatorCore;
 import dev.plugdesk.app.Configuration;
 import dev.plugdesk.app.Plugins;
@@ -120,7 +121,7 @@ class AWindowNothingOpensYetTest {
       assertTrue(Files.exists(machine), "nothing plugged in keeps machines");
       assertEquals(List.of(machine.toString()), machinesKept());
 
-      desk.createNewEmulator(new MockEmulatorCore(new JPanel()));
+      desk.createNewEmulator(new StandIn());
       JInternalFrame another = desk.backToFront().getLast();
       assertSame(another, ((EmulatorWindow) another).frame().orElseThrow(), "what is put back where it was");
       List<WindowState> kept = desk.keep(toy, desk.backToFront(), machine.getParent().toFile());
@@ -464,15 +465,15 @@ class AWindowNothingOpensYetTest {
   private ZXSpectrumDesktopApp theDesk() {
     return new ZXSpectrumDesktopApp(session -> null, (game, machine, like) -> {
       if (game != null) like.accept(null);
-      return new MockEmulatorCore(new JPanel());
+      return new StandIn();
     }) {
       @Override
-      public JInternalFrame window(String name) {
+      public java.util.Optional<JInternalFrame> window(String name) {
         meanwhile.run();
-        if (!here) return null;
+        if (!here) return java.util.Optional.empty();
         JInternalFrame notes = new JInternalFrame(name);
         notes.setVisible(true);
-        return notes;
+        return java.util.Optional.of(notes);
       }
 
       @Override
@@ -480,5 +481,11 @@ class AWindowNothingOpensYetTest {
         return window instanceof JInternalFrame frame ? frame.getTitle() : null;
       }
     };
+  }
+
+  static class StandIn extends MockEmulatorCore implements MachineCore {
+    StandIn() {
+      super(new JPanel());
+    }
   }
 }

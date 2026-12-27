@@ -154,7 +154,7 @@ public class Film {
     JInternalFrame machine = machine(file, 40, 60);
     for (String board : boards) SwingUtilities.invokeAndWait(() -> {
       String[] nameAndSide = (board + ":BOTTOM").split(":");
-      JInternalFrame window = com.fpetrola.oozx.speccy.devices.Desk.theOne().window(nameAndSide[0]);
+      JInternalFrame window = com.fpetrola.oozx.speccy.devices.Desk.theOne().window(nameAndSide[0]).orElseThrow();
       if (window instanceof com.fpetrola.oozx.speccy.windows.AttachedFrame clipped)
         clipped.attachTo(machine, com.fpetrola.oozx.speccy.windows.AttachedFrame.Dock.valueOf(nameAndSide[1]));
       // Beside the machine, as tall as it and as wide as the desk leaves: big enough to watch the paper come out.
@@ -166,7 +166,7 @@ public class Film {
   private static JInternalFrame machine(File file, int x, int y) throws Exception {
     JInternalFrame[] machine = new JInternalFrame[1];
     SwingUtilities.invokeAndWait(() -> {
-      machine[0] = (JInternalFrame) com.fpetrola.oozx.speccy.devices.Desk.theOne().machineFrom(file);
+      machine[0] = (JInternalFrame) com.fpetrola.oozx.speccy.devices.Desk.theOne().machineFrom(file).orElseThrow();
       machine[0].setLocation(x, y);
     });
     Thread.sleep(1500);

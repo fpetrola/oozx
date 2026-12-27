@@ -21,16 +21,12 @@ import com.fpetrola.oozx.games.TheGame;
 import com.fpetrola.oozx.games.Shelf;
 import java.nio.file.Path;
 import dev.plugdesk.desk.WhatIsMissing;
-import com.fpetrola.oozx.speccy.devices.MachineFrame;
+import com.fpetrola.oozx.speccy.devices.*;
 import com.fpetrola.oozx.speccy.media.Download;
 import com.fpetrola.oozx.speccy.media.DownloadAndUnzip;
 import dev.plugdesk.desk.Widgets;
 import static dev.plugdesk.desk.Widgets.loadIcon;
-import com.fpetrola.oozx.speccy.devices.EmulatorWindow;
-import com.fpetrola.oozx.speccy.devices.Desk;
-import com.fpetrola.oozx.speccy.devices.DeskEquipment;
-import com.fpetrola.oozx.speccy.devices.Equipment;
-import com.fpetrola.oozx.speccy.devices.Opens;
+import com.fpetrola.oozx.speccy.windows.MachineWindow;
 import com.fpetrola.oozx.speccy.screen.ScreenProfile;
 import java.util.Map;
 import java.util.LinkedHashMap;
@@ -38,7 +34,7 @@ import com.fpetrola.oozx.speccy.screen.ScreenSettings;
 import com.fpetrola.oozx.speccy.screen.SpeccyScreen;
 import com.fpetrola.oozx.speccy.screen.TvScreen;
 import com.fpetrola.oozx.speccy.config.OOZxConfiguration;
-import com.fpetrola.oozx.speccy.peripherals.EmulatorCore;
+import com.fpetrola.oozx.speccy.peripherals.*;
 import com.fpetrola.oozx.EmulatorListener;
 import dev.plugdesk.app.TellsThePerson;
 
@@ -78,7 +74,12 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow, To
     return emulatorCore.machine().orElse(null);
   }
 
-  public EmulatorCore emulatorCore;
+  public MachineCore emulatorCore;
+
+  @Override
+  public MachineDesk desk() {
+    return parentApp;
+  }
   private ZXSpectrumDesktopApp parentApp;
   private JComboBox<String> modelCombo;
   private TellsThePerson.Listening listening;
@@ -86,7 +87,7 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow, To
   private boolean toldItGoes;
   private Place heading;
 
-  public EmulatorInternalFrame(EmulatorCore core, int x, int y, ZXSpectrumDesktopApp parentApp) {
+  EmulatorInternalFrame(MachineCore core, int x, int y, ZXSpectrumDesktopApp parentApp) {
      super("ZX Spectrum Emulator", true, true, true, true);
      this.parentApp = parentApp;
      this.emulatorCore = core;
@@ -104,11 +105,6 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow, To
     new DropOverlay.OverAMachine(this, parentApp);
 
     emulatorCore.addEmulatorListener(new EmulatorListener() {
-      @Override
-      public void onError(String message) {
-        JOptionPane.showMessageDialog(EmulatorInternalFrame.this, message, "Error", JOptionPane.ERROR_MESSAGE);
-      }
-
       @Override
       public void onModelChanged(String model) {
         modelCombo.setSelectedItem(model);
@@ -290,7 +286,7 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow, To
   }
 }
 
-public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
+public class ZXSpectrumDesktopApp extends JPanel implements MachineDesk, Opening.Host {
   private final OOSpectrumLauncher.Machines mockCore;
   /** The models this build has, from a machine built and never switched on; asked again once a plugin comes or goes. */
   private java.util.List<com.fpetrola.oozx.speccy.machine.Spectrum> models = java.util.List.of();
@@ -299,7 +295,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
     if (models.isEmpty()) models = com.fpetrola.oozx.Speccy.create().machine.getMachineTypes();
     return models;
   }
-  private final Function<String, EmulatorCore> mockCoreState;
+  private final Function<String, MachineCore> mockCoreState;
   /** The windows of the desk, free inside it, and the desk that offers what the menus and the bar have. */
   private dev.plugdesk.desk.Mdi mdi;
   private JDesktopPane desktop;
@@ -435,13 +431,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
     });
   }
 
-  /** For who makes machines from the name of a file: it is given the file of the game, or "" for a machine with none. */
-  @Deprecated
-  public ZXSpectrumDesktopApp(java.util.function.BiFunction<String, String, EmulatorCore> byName, Function<String, EmulatorCore> states) {
-    this(states, (game, machine, like) -> byName.apply(game == null ? "" : game.fileHandedTo(Path::toString), machine));
-  }
-
-  ZXSpectrumDesktopApp(Function<String, EmulatorCore> mockCoreState1, OOSpectrumLauncher.Machines mockCore) {
+  ZXSpectrumDesktopApp(Function<String, MachineCore> mockCoreState1, OOSpectrumLauncher.Machines mockCore) {
     super(new BorderLayout());
     this.mockCore = mockCore;
     this.mockCoreState = mockCoreState1;
@@ -451,7 +441,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
     KeyboardFocusManager.getCurrentKeyboardFocusManager()
         .addKeyEventDispatcher(this::typeIntoTheMachineInFront);
     // What the windows that are found ask of whoever put them on the screen: this desk.
-    com.fpetrola.oozx.speccy.devices.Desk.isRunBy(this);
+    Desk.isRunBy(this);
     dev.plugdesk.desk.WhatIsMissing.answering(List.of(com.fpetrola.oozx.speccy.machine.StartsAMachineOn.class,
         com.fpetrola.oozx.speccy.modules.snapshot.SnapshotFormat.class,
         Equipment.class, com.fpetrola.oozx.Extension.class, com.fpetrola.oozx.plugins.BesideTheGame.class,
@@ -537,9 +527,9 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
         offering("File/Open...", "ctrl O", 100, this::openFile),
         offering("File/Save State...", "ctrl S", 300, this::saveState),
         offering("File/Load State...", "ctrl L", 301, this::loadState),
-        offering("File/Quit", "ctrl Q", 400, () -> dev.plugdesk.desk.DeskWindow.close(this)),
-        new Offering("Emulator/New Machine", List.of(KeyStroke.getKeyStroke("ctrl N")), 100,
-            loadIcon("Sinclair_ZX_Spectrum-02b.svg"), null, () -> createNewEmulator(mockCore.of(null, null, null)))));
+        offering("File/Quit", "ctrl Q", 400, () -> dev.plugdesk.desk.DeskWindow.close(this))));
+    offers.addAll(machines().isEmpty() ? List.of() : List.of(new Offering("Emulator/New Machine", List.of(KeyStroke.getKeyStroke("ctrl N")),
+        100, loadIcon("Sinclair_ZX_Spectrum-02b.svg"), null, () -> createNewEmulator(mockCore.of(null, null, null)))));
     List<String> recent = config.getRecentFiles();
     for (int i = 0; i < recent.size(); i++) {
       String file = recent.get(i);
@@ -552,8 +542,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
     }));
     has.equipment().stream().map(kind -> offered.here(kind, kind.name(), () -> show(kind)))
         .sorted(java.util.Comparator.comparing(dev.plugdesk.desk.Action::path)).forEach(offers::add);
-    for (com.fpetrola.oozx.speccy.machine.Spectrum model : models())
-      offers.add(offered.here(model, model.getName(), () -> createNewEmulator(mockCore.of(null, model.getName(), null))));
+    offers.addAll(emulator().newMachines(offered, model -> createNewEmulator(mockCore.of(null, model, null))));
     offers.add(pluginsWindow);
     for (com.fpetrola.oozx.speccy.devices.MachineTool tool : has.tools()) {
       if (tool.key() == null) continue;
@@ -653,16 +642,15 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
   }
 
   @Override
-  public JInternalFrame window(String name) {
+  public java.util.Optional<JInternalFrame> window(String name) {
     String path = PLUGINS.equals(name) ? pluginsWindow.path()
         : has.deskWindowNamed(name).map(DeskEquipment::path).orElse(name);
-    javax.swing.JComponent window = workbench.window(path);
-    return window != null ? mdi.frameOf(window) : equipment(name);
+    return workbench.window(path).map(mdi::frameOf).or(() -> another(name));
   }
 
   /** Keeps what the launcher can open again, the file and not the page of the game. */
   @Override
-  public void keep(EmulatorWindow window) {
+  public void keep(MachineWindow window) {
     EmulatorInternalFrame machine = machines.stream().filter(one -> one == window).findFirst().orElseThrow();
     java.util.Optional.ofNullable(openedOn.get(machine))
         .or(() -> java.util.Optional.ofNullable(machine.getClientProperty("chosen")).map(Object::toString)
@@ -724,12 +712,12 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
   }
 
   @Override
-  public EmulatorCore of(TheGame game, String model, java.util.function.Consumer<com.fpetrola.oozx.Speccy> like) {
+  public MachineCore of(TheGame game, String model, java.util.function.Consumer<com.fpetrola.oozx.Speccy> like) {
     return mockCore.of(game, model, like);
   }
 
   @Override
-  public void started(EmulatorCore core, TheGame game, java.util.Optional<String> called,
+  public void started(MachineCore core, TheGame game, java.util.Optional<String> called,
                       java.util.Optional<TheGame.InTheCatalogue> who) {
     EmulatorInternalFrame window = createNewEmulator(core, game.origin());
     Running running = called.map(title -> new Running(game, title, who)).orElseGet(() -> new Running(game, null, who));
@@ -742,13 +730,22 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
     new Opening(() -> this, game, java.util.Optional.empty(), whenDone).execute();
   }
 
-  /**
-   * The machines this build can open a game on: a written-down list stood here before, and a machine that arrives in
-   * a jar is not on any list written down.
-   */
   @Override
-  public java.util.List<String> machines() {
-    return models().stream().map(com.fpetrola.oozx.speccy.machine.Spectrum::getName).toList();
+  public Emulator emulator() {
+    return new Emulator() {
+      @Override
+      public List<String> machines() {
+        return models().stream().map(com.fpetrola.oozx.speccy.machine.Spectrum::getName).toList();
+      }
+      @Override
+      public List<dev.plugdesk.desk.Action> newMachines(dev.plugdesk.desk.Offered offered, java.util.function.Consumer<String> open) {
+        return models().stream().map(model -> offered.here(model, model.getName(), () -> open.accept(model.getName()))).toList();
+      }
+      @Override
+      public EmulatorCore defaults(OOZxConfiguration config) {
+        return new DefaultsCore(config);
+      }
+    };
   }
 
   /** The machines' windows on the desk, among everything else it holds. */
@@ -771,7 +768,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
   }
 
   @Override
-  public java.util.Optional<TheGame> gameOn(EmulatorWindow machine) {
+  public java.util.Optional<TheGame> gameOn(MachineWindow machine) {
     return java.util.Optional.ofNullable(openedOn.get(machine)).map(Running::game);
   }
 
@@ -782,11 +779,12 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
   }
 
   @Override
-  public EmulatorCore coreOf(java.awt.Component window) {
+  public MachineCore coreOf(java.awt.Component window) {
     return machine(window).map(emulator -> emulator.emulatorCore).orElse(null);
   }
 
-  private java.util.Optional<EmulatorInternalFrame> machine(java.awt.Component window) {
+  @Override
+  public java.util.Optional<EmulatorInternalFrame> machine(java.awt.Component window) {
     return machines.stream().filter(machine -> machine == window).findFirst();
   }
 
@@ -839,9 +837,8 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
 
   /** A machine somebody else built, in an ordinary window: a recording can be stopped and played on by hand. */
   @Override
-  public EmulatorWindow show(com.fpetrola.oozx.Speccy machine, String title, MachineFrame asking) {
-    com.fpetrola.oozx.speccy.peripherals.SpeccyEmulatorCore core =
-        new com.fpetrola.oozx.speccy.peripherals.SpeccyEmulatorCore(machine);
+  public void show(com.fpetrola.oozx.Speccy machine, String title, MachineFrame asking) {
+    SpeccyEmulatorCore core = new SpeccyEmulatorCore(machine);
     machine.control = core;
     EmulatorInternalFrame window = createNewEmulator(core);
     window.setTitle(title);
@@ -849,7 +846,6 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
     if (asking != null) {
       asking.takeMachine(window);
     }
-    return window;
   }
 
   @Override
@@ -1023,6 +1019,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
   private MachineFrame another(Equipment kind) {
     java.util.List<MachineFrame> open = equipment.computeIfAbsent(kind.name(), k -> new java.util.ArrayList<>());
     MachineFrame window = kind.open();
+    window.openedBy(this);
     window.setLocation(360 + (open.size() * 30) % 300, 60 + (open.size() * 30) % 200);
     open.add(window);
     desktop.add(window);
@@ -1031,8 +1028,8 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
   }
 
   @Override
-  public MachineFrame equipment(String name) {
-    return has.equipment(name).map(this::another).orElse(null);
+  public java.util.Optional<MachineFrame> another(String name) {
+    return has.equipment(name).map(this::another);
   }
 
   @Override
@@ -1171,7 +1168,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
   }
 
   /** A machine's window joins the machines on the desk, and leaves them and lets its machine go when closed. */
-  private void onTheDesk(EmulatorInternalFrame frame, EmulatorCore core) {
+  private void onTheDesk(EmulatorInternalFrame frame, MachineCore core) {
     machines.add(frame);
     if (dev.plugdesk.app.Plugins.found(com.fpetrola.oozx.speccy.devices.Session.class).isEmpty()) TellsThePerson.thisBuildCannot(
         "Nothing installed keeps machines when the desk closes, nor what is plugged into them.", com.fpetrola.oozx.speccy.devices.Session.ASKED_AS);
@@ -1188,25 +1185,22 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
     });
   }
 
-  public EmulatorInternalFrame createNewEmulator(EmulatorCore core1) {
+  public EmulatorInternalFrame createNewEmulator(MachineCore core1) {
     return createNewEmulator(core1, null);
   }
 
-  public EmulatorInternalFrame createNewEmulator(EmulatorCore core, String filePath) {
+  public EmulatorInternalFrame createNewEmulator(MachineCore core, String filePath) {
     boolean unnamed = core.getFilename() == null || core.getFilename().isEmpty();
     if (unnamed && filePath != null && !filePath.isEmpty()) core.setFilename(filePath);
 
     if (config.isTurboByDefault()) core.setGeneralOption("turbo", true);
-    JComponent panel = core.getPanel();
-    int x = (emulatorCount * 30) % 400;
-    int y = (emulatorCount * 30) % 300;
-    EmulatorInternalFrame frame = new EmulatorInternalFrame(core, x, y, this);
+    EmulatorInternalFrame frame = new EmulatorInternalFrame(core, (emulatorCount * 30) % 400, (emulatorCount * 30) % 300, this);
     frame.putClientProperty("chosen", filePath);
     onTheDesk(frame, core);
 
     // Focusable so that clicking the picture still raises its window; the keys themselves no
     // longer depend on it holding the focus - see typeIntoTheMachineInFront.
-    panel.setFocusable(true);
+    core.getPanel().setFocusable(true);
 
     desktop.add(frame);
     frame.pack();
@@ -1228,7 +1222,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
   @Override
   public List<OOZxConfiguration.WindowState> bringBack(com.fpetrola.oozx.speccy.devices.Session session, List<OOZxConfiguration.WindowState> kept) {
     kept.forEach(this::reopenPacked);
-    return Desk.super.bringBack(session, kept.stream().filter(state -> config.getSnapshot(state.getSnapshotId()) == null).toList());
+    return MachineDesk.super.bringBack(session, kept.stream().filter(state -> config.getSnapshot(state.getSnapshotId()) == null).toList());
   }
 
   @Override
@@ -1247,9 +1241,9 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
 
   /** El archivo no es de donde salio la maquina: eso lo dice la sesion. */
   @Override
-  public EmulatorWindow machineFrom(File file) {
-    EmulatorCore core = mockCore.of(Shelf.create().of(file.getPath()), null, made -> { });
+  public java.util.Optional<EmulatorWindow> machineFrom(File file) {
+    MachineCore core = mockCore.of(Shelf.create().of(file.getPath()), null, made -> { });
     core.setFilename(null);
-    return createNewEmulator(core);
+    return java.util.Optional.of(createNewEmulator(core));
   }
 }

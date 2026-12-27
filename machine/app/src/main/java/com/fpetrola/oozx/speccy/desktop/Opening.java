@@ -22,7 +22,7 @@ import com.fpetrola.oozx.games.TheGame;
 import com.fpetrola.oozx.speccy.devices.MachineFrame;
 import com.fpetrola.oozx.speccy.media.Download;
 import com.fpetrola.oozx.speccy.media.DownloadAndUnzip;
-import com.fpetrola.oozx.speccy.peripherals.EmulatorCore;
+import com.fpetrola.oozx.speccy.peripherals.MachineCore;
 import dev.plugdesk.app.Releases;
 import dev.plugdesk.desk.WhatIsMissing;
 import dev.plugdesk.desk.Widgets;
@@ -53,7 +53,7 @@ class Opening extends SwingWorker<Runnable, Void> {
 
     void reuseFirst(MachineFrame window);
 
-    void started(EmulatorCore core, TheGame game, Optional<String> called, Optional<TheGame.InTheCatalogue> who);
+    void started(MachineCore core, TheGame game, Optional<String> called, Optional<TheGame.InTheCatalogue> who);
 
     default <T> T unlessDeclined(SwingWorker<?, ?> worker, Callable<T> work) throws Exception {
       try {
@@ -133,7 +133,7 @@ class Opening extends SwingWorker<Runnable, Void> {
   private Runnable onAMachine() {
     Optional<TheGame.InTheCatalogue> who = game.inTheCatalogue()
         .or(() -> Optional.ofNullable(has.aboutGames()).flatMap(knows -> knows.gameIn(game)));
-    EmulatorCore core = game.machine().or(() -> who.flatMap(TheGame.InTheCatalogue::machine))
+    MachineCore core = game.machine().or(() -> who.flatMap(TheGame.InTheCatalogue::machine))
         .map(model -> place.desk().of(game, model, place::likeness)).orElseGet(() -> place.desk().of(game, null, place::likeness));
     discard = core::finishEmulation;
     return () -> {

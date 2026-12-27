@@ -19,10 +19,8 @@ package com.fpetrola.oozx.speccy.desktop;
 
 import com.fpetrola.oozx.speccy.devices.EmulatorWindow;
 import com.fpetrola.oozx.speccy.devices.MachineTool;
-import com.fpetrola.oozx.speccy.peripherals.MockEmulatorCore;
 import org.junit.jupiter.api.Test;
 
-import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.event.InternalFrameAdapter;
 import javax.swing.event.InternalFrameEvent;
@@ -76,7 +74,7 @@ class TheToolsAreToldTheMachineGoesTest {
   private void onTheDesk(java.util.function.BiConsumer<ZXSpectrumDesktopApp, EmulatorInternalFrame> asked) throws Exception {
     SwingUtilities.invokeAndWait(() -> {
       ZXSpectrumDesktopApp desk = new ZXSpectrumDesktopApp(session -> null, (game, machine, like) -> null);
-      EmulatorInternalFrame machine = desk.createNewEmulator(new MockEmulatorCore(new JPanel()) {
+      EmulatorInternalFrame machine = desk.createNewEmulator(new AWindowNothingOpensYetTest.StandIn() {
         @Override
         public void finishEmulation() {
           happened.add("emulation finished");

@@ -54,10 +54,10 @@ public interface Session {
     return Desk.theOne().inside(window);
   }
 
-  /** Esa ventana otra vez en el escritorio, como estaba por dentro; null si ya no hay quien la abra. */
-  default javax.swing.JInternalFrame bringBack(java.util.Map<String, String> kept) {
+  /** Esa ventana otra vez en el escritorio, como estaba por dentro; ninguna si ya no hay quien la abra. */
+  default java.util.Optional<javax.swing.JInternalFrame> bringBack(java.util.Map<String, String> kept) {
     Desk desk = Desk.theOne();
-    return kept.containsKey(Desk.NAME) ? desk.givenBack(desk.window(kept.get(Desk.NAME)), kept) : null;
+    return java.util.Optional.ofNullable(kept.get(Desk.NAME)).flatMap(desk::window).map(window -> desk.givenBack(window, kept));
   }
 
   /** Donde nada instalado escribe maquinas: las otras ventanas vuelven igual, por el nombre que les da el escritorio. */

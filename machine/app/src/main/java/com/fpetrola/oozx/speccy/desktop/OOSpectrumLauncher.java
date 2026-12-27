@@ -25,7 +25,7 @@ import com.fpetrola.oozx.speccy.modules.snapshot.Snapshots;
 import com.fpetrola.oozx.Speccy;
 import com.fpetrola.oozx.speccy.machine.StartsAMachineOn;
 import com.fpetrola.oozx.speccy.modules.timer.Speed;
-import com.fpetrola.oozx.speccy.peripherals.EmulatorCore;
+import com.fpetrola.oozx.speccy.peripherals.MachineCore;
 
 
 import java.io.File;
@@ -44,7 +44,7 @@ public class OOSpectrumLauncher {
   /** A machine for a file, or a bare one for no game, of the model named or the usual; told to like before anything is loaded. */
   @FunctionalInterface
   interface Machines {
-    EmulatorCore of(TheGame game, String model, Consumer<Speccy> like);
+    MachineCore of(TheGame game, String model, Consumer<Speccy> like);
   }
 
   private ScheduledExecutorService scheduledExecutorService = newScheduledThreadPool(10);
@@ -67,13 +67,13 @@ public class OOSpectrumLauncher {
     ZXSpectrumDesktopApp[] appHolder = new ZXSpectrumDesktopApp[1];
 
     // Both ways of building a machine end here, so its core drives it however it was built.
-    java.util.function.Function<Speccy, EmulatorCore> known = speccy -> {
-      EmulatorCore core = new com.fpetrola.oozx.speccy.peripherals.SpeccyEmulatorCore(speccy);
+    java.util.function.Function<Speccy, MachineCore> known = speccy -> {
+      MachineCore core = new com.fpetrola.oozx.speccy.peripherals.SpeccyEmulatorCore(speccy);
       speccy.control = core;
       return core;
     };
 
-    Function<String, EmulatorCore> mockCoreState =
+    Function<String, MachineCore> mockCoreState =
         session -> known.apply(createSpeccy2(session));
     ZXSpectrumDesktopApp zxSpectrumDesktopApp = new ZXSpectrumDesktopApp(mockCoreState, new Starting(known));
 
@@ -82,19 +82,19 @@ public class OOSpectrumLauncher {
   }
 
   final class Starting implements Machines {
-    private final Function<Speccy, EmulatorCore> known;
+    private final Function<Speccy, MachineCore> known;
 
-    Starting(Function<Speccy, EmulatorCore> known) {
+    Starting(Function<Speccy, MachineCore> known) {
       this.known = known;
     }
 
     @Override
-    public EmulatorCore of(TheGame game, String model, Consumer<Speccy> like) {
+    public MachineCore of(TheGame game, String model, Consumer<Speccy> like) {
       // Nothing asked for: a machine at the BASIC prompt, which is what "New Machine" means.
       if (game == null) return known.apply(createBareSpeccy(model));
       File file = game.fileHandedTo(Path::toFile);
       if (!somethingOpens(file)) throw new IllegalStateException("nothing in this build opens ." + kindOf(file) + " files");
-      EmulatorCore core = known.apply(createSpeccy(game, model, like));
+      MachineCore core = known.apply(createSpeccy(game, model, like));
       core.setFilename(game.fileHandedTo(Path::toString));
       return core;
     }

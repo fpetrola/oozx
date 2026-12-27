@@ -19,12 +19,13 @@ package com.fpetrola.oozx.speccy.devices;
 
 import com.fpetrola.oozx.games.TheGame;
 import com.fpetrola.oozx.speccy.config.OOZxConfiguration.WindowState;
+import com.fpetrola.oozx.speccy.windows.MachineWindow;
 
 import javax.swing.JInternalFrame;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
+import java.util.Optional;
 
 /**
  * What a window that was found can ask of the desk it was opened on.
@@ -62,15 +63,6 @@ public interface Desk extends dev.plugdesk.desk.Desk {
   }
 
   /**
-   * Builds a computer for this file and clips the window that asked onto it.
-   * <p>
-   * The window stays where it was put and the machine arrives above it: pressing play on a deck
-   * is asking for a computer for THAT deck, not for another one holding the same cassette.
-   */
-  default void openMachineFor(File file, MachineFrame asking) {
-  }
-
-  /**
    * Opens a game, fetched if it has to be, as whoever is in front would: on a machine of its own, or in what plays it.
    *
    * @param whenDone run on the event thread once it is up or the attempt failed, so that whoever
@@ -81,26 +73,6 @@ public interface Desk extends dev.plugdesk.desk.Desk {
   }
 
   /**
-   * A window for a machine that already exists, clipped to the one that asked.
-   * <p>
-   * Everything else here starts from a file and gets a machine built; a recording arrives with
-   * its own, already loaded to the frame it was saved at, and it only wants a picture.
-   *
-   * @return the window the machine is shown on, or null where there is no desk to show it
-   */
-  default EmulatorWindow show(com.fpetrola.oozx.Speccy machine, String title, MachineFrame asking) {
-    return null;
-  }
-
-  /**
-   * Asks for a recording and puts it into the window that asked, or into a free one when none
-   * did. Choosing it, fetching it and unpacking the archive it came in are the desk's work: what
-   * arrives here is one file that can be played.
-   */
-  default void openRecording(MachineFrame asking) {
-  }
-
-  /**
    * Keeps a recording to come back to. The address alone comes back to an archive rather than to
    * the recording that was being watched, so which file inside it was playing goes too.
    */
@@ -108,17 +80,22 @@ public interface Desk extends dev.plugdesk.desk.Desk {
   }
 
   /** Keeps what that machine runs to come back to: its game, or the recording driving it. */
-  default void keep(EmulatorWindow machine) {
+  default void keep(MachineWindow machine) {
   }
 
   /** The game opened on that machine, which may be long after it was opened; empty when the desk knows of none. */
-  default java.util.Optional<TheGame> gameOn(EmulatorWindow machine) {
+  default java.util.Optional<TheGame> gameOn(MachineWindow machine) {
     return java.util.Optional.empty();
+  }
+
+  /** What runs the machines; none where nothing does. */
+  default com.fpetrola.oozx.speccy.peripherals.Emulator emulator() {
+    return com.fpetrola.oozx.speccy.peripherals.Emulator.NONE;
   }
 
   /** The machines this build can open a game on, for offering them beside it. */
   default java.util.List<String> machines() {
-    return java.util.List.of();
+    return emulator().machines();
   }
 
   /** Lo que el escritorio recuerda entre corridas: favoritos, historial, estados guardados; sin escritorio, nada todavia. */
@@ -143,16 +120,6 @@ public interface Desk extends dev.plugdesk.desk.Desk {
   default void place(javax.swing.JInternalFrame window) {
   }
 
-  /** The equipment clipped onto that machine's window, each with the name of the kind it is. */
-  default java.util.Map<MachineFrame, String> equipmentOn(EmulatorWindow machine) {
-    return java.util.Map.of();
-  }
-
-  /** A new window of the equipment offered under that name, on the desk and clipped onto nothing; null where none is. */
-  default MachineFrame equipment(String name) {
-    return null;
-  }
-
   @Override
   default String nameOf(javax.swing.JComponent window) {
     return null;
@@ -170,14 +137,27 @@ public interface Desk extends dev.plugdesk.desk.Desk {
   default void changed() {
   }
 
-  /** A window of that name, opened as the desk's menu opens it: the one of the desk, or another of equipment; null where none is. */
-  default JInternalFrame window(String name) {
-    return null;
+  /** A window of that name, opened as the desk's menu opens it: the one of the desk, or another of equipment; empty where none is. */
+  default Optional<JInternalFrame> window(String name) {
+    return Optional.empty();
   }
 
-  /** A window with the machine of that file, opened as any file is; null where none came of it. */
-  default EmulatorWindow machineFrom(File file) {
-    return null;
+  /** A window with the machine of that file, opened as any file is; none where none came of it. */
+  default java.util.Optional<? extends MachineWindow> machineFrom(File file) {
+    return java.util.Optional.empty();
+  }
+
+  /**
+   * The machine that window shows written in that file, by whoever runs machines: the file it is in now; empty
+   * when the window is no machine's.
+   */
+  default Optional<String> writtenMachine(Session session, JInternalFrame window, File file) {
+    return Optional.empty();
+  }
+
+  /** The window of the machine in that file, as it was; empty where nothing runs machines. */
+  default Optional<JInternalFrame> machineBack(Session session, File file) throws Exception {
+    return Optional.empty();
   }
 
   /**
@@ -190,47 +170,28 @@ public interface Desk extends dev.plugdesk.desk.Desk {
     int n = 0;
     for (JInternalFrame window : windows) {
       while (new File(folder, n + "." + session.extension()).exists()) n++;
-      WindowState state = keep(session, window, folder, n);
-      if (state != null) kept.add(state);
+      keep(session, window, new File(folder, n + "." + session.extension())).ifPresent(kept::add);
     }
     return kept;
   }
 
   /**
-   * That window written down: where it is, maximised or minimised, and what it is: a machine as file n
-   * of that folder, written by the session, and any other as the session says. Null where the session
-   * does not keep it, or could not.
+   * That window written down: where it is, maximised or minimised, and what it is: a machine as that file and
+   * any other as the session says. None where the session does not keep it, or could not.
    */
-  default WindowState keep(Session session, JInternalFrame window, File folder, int n) {
+  private Optional<WindowState> keep(Session session, JInternalFrame window, File file) {
     try {
       java.awt.Rectangle place = window.getNormalBounds();
-      WindowState state = new WindowState(window instanceof EmulatorWindow ? "EMULATOR" : "WINDOW", place.x, place.y, place.width, place.height);
+      Optional<String> machine = writtenMachine(session, window, file);
+      WindowState state = new WindowState(machine.map(path -> "EMULATOR").orElse("WINDOW"), place.x, place.y, place.width, place.height);
       state.setMaximum(window.isMaximum());
       state.setIcon(window.isIcon());
-      if (window instanceof EmulatorWindow machine) {
-        state.setFilePath(writtenIn(new File(folder, n + "." + session.extension()), session, machine, window));
-        return state;
-      }
-      state.setInside(session.keep(window));
-      return state.getInside().isEmpty() ? null : state;
+      machine.ifPresentOrElse(state::setFilePath, () -> state.setInside(session.keep(window)));
+      return Optional.of(state).filter(kept -> machine.isPresent() || !kept.getInside().isEmpty());
     } catch (Exception | LinkageError cannot) {
       System.err.println("Error guardando la ventana " + window.getTitle() + ": " + cannot);
-      return null;
+      return Optional.empty();
     }
-  }
-
-  /** The file that machine is in now: that one, or the one it was last in when it cannot be written, if it ever was. */
-  private static String writtenIn(File file, Session session, EmulatorWindow machine, JInternalFrame window) throws Exception {
-    try {
-      byte[] bytes = session.write(machine);
-      file.getParentFile().mkdirs();
-      java.nio.file.Files.write(file.toPath(), bytes);
-      window.putClientProperty("written in", file.getPath());
-    } catch (Exception | LinkageError cannot) {
-      if (window.getClientProperty("written in") == null) throw cannot;
-      System.err.println("Error guardando la ventana " + window.getTitle() + ", que queda como estaba: " + cannot);
-    }
-    return window.getClientProperty("written in").toString();
   }
 
   /**
@@ -242,22 +203,16 @@ public interface Desk extends dev.plugdesk.desk.Desk {
     for (WindowState state : kept.stream().filter(Desk::isStillThere).toList()) {
       JInternalFrame window = null;
       try {
-        if ("EMULATOR".equals(state.getType())) {
-          File file = new File(state.getFilePath());
-          EmulatorWindow machine = machineFrom(file);
-          window = machine.frame().orElseThrow();
-          session.bringBack(java.nio.file.Files.readAllBytes(file.toPath()), machine);
-          window.putClientProperty("written in", file.getPath());
-        } else {
-          window = Objects.requireNonNull(session.bringBack(state.getInside()), "nothing here opens it");
-          place(window);
-        }
+        window = state.getFilePath() != null
+            ? machineBack(session, new File(state.getFilePath())).orElseThrow(() -> new IllegalStateException("nothing here runs machines"))
+            : session.bringBack(state.getInside()).orElseThrow(() -> new IllegalStateException("nothing here opens it"));
+        if (state.getFilePath() == null) place(window);
         if (state.getWidth() > 0) window.setBounds(state.getX(), state.getY(), state.getWidth(), state.getHeight());
         window.setMaximum(state.isMaximum());
         window.setIcon(state.isIcon());
       } catch (Exception | LinkageError cannot) {
         tellItDidNotComeBack(state, cannot);
-        if (window != null) window.dispose();
+        Optional.ofNullable(window).ifPresent(JInternalFrame::dispose);
         notBack.add(state);
       }
     }

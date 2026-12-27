@@ -18,12 +18,6 @@
 package com.fpetrola.oozx;
 
 public interface EmulatorListener {
-  default void onEmulationStateChanged(String state) {
-  }
-
-  default void onError(String message) {
-  }
-
   default void onEmulationSpeedChanged(double speed) {
   }
 
@@ -34,9 +28,6 @@ public interface EmulatorListener {
   }
 
   default void onTurboModeChanged(boolean turbo) {
-  }
-
-  default void onTapeStatusChanged(String status) {
   }
 
 }

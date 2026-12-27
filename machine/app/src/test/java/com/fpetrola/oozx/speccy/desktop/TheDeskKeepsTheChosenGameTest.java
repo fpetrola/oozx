@@ -18,6 +18,8 @@
 
 package com.fpetrola.oozx.speccy.desktop;
 
+import com.fpetrola.oozx.speccy.devices.Session;
+import java.awt.Rectangle;
 import java.awt.GraphicsEnvironment;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -43,7 +45,7 @@ import com.fpetrola.oozx.games.TheGame;
 import com.fpetrola.oozx.speccy.devices.Desk;
 import com.fpetrola.oozx.speccy.devices.MachineFrame;
 import com.fpetrola.oozx.speccy.devices.WhatGameThisIs;
-import com.fpetrola.oozx.speccy.peripherals.EmulatorCore;
+import com.fpetrola.oozx.speccy.peripherals.MachineCore;
 import com.fpetrola.oozx.speccy.peripherals.SpeccyEmulatorCore;
 import com.sun.net.httpserver.HttpServer;
 import java.awt.Window;
@@ -376,7 +378,7 @@ class TheDeskKeepsTheChosenGameTest {
     final AtomicInteger restored = new AtomicInteger();
     final List<EmulatorInternalFrame> windows = new CopyOnWriteArrayList<>();
     final ZXSpectrumDesktopApp desk;
-    final Supplier<EmulatorCore> bare;
+    final Supplier<MachineCore> bare;
 
     Noting() throws Exception {
       Speccy speccy = Speccy.create();
@@ -398,7 +400,7 @@ class TheDeskKeepsTheChosenGameTest {
         }
 
         @Override
-        public EmulatorInternalFrame createNewEmulator(EmulatorCore built, String path) {
+        public EmulatorInternalFrame createNewEmulator(MachineCore built, String path) {
           EmulatorInternalFrame window = super.createNewEmulator(built, path);
           windows.add(window);
           return window;
@@ -502,6 +504,19 @@ class TheDeskKeepsTheChosenGameTest {
       noting.desk.configuration().setSnapshotHistory(old.getSnapshotHistory());
     });
     return old.getSnapshotHistory().values().iterator().next();
+  }
+
+  @Test
+  void aMachineAnOlderOneKeptInsideTheConfigurationComesBackOnceWhereItWas() throws Exception {
+    Noting noting = new Noting();
+    OOZxConfiguration old = OOZxConfiguration.read("{\"openWindows\":[{\"type\":\"EMULATOR\",\"x\":30,\"y\":40,"
+        + "\"width\":500,\"height\":400,\"snapshotId\":\"snapshot_2\"}],\"snapshots\":{\"snapshot_2\":\"an old state\"}}");
+    SwingUtilities.invokeAndWait(() -> {
+      noting.desk.configuration().setSnapshots(old.getSnapshots());
+      assertEquals(List.of(), noting.desk.bringBack(Session.WITHOUT_MACHINES, old.getOpenWindows()));
+    });
+    assertEquals(1, noting.restored.get());
+    assertEquals(new Rectangle(30, 40, 500, 400), noting.windows.getLast().getBounds());
   }
 
   @Test
@@ -961,7 +976,7 @@ class TheDeskKeepsTheChosenGameTest {
   private List<String> keptAfter(Consumer<ZXSpectrumDesktopApp> asked) throws Exception {
     Speccy speccy = Speccy.create();
     speccy.init();
-    EmulatorCore core = new SpeccyEmulatorCore(speccy);
+    MachineCore core = new SpeccyEmulatorCore(speccy);
     CompletableFuture<Boolean> playing = new CompletableFuture<>();
     AtomicReference<ZXSpectrumDesktopApp> made = new AtomicReference<>();
     AtomicReference<EmulatorInternalFrame> window = new AtomicReference<>();
@@ -970,7 +985,7 @@ class TheDeskKeepsTheChosenGameTest {
       return core;
     }) {
       @Override
-      public EmulatorInternalFrame createNewEmulator(EmulatorCore built, String path) {
+      public EmulatorInternalFrame createNewEmulator(MachineCore built, String path) {
         EmulatorInternalFrame frame = super.createNewEmulator(built, path);
         window.set(frame);
         playing.complete(true);
@@ -1190,8 +1205,8 @@ class TheDeskKeepsTheChosenGameTest {
     assertTrue(said.poll(20, TimeUnit.SECONDS).startsWith("Could not load "));
   }
 
-  private static EmulatorCore startedOn(Speccy speccy, Path real) {
-    EmulatorCore core = new SpeccyEmulatorCore(speccy);
+  private static MachineCore startedOn(Speccy speccy, Path real) {
+    MachineCore core = new SpeccyEmulatorCore(speccy);
     core.setFilename(real.toString());
     return core;
   }

@@ -40,26 +40,8 @@ class AskingForAnotherMachineTest {
   /** A listener that only cares about the model, which is what these tests are about. */
   private static EmulatorListener whenTheModelChanges(java.util.function.Consumer<String> told) {
     return new EmulatorListener() {
-      public void onEmulationStateChanged(String state) {
-      }
-
-      public void onError(String message) {
-      }
-
-      public void onEmulationSpeedChanged(double speed) {
-      }
-
       public void onModelChanged(String model) {
         told.accept(model);
-      }
-
-      public void onPauseStateChanged(boolean paused) {
-      }
-
-      public void onTurboModeChanged(boolean turbo) {
-      }
-
-      public void onTapeStatusChanged(String status) {
       }
     };
   }

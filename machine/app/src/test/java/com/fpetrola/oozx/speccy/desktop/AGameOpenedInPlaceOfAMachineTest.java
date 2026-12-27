@@ -17,6 +17,10 @@
 
 package com.fpetrola.oozx.speccy.desktop;
 
+import com.fpetrola.oozx.speccy.devices.MachineDesk;
+import com.fpetrola.oozx.speccy.devices.OnADesk;
+import javax.swing.JFileChooser;
+import static org.mockito.Mockito.verify;
 import java.util.stream.Collectors;
 import java.awt.dnd.DropTargetDragEvent;
 import java.awt.dnd.DropTargetDropEvent;
@@ -50,7 +54,7 @@ import com.fpetrola.oozx.speccy.devices.MachineFrame;
 import com.fpetrola.oozx.speccy.devices.MachineTool;
 import com.fpetrola.oozx.speccy.devices.Opens;
 import com.fpetrola.oozx.speccy.devices.ResetsOnPlugging;
-import com.fpetrola.oozx.speccy.peripherals.EmulatorCore;
+import com.fpetrola.oozx.speccy.peripherals.MachineCore;
 import com.fpetrola.oozx.speccy.peripherals.MockEmulatorCore;
 import com.fpetrola.oozx.speccy.peripherals.Peripheral;
 import com.fpetrola.oozx.speccy.peripherals.HoldsUnsaved;
@@ -117,7 +121,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
   private MockedStatic<WhatIsPluggedIn> pluggedIn;
   private MockedConstruction<JDialog> dialogs;
   private ZXSpectrumDesktopApp desk;
-  private Supplier<EmulatorCore> next;
+  private Supplier<MachineCore> next;
   private final List<Speccy> likes = new CopyOnWriteArrayList<>();
   private final List<String> started = new ArrayList<>();
   private final List<Deck> decks = new ArrayList<>();
@@ -169,13 +173,17 @@ public class AGameOpenedInPlaceOfAMachineTest {
       dialogs = mockConstruction(JDialog.class);
       pluggedIn = mockStatic(WhatIsPluggedIn.class);
       pluggedIn.when(WhatIsPluggedIn::theOne).thenReturn(plugged);
-      desk = new ZXSpectrumDesktopApp(session -> null, (game, machine, like) -> {
-        if (game != null) opened.add(game.origin());
-        Speccy probe = mock(Speccy.class);
-        if (like != null) like.accept(probe);
-        mockingDetails(probe).getInvocations().forEach(call -> likes.add(call.getArgument(0)));
-        return next.get();
-      });
+      desk = newDesk();
+    });
+  }
+
+  private ZXSpectrumDesktopApp newDesk() {
+    return new ZXSpectrumDesktopApp(session -> null, (game, machine, like) -> {
+      if (game != null) opened.add(game.origin());
+      Speccy probe = mock(Speccy.class);
+      if (like != null) like.accept(probe);
+      mockingDetails(probe).getInvocations().forEach(call -> likes.add(call.getArgument(0)));
+      return next.get();
     });
   }
 
@@ -199,7 +207,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     onScreen(() -> {
       old.setBounds(40, 50, 500, 400);
       for (String name : List.of("Plain", "Full", "Board")) {
-        MachineFrame window = desk.equipment(name);
+        MachineFrame window = desk.another(name).orElseThrow();
         window.attachTo(old, Dock.LEFT);
         clipped.add(window);
       }
@@ -242,7 +250,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     EmulatorInternalFrame old = machine(new Running());
     List<MachineFrame> clipped = new ArrayList<>();
     onScreen(() -> {
-      clipped.add(desk.equipment("Deck"));
+      clipped.add(desk.another("Deck").orElseThrow());
       if (tape != null) ((Deck) clipped.getFirst()).open(new File(tape));
       clipped.getFirst().setSize(333, 222);
       clipped.getFirst().attachTo(old, Dock.LEFT);
@@ -260,13 +268,59 @@ public class AGameOpenedInPlaceOfAMachineTest {
   }
 
   @Test
+  void aDeckOfTheMenuAsksItsOwnDeskForAMachine() throws Exception {
+    next = Running::new;
+    File tape = Files.write(disk.resolve("snapshot.z80"), new byte[] {1}).toFile();
+    List<MachineFrame> clipped = new ArrayList<>();
+    onScreen(() -> {
+      clipped.add(desk.another("Deck").orElseThrow());
+      ((Deck) clipped.getFirst()).play(tape);
+    });
+    waitFor(() -> clipped.getFirst().getMachineWindow() != null);
+    onScreen(() -> assertEquals(theOnlyMachine(), clipped.getFirst().getMachineWindow()));
+  }
+
+  @Test
+  void aFrameAsksTheDeskThatOpenedIt() throws Exception {
+    File tape = disk.resolve("snapshot.z80").toFile();
+    MachineDesk opener = mock(MachineDesk.class);
+    onScreen(() -> {
+      Deck frame = new Deck();
+      frame.play(tape);
+      OnADesk onADesk = frame;
+      onADesk.openedBy(opener);
+      frame.play(tape);
+      verify(opener).openMachineFor(tape, frame);
+    });
+  }
+
+  @Test
+  void aPlayerThatAsksForARecordingIsGivenTheOneChosen() throws Exception {
+    File recording = Files.write(disk.resolve("snapshot.z80"), new byte[] {1}).toFile();
+    List<Deck> asking = new ArrayList<>();
+    onScreen(() -> {
+      try (var choosers = mockConstruction(JFileChooser.class, (chooser, how) -> {
+        when(chooser.showOpenDialog(any())).thenReturn(JFileChooser.APPROVE_OPTION);
+        when(chooser.getSelectedFile()).thenReturn(recording);
+        when(chooser.getCurrentDirectory()).thenReturn(disk.toFile());
+      })) {
+        desk = newDesk();
+      }
+      asking.add((Deck) desk.another("Deck").orElseThrow());
+      desk.openRecording(asking.getFirst());
+    });
+    waitFor(() -> asking.getFirst().tape != null);
+    assertEquals(recording, asking.getFirst().tape);
+  }
+
+  @Test
   void aRecordingDroppedOnAMachineTakesThatOnesPlaceAndNoOther() throws Exception {
     EmulatorInternalFrame old = machine(new Running());
     EmulatorInternalFrame other = machine(new Running());
     List<MachineFrame> clipped = new ArrayList<>();
     onScreen(() -> {
       old.setBounds(40, 50, 500, 400);
-      clipped.add(desk.equipment("Plain"));
+      clipped.add(desk.another("Plain").orElseThrow());
       clipped.getFirst().attachTo(old, Dock.LEFT);
       other.toFront();
     });
@@ -343,8 +397,8 @@ public class AGameOpenedInPlaceOfAMachineTest {
 
   @Test
   void theNewMachineLooksAsTheOldOneDid() throws Exception {
-    EmulatorCore before = real();
-    EmulatorCore after = real();
+    MachineCore before = real();
+    MachineCore after = real();
     EmulatorInternalFrame old = machine(before);
     onScreen(() -> before.wear(Map.of("scanlines", "0.35"), 2));
     next = () -> after;
@@ -395,7 +449,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     EmulatorInternalFrame old = machine(before);
     List<MachineFrame> clipped = new ArrayList<>();
     onScreen(() -> {
-      clipped.add(desk.equipment("Plain"));
+      clipped.add(desk.another("Plain").orElseThrow());
       clipped.getFirst().attachTo(old, Dock.LEFT);
     });
     next = () -> {
@@ -411,7 +465,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
 
   @Test
   void theMachineBeingReplacedIsWhatTheNewOneIsMadeLike() throws Exception {
-    EmulatorCore before = real();
+    MachineCore before = real();
     next = Running::new;
     EmulatorInternalFrame old = machine(before);
     replace(old, old::isClosed);
@@ -474,7 +528,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
 
   @Test
   void afterAPluginIsBroughtTheNewMachineStillTakesThePlaceOfTheOldOne() throws Exception {
-    EmulatorCore before = real();
+    MachineCore before = real();
     next = Running::new;
     EmulatorInternalFrame old = machine(before);
     File game = Files.write(disk.resolve("other.unknown"), new byte[] {1}).toFile();
@@ -530,7 +584,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     EmulatorInternalFrame old = machine(new Running());
     File game = Files.write(disk.resolve("other.z80"), new byte[] {1}).toFile();
     onScreen(() -> {
-      for (String name : List.of("Plain", "Full", "Board")) desk.equipment(name).attachTo(old, Dock.LEFT);
+      for (String name : List.of("Plain", "Full", "Board")) desk.another(name).orElseThrow().attachTo(old, Dock.LEFT);
       DropOverlay.OverAMachine over = overTheMiddleOf(old);
       List<DropOverlay> shown = shownOn(old);
       assertEquals(1, shown.size());
@@ -720,7 +774,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
   private void startToy(Speccy like) {
     new OOSpectrumLauncher().new Starting(made -> {
       made.session.finish();
-      return mock(EmulatorCore.class);
+      return mock(MachineCore.class);
     }).of(Shelf.create().of(disk.resolve("a.toy").toString()), null, made -> {
       if (like != null) ((Likeness) made).becomeLike(like);
     });
@@ -843,7 +897,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
         }
       }
       ResetsOnPlugging frame = new Frame();
-      EmulatorCore onto = new SpeccyEmulatorCore(speccy);
+      MachineCore onto = new SpeccyEmulatorCore(speccy);
       assertFalse(frame.resetsOnPlugging(onto), "a board with no hard reset");
       when(board.hasHardReset()).thenReturn(true);
       assertTrue(frame.resetsOnPlugging(onto));
@@ -913,7 +967,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     next = () -> broken;
     EmulatorInternalFrame old = machine(new Running());
     onScreen(() -> {
-      MachineFrame deck = desk.equipment("Deck");
+      MachineFrame deck = desk.another("Deck").orElseThrow();
       deck.attachTo(old, Dock.LEFT);
       ((Deck) deck).jammed = true;
     });
@@ -1143,13 +1197,13 @@ public class AGameOpenedInPlaceOfAMachineTest {
   private interface Board extends Peripheral, Pluggable {
   }
 
-  private static EmulatorCore real() {
+  private static MachineCore real() {
     Speccy speccy = Speccy.create();
     speccy.init();
     return new SpeccyEmulatorCore(speccy);
   }
 
-  private EmulatorInternalFrame machine(EmulatorCore core) throws Exception {
+  private EmulatorInternalFrame machine(MachineCore core) throws Exception {
     List<EmulatorInternalFrame> made = new ArrayList<>();
     onScreen(() -> made.add(desk.createNewEmulator(core)));
     return made.getFirst();
@@ -1203,6 +1257,10 @@ public class AGameOpenedInPlaceOfAMachineTest {
     File tape;
     boolean jammed;
 
+    void play(File file) {
+      desk().openMachineFor(file, this);
+    }
+
     @Override
     public void open(File file) {
       if (jammed) throw new IllegalStateException("jammed");
@@ -1215,7 +1273,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     }
   }
 
-  private static class Running extends MockEmulatorCore {
+  private static class Running extends MockEmulatorCore implements MachineCore {
     private String filename;
 
     @Override
@@ -1288,7 +1346,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
 
   private static class Resetting extends Toy {
     @Override
-    public boolean resetsOnPlugging(EmulatorCore onto) {
+    public boolean resetsOnPlugging(MachineCore onto) {
       return true;
     }
   }

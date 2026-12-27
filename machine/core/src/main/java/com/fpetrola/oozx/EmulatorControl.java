@@ -19,7 +19,7 @@ package com.fpetrola.oozx;
 
 
 /**
- * Driving a machine: start it, pause it, load something into it, ask it what it is.
+ * Driving a machine: pause it, save it, ask it what it is.
  * <p>
  * Everything here can be said without a screen, which is the point of it being apart from
  * {@link EmulatorCore}: the emulator carries one of these around - the timer hands it to whoever
@@ -27,17 +27,9 @@ package com.fpetrola.oozx;
  * window additionally needs of a machine, a picture and somewhere to send keys, is over there.
  */
 public interface EmulatorControl {
-  void startEmulation();
-
-  void stopEmulation();
-
   void pauseEmulation();
 
-  void resumeEmulation();
-
   void resetEmulation();
-
-  void loadFile(String filePath);
 
   void saveState(String filePath);
 
@@ -45,15 +37,7 @@ public interface EmulatorControl {
 
   void setMachineModel(String model); // "48K", "128K"
 
-  void setVideoOption(String option, Object value); // "border", true
-
   void setAudioOption(String option, Object value);
-
-  void setInputOption(String option, Object value);
-
-  void setStorageOption(String option, Object value);
-
-  void setPeripheralOption(String option, Object value);
 
   void setGeneralOption(String option, Object value);
 
@@ -101,8 +85,6 @@ public interface EmulatorControl {
   boolean isPaused();
 
   boolean isTurboMode();
-
-  String getTapeStatus();
 
   void finishEmulation();
 

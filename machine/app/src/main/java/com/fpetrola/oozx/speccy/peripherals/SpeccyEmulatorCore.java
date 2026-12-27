@@ -38,7 +38,7 @@ import java.io.File;
  * emulator does not have a user interface; something with a user interface has an emulator, and
  * this is that something's side of the wire.
  */
-public class SpeccyEmulatorCore extends MockEmulatorCore {
+public class SpeccyEmulatorCore extends MockEmulatorCore implements MachineCore {
   private final Speccy speccy;
 
   @Override
@@ -159,7 +159,7 @@ public class SpeccyEmulatorCore extends MockEmulatorCore {
   }
 
   @Override
-  public void handOverTo(EmulatorCore next) {
+  public void handOverTo(MachineCore next) {
     next.machine().ifPresent(other -> other.takeSpeedOf(speccy));
     next.setGeneralOption("mute", isMuted());
     next.wear(screen.getScreenSettings().values(), screen.getZoom());
@@ -184,37 +184,33 @@ public class SpeccyEmulatorCore extends MockEmulatorCore {
     paused(!isPaused());
   }
 
-  @Override
-  public void resumeEmulation() {
-    paused(false);
-  }
-
   private void paused(boolean paused) {
     speccy.loop.setPaused(paused);
     notifyPauseStateChange(paused);
   }
 
+  /** Turbo is as fast as it can, not a number: at any number the sound is the clock and holds the machine to it. */
+  private void turbo(boolean asFast) {
+    turbo = asFast;
+    changeSpeed1(asFast ? Speed.UNLIMITED : 100);
+  }
+
   public void setGeneralOption(String option, Object value) {
     if (option.equals("turbo")) {
-      turbo = (boolean) value;
-      // Turbo is as fast as it can, not a number: at any number the sound is the clock and holds
-      // the machine to exactly that, which at 15000 was half of what it can do.
-      int emulationSpeed = turbo ? Speed.UNLIMITED : 100;
-      changeSpeed1(emulationSpeed);
-//          speccy.timer.estimateReset();
+      turbo((boolean) value);
     } else if (option.equals("speed")) {
       int emulationSpeed = (int) value;
       turbo = emulationSpeed != 100;
       changeSpeed1(emulationSpeed);
     } else if (option.equals("mute")) {
       speccy.sound.output.enabled = !(boolean) value;
-//          speccy.timer.estimateReset();
     } else if (option.equals("pause")) {
       paused((boolean) value);
+    } else if (option.equals("border")) {
+      screen.setBorderVisible(Boolean.TRUE.equals(value));
     } else {
-      // Anything this one has no opinion on goes to the core it overrides, which is where
-      // the options that are about the panel rather than the machine are answered. Without
-      // this the override swallowed them: an option nobody handled and nobody reported.
+      // Anything this one has no opinion on goes to the core it overrides, so that an option
+      // nobody handled is still reported.
       super.setGeneralOption(option, value);
     }
   }
@@ -227,7 +223,6 @@ public class SpeccyEmulatorCore extends MockEmulatorCore {
   @Override
   public void resetEmulation() {
     speccy.reset();
-    notifyStateChange("Reset");
   }
 
   /** This machine's own devices, so a control changes what is running rather than a file. */
@@ -286,21 +281,6 @@ public class SpeccyEmulatorCore extends MockEmulatorCore {
   {
     addEmulatorListener(new EmulatorListener() {
       @Override
-      public void onEmulationStateChanged(String state) {
-        // Nothing. This used to put a tape somebody had in /tmp into the machine on every reset.
-      }
-
-      @Override
-      public void onError(String message) {
-
-      }
-
-      @Override
-      public void onEmulationSpeedChanged(double speed) {
-
-      }
-
-      @Override
       public void onModelChanged(String model) {
         // Also reached when the machine announces itself, which is the machine saying it already
         // is this. Selecting it again from there resets the machine that just started, and the
@@ -315,21 +295,6 @@ public class SpeccyEmulatorCore extends MockEmulatorCore {
           // peripherals, the clock and the timetable, so the trip bought nothing.
           speccy.select(type);
         });
-      }
-
-      @Override
-      public void onPauseStateChanged(boolean paused) {
-
-      }
-
-      @Override
-      public void onTurboModeChanged(boolean turbo) {
-
-      }
-
-      @Override
-      public void onTapeStatusChanged(String status) {
-
       }
     });
   }

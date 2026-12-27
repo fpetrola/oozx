@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.ArrayList;
 import com.fpetrola.oozx.Speccy;
 import com.fpetrola.oozx.speccy.devices.MachineFrame;
-import com.fpetrola.oozx.speccy.peripherals.EmulatorCore;
+import com.fpetrola.oozx.speccy.peripherals.MachineCore;
 import com.fpetrola.oozx.speccy.windows.AttachedFrame.Dock;
 
 import javax.swing.JInternalFrame;
@@ -35,7 +35,7 @@ import java.util.Optional;
 class PlaceOfAMachine implements Place {
   private final ZXSpectrumDesktopApp desk;
   private final EmulatorInternalFrame old;
-  private final EmulatorCore running;
+  private final MachineCore running;
   private boolean givenUp;
   private final Collection<String> accepted = new ArrayList<>();
 
@@ -104,7 +104,7 @@ class PlaceOfAMachine implements Place {
     if (old.isClosed()) return;
     desk.equipmentOn(next).forEach((window, kind) -> Optional.ofNullable(clipped.get(kind)).ifPresent(was -> was.dress(window, next)));
     old.closed(old);
-    EmulatorCore onto = next.emulatorCore;
+    MachineCore onto = next.emulatorCore;
     running.handOverTo(onto);
     sitAs(next);
     moving(onto).keySet().forEach(window -> window.attachTo(next, window.dockedTo()));
@@ -122,7 +122,7 @@ class PlaceOfAMachine implements Place {
     }
   }
 
-  private Map<MachineFrame, String> moving(EmulatorCore onto) {
+  private Map<MachineFrame, String> moving(MachineCore onto) {
     Map<MachineFrame, String> moving = desk.equipmentOn(old);
     moving.keySet().removeIf(window -> window.player().filter(opened -> !opened.empty()).isPresent() || window.resetsOnPlugging(onto));
     return moving;

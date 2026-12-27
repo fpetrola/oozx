@@ -24,6 +24,12 @@ import com.fpetrola.oozx.speccy.windows.MachineWindow;
 public interface EmulatorWindow extends MachineWindow {
   Speccy machine();
 
+  /** The desk it is on; one that does nothing where it is on none. */
+  default MachineDesk desk() {
+    return new MachineDesk() {
+    };
+  }
+
   /** The desk's window it is, when it is one, for putting it where it was. */
   default java.util.Optional<javax.swing.JInternalFrame> frame() {
     return java.util.Optional.empty();

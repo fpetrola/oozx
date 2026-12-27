@@ -28,24 +28,11 @@ public class MockEmulatorCore implements EmulatorCore {
   private String currentModel = "Spectrum 48K";
   private boolean paused = false;
   private boolean turboMode = true;
-  private String tapeStatus = "Stopped";
 
   private  JComponent contentPane;
 
   public MockEmulatorCore(JComponent contentPane) {
     this.contentPane = contentPane;
-  }
-
-  @Override
-  public void startEmulation() {
-    System.out.println("Mock: Starting emulation");
-    notifyStateChange("Running");
-  }
-
-  @Override
-  public void stopEmulation() {
-    System.out.println("Mock: Stopping emulation");
-    notifyStateChange("Stopped");
   }
 
   @Override
@@ -56,21 +43,8 @@ public class MockEmulatorCore implements EmulatorCore {
   }
 
   @Override
-  public void resumeEmulation() {
-    System.out.println("Mock: Resuming emulation");
-    paused = false;
-    notifyPauseStateChange(false);
-  }
-
-  @Override
   public void resetEmulation() {
     System.out.println("Mock: Resetting emulation");
-    notifyStateChange("Reset");
-  }
-
-  @Override
-  public void loadFile(String filePath) {
-    System.out.println("Mock: Loading file " + filePath);
   }
 
   /** Nothing is running behind this one, so there is nothing to write. */
@@ -101,50 +75,8 @@ public class MockEmulatorCore implements EmulatorCore {
   }
 
   @Override
-  public void setVideoOption(String option, Object value) {
-    setScreenOption(option, value);
-  }
-
-  /**
-   * The knobs that belong to the panel rather than to the machine. Whoever asks knows it wants a
-   * border or scan lines, not which component draws them, so both the video options and the
-   * general ones arrive here.
-   */
-  private void setScreenOption(String option, Object value) {
-    if (contentPane instanceof com.fpetrola.oozx.speccy.screen.SpeccyScreen screen) {
-      switch (option) {
-        case "border" -> screen.setBorderVisible((Boolean) value);
-        case "tv" -> screen.setTvScreen(com.fpetrola.oozx.speccy.screen.TvScreen.byName(String.valueOf(value)));
-        case "scanlines" -> screen.setScanLines((Boolean) value);
-        // null is a real answer here and means what it has always meant: decide by the scale.
-        case "smoothing" -> screen.setSmoothing((Boolean) value);
-        default -> { }
-      }
-    }
-  }
-
-  @Override
   public void setAudioOption(String option, Object value) {
     System.out.println("Mock: Setting audio option " + option + " to " + value);
-  }
-
-  @Override
-  public void setInputOption(String option, Object value) {
-    System.out.println("Mock: Setting input option " + option + " to " + value);
-  }
-
-  @Override
-  public void setStorageOption(String option, Object value) {
-    System.out.println("Mock: Setting storage option " + option + " to " + value);
-    if (option.equals("tape")) {
-      tapeStatus = "Loaded";
-      notifyTapeStatusChange(tapeStatus);
-    }
-  }
-
-  @Override
-  public void setPeripheralOption(String option, Object value) {
-    System.out.println("Mock: Setting peripheral option " + option + " to " + value);
   }
 
   @Override
@@ -156,7 +88,6 @@ public class MockEmulatorCore implements EmulatorCore {
       notifyTurboModeChange(turboMode);
       notifyEmulationSpeedChange(emulationSpeed);
     }
-    setScreenOption(option, value);
   }
 
   @Override
@@ -176,7 +107,7 @@ public class MockEmulatorCore implements EmulatorCore {
 
   @Override
   public java.util.List<String> getMachineModels() {
-    return java.util.List.of(currentModel);
+    return java.util.List.of();
   }
 
   @Override
@@ -187,18 +118,6 @@ public class MockEmulatorCore implements EmulatorCore {
   @Override
   public boolean isTurboMode() {
     return turboMode;
-  }
-
-  @Override
-  public String getTapeStatus() {
-    return tapeStatus;
-  }
-
-  protected void notifyStateChange(String state) {
-    // Simulate listener notification
-    for (EmulatorListener listener : listeners) {
-      listener.onEmulationStateChanged(state);
-    }
   }
 
   public void notifyEmulationSpeedChange(double speed) {
@@ -234,12 +153,6 @@ public class MockEmulatorCore implements EmulatorCore {
   protected void notifyTurboModeChange(boolean turbo) {
     for (EmulatorListener listener : listeners) {
       listener.onTurboModeChanged(turbo);
-    }
-  }
-
-  private void notifyTapeStatusChange(String status) {
-    for (EmulatorListener listener : listeners) {
-      listener.onTapeStatusChanged(status);
     }
   }
 

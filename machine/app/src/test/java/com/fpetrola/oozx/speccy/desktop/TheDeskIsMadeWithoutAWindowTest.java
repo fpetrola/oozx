@@ -2,6 +2,10 @@ package com.fpetrola.oozx.speccy.desktop;
 
 import model.harness.PackedText;
 import com.fpetrola.oozx.Speccy;
+import com.fpetrola.oozx.speccy.machine.Spectrum;
+import com.fpetrola.oozx.speccy.peripherals.Emulator;
+import com.fpetrola.oozx.speccy.peripherals.EmulatorCore;
+import dev.plugdesk.desk.Offered;
 import org.junit.jupiter.api.Test;
 
 import javax.swing.JMenu;
@@ -36,7 +40,7 @@ class TheDeskIsMadeWithoutAWindowTest {
   @Test
   void theRealDeskIsBuiltAndOffersItsMenus() throws Exception {
     AtomicReference<ZXSpectrumDesktopApp> made = new AtomicReference<>();
-    SwingUtilities.invokeAndWait(() -> made.set(new ZXSpectrumDesktopApp((file, machine) -> null, session -> null)));
+    SwingUtilities.invokeAndWait(() -> made.set(new ZXSpectrumDesktopApp(session -> null, (game, model, like) -> null)));
     ZXSpectrumDesktopApp desk = made.get();
     JMenuBar menus = desk.menus();
 
@@ -49,6 +53,44 @@ class TheDeskIsMadeWithoutAWindowTest {
     assertTrue(!names(menus).contains("Help") && !names(menus).contains("Discover"));
   }
 
+  @Test
+  void withNoEmulatorNoMachineIsMadeOfferedOrConfigured() throws Exception {
+    List<String> asked = new ArrayList<>();
+    AtomicReference<ZXSpectrumDesktopApp> built = new AtomicReference<>(), bare = new AtomicReference<>();
+    SwingUtilities.invokeAndWait(() -> {
+      built.set(new ZXSpectrumDesktopApp(session -> null, (game, model, like) -> null));
+      bare.set(new ZXSpectrumDesktopApp(session -> null, (game, model, like) -> {
+        asked.add(model);
+        return null;
+      }) {
+        @Override
+        public Emulator emulator() {
+          return Emulator.NONE;
+        }
+      });
+    });
+
+    assertTrue(!modelsOffered(built.get()).isEmpty() && !built.get().machines().isEmpty(), "with one there are machines");
+    assertEquals(List.of(), modelsOffered(bare.get()));
+    assertEquals(List.of(), bare.get().machines());
+    assertTrue(!items(bare.get().menus().getMenu(1)).contains("New Machine"));
+    assertEquals(List.of(), asked);
+    Offered offered = new Offered(List.of(Spectrum.class), null, offer -> {});
+    assertEquals(List.of(), bare.get().emulator().newMachines(offered, asked::add));
+    built.get().emulator().newMachines(offered, asked::add).getFirst().run();
+    assertEquals(List.of(built.get().machines().getFirst()), asked);
+    EmulatorCore defaults = bare.get().emulator().defaults(bare.get().configuration());
+    assertEquals(List.of(), defaults.getMachineModels());
+    assertEquals(List.of(), defaults.getProcessors());
+    assertEquals(List.of(), defaults.getRomSets());
+    assertEquals(List.of(), defaults.deviceSettings());
+  }
+
+  private static List<String> modelsOffered(ZXSpectrumDesktopApp desk) {
+    return desk.workbench.offered().stream().filter(one -> one.kind() != null && Spectrum.class.isAssignableFrom(one.kind()))
+        .map(dev.plugdesk.desk.Action::path).toList();
+  }
+
   /** Swing maximises again, once shown, a window that was before, and takes the size it finds then for its own. */
   @Test
   void whatWasOpenComesBackOnceTheDeskIsOnTheScreen() throws Exception {
@@ -57,7 +99,7 @@ class TheDeskIsMadeWithoutAWindowTest {
     opening.setAccessible(true);
     List<Boolean> onTheScreen = new ArrayList<>();
     SwingUtilities.invokeAndWait(() -> {
-      ZXSpectrumDesktopApp desk = new ZXSpectrumDesktopApp((file, machine) -> null, session -> null) {
+      ZXSpectrumDesktopApp desk = new ZXSpectrumDesktopApp(session -> null, (game, model, like) -> null) {
         @Override
         public void comeBack() {
           onTheScreen.add(isShowing());

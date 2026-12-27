@@ -58,6 +58,21 @@ Las fases 1 a 4 no cambian nada a la vista, y dejan oozx mejor aunque se parara 
 
 Orden: 0 decide si se sigue y qué hace falta en la 4. Después 1 → 2 → 3, y la 4 puede ir en paralelo. 5 y 6 al final.
 
+## Resultado del ensayo (fase 0, 2026-12-27): va, con cambios
+
+Sin ventanas, un 48K y un juego de cinta: el emulador como plugin da la misma imagen que en la aplicación. Informe:
+`wiki/plans/emulador-plugin-fase-0.md`. Arranque del proceso 1,28 s contra 1,39; memoria 87 MB contra 91. En los 72 plugins no
+hay ningún acceso entre paquetes partidos que falle. **Velocidad sin resolver:** mediana 4 a 9 % menor, con más dispersión que
+diferencia; se repite con la máquina quieta antes de la fase 5.
+
+Se suma al plan:
+- Fase 2: `Shelf`, `ShelfHere` y `AGame` van juntas, igual que `Download` y `DownloadAndUnzip`. `application.properties` y
+  `config.json` de `core` van al escritorio; las ROM, con la máquina.
+- Fase 4: al empaquetar, fundir en el plugin los datos de las librerías que lleva; no volver a copiarlas en cada arranque.
+- Fase 5: los 7 módulos de la máquina llevan en su manifest a qué plugin pertenecen, o no se deduce la dependencia; el plugin
+  no lleva lo que la aplicación ya tiene (hoy serían 31 MB repetidos).
+- Fase 6: probar instalar el emulador con el escritorio abierto.
+
 ## Riesgos
 
 - **Velocidad.** Las clases cargadas por un plugin no deberían andar más lento, pero se mide en la fase 0 y otra vez en la 5.
@@ -80,3 +95,26 @@ Orden: 0 decide si se sigue y qué hace falta en la 4. Después 1 → 2 → 3, y
 2. **¿Antes o después de publicar la 0.2.0?** Propuesto: publicar la 0.2.0 con lo que ya está y hacer esto para la 0.3.0. En contra:
    los plugins de otras personas se rompen dos veces.
 3. **¿Unir la rama del mapa antes de la fase 2?** Propuesto: sí.
+
+## Fase 1, a decidir por Fernando (2026-12-27)
+
+Lo aprobado decía que `EmulatorCore` reemplaza a `Speccy` en los cuatro métodos. En `loses` y `usedBy` no se puede sin un cast: quien
+los cumple necesita los dispositivos de la máquina. Propuesto (`emulador-plugin-fase-1-diseno.md`, paso 4): esos contratos
+quedan del lado del emulador con `Speccy`, y del escritorio se separa un `Desk` que no lo nombra. Los pasos 1 a 3 valen
+igual con las dos formas y se hacen ya.
+
+- **Aprobado por Fernando (2026-12-27):** el paso 4 de la fase 1 divide el contrato por lado (`Desk` no nombra `Speccy`; `MachineDesk` y lo de los aparatos quedan del lado del emulador), en vez de reemplazar `Speccy` por `EmulatorCore` en los cuatro métodos.
+
+## Fase 4, resultado (2026-12-27; copia `crystal-roles`, rama `roles-en-plugins`, sin commitear)
+
+- 130 tests (eran 124), sin fallas. Neto: +23 líneas de código, sin clases nuevas.
+- `PluginService.definedRoles()`; un plugin con varias dependencias recibe los mismos objetos que sus padres, no copias;
+  lo que dicen de sí los módulos que un plugin lleva se funde al empaquetar; las bibliotecas se extraen una vez (`libs/<crc>-<tamaño>.jar`).
+- **Para la fase 5:** las dependencias de los módulos que lleva un plugin no se deducen de su código, solo de `@Needs` y `@OnlyWith`.
+  Los plugins ya empaquetados hay que recompilarlos.
+- **Para la fase 6:** un inyector ya creado no ve los roles de un plugin instalado después, y retiene las clases de roles
+  de un plugin desinstalado mientras viva. No bloquea la desinstalación. El segundo punto se leyó, no se midió.
+- Sin probar: compilar oozx y los plugins contra este crystal; el empaquetado real por maven; Windows.
+- **Fase 1, paso 4 (2026-12-27):** `keep`/`bringBack` quedan en `Desk`, y solo la parte de la máquina se le pide a `MachineDesk`: en la fase 6 las otras ventanas tienen que volver sin emulador.
+- **plugdesk 0.1.10 (2026-12-27):** `Desk.window(String)` deja de prometer `null` y devuelve `Optional`; la fase 1 lo necesita. Copia `plugdesk-ventana`, rama `ventana-opcional`. Hay que publicarla antes de subir oozx: preguntarle a Fernando.
+- Tests de la fase 1 (2026-12-27): 3.581, con un solo fallo, `AGameFor128KPlaysInItsColoursTest`, por su límite de 60 s; solo pasa en 43-50 s, igual que el 26/12 (44 s). Sin correr: mapas, trazas, spec256 completo, generated y bridge.

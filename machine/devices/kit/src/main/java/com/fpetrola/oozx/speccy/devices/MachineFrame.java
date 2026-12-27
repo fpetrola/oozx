@@ -28,9 +28,11 @@ import com.fpetrola.oozx.speccy.windows.AttachedFrame;
  * setter: the window is put against a machine's window and that is the machine it is about,
  * which is what makes two of them, on two machines, mean two different things.
  */
-public abstract class MachineFrame extends AttachedFrame implements ResetsOnPlugging {
+public abstract class MachineFrame extends AttachedFrame implements ResetsOnPlugging, OnADesk {
 
   private Speccy machine;
+  private MachineDesk desk = new MachineDesk() {
+  };
 
   protected MachineFrame(String title) {
     super(title);
@@ -39,6 +41,16 @@ public abstract class MachineFrame extends AttachedFrame implements ResetsOnPlug
   /** The machine this window is clipped to, or null while it is clipped to nothing. */
   protected Speccy machine() {
     return machine;
+  }
+
+  @Override
+  public void openedBy(MachineDesk opener) {
+    desk = opener;
+  }
+
+  @Override
+  public MachineDesk desk() {
+    return desk;
   }
 
   /**
