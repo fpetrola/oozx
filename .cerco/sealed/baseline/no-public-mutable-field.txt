@@ -54,7 +54,6 @@
 1	machine/core/src/main/java/com/fpetrola/oozx/config/RomFiles.java|com.fpetrola.oozx.config.RomFiles.files
 1	machine/core/src/main/java/com/fpetrola/oozx/config/RomFiles.java|com.fpetrola.oozx.config.RomFiles.sets
 1	machine/core/src/main/java/com/fpetrola/oozx/config/RomFiles.java|com.fpetrola.oozx.config.RomFiles.sources
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|com.fpetrola.oozx.speccy.config.OOZxConfiguration.configuration
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/display/BeamPosition.java|com.fpetrola.oozx.speccy.modules.display.BeamPosition.x
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/display/BeamPosition.java|com.fpetrola.oozx.speccy.modules.display.BeamPosition.y
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/display/Picture.java|com.fpetrola.oozx.speccy.modules.display.Picture.active
@@ -80,3 +79,4 @@
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/timer/Speed.java|com.fpetrola.oozx.speccy.modules.timer.Speed.emulation
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/timer/Speed.java|com.fpetrola.oozx.speccy.modules.timer.Speed.fastLoading
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/timer/Speed.java|com.fpetrola.oozx.speccy.modules.timer.Speed.whenChanged
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|com.fpetrola.oozx.speccy.config.OOZxConfiguration.configuration

@@ -18,6 +18,7 @@
 package com.fpetrola.oozx.speccy.modules.snapshot;
 
 import com.fpetrola.oozx.Speccy;
+import com.fpetrola.oozx.games.SnapshotOnFile;
 import dev.crystal.plugins.api.RoleInterface;
 
 import java.io.File;
@@ -29,10 +30,7 @@ import java.util.function.Consumer;
  * formats live in plugins, and the emulator only knows that one may read a file.
  */
 @RoleInterface
-public interface SnapshotFormat {
-
-  /** Whether this is the format of that file. */
-  boolean reads(File file);
+public interface SnapshotFormat extends SnapshotOnFile {
 
   /**
    * The file put into the machine: the machine it names, and to each part what the file has of
@@ -58,35 +56,5 @@ public interface SnapshotFormat {
   default byte[] write(Speccy machine, java.util.Map<String, byte[]> carrying, Consumer<String> notes) throws IOException {
     if (!carrying.isEmpty()) notes.accept(label() + " has no room for " + carrying.keySet());
     return write(machine, notes);
-  }
-
-  /**
-   * The RAM a file holds, bank after bank, understood without a machine: what a game is recognised
-   * by. Nothing if the format cannot say, or the file is not one of it.
-   */
-  default java.util.Optional<byte[]> ram(byte[] file) {
-    return java.util.Optional.empty();
-  }
-
-  /**
-   * The part of that RAM a processor has in front of it: what is paged in. A bank nobody pages in can
-   * still hold the program loaded before, so only this part is certainly the game.
-   */
-  default java.util.Optional<byte[]> ramInSight(byte[] file) {
-    return ram(file);
-  }
-
-  /** What the format is called, for saying which one a file is. */
-  default String label() {
-    return getClass().getSimpleName();
-  }
-
-  /**
-   * What the file carries beside the machine, each under the name it has there, so that whoever
-   * uses it needs to know nothing of the format: what a game otherwise keeps in files beside it,
-   * or the blocks the format does not read itself.
-   */
-  default java.util.Map<String, byte[]> carried(byte[] file) {
-    return java.util.Map.of();
   }
 }

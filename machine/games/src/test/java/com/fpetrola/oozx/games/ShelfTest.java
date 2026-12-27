@@ -168,6 +168,32 @@ class ShelfTest {
     assertEquals("exolon.tap", nameOfTheFile(Shelf.create().of(zip.toString())));
   }
 
+  public static final class OnlyKnownOnDisk implements SnapshotOnFile {
+    @Override
+    public boolean reads(java.io.File file) {
+      return file.getName().endsWith(".onfile");
+    }
+
+    @Override
+    public Optional<byte[]> ram(byte[] file) {
+      return Optional.of(file);
+    }
+  }
+
+  @Test
+  void whatAFormatDoesNotSayOfItsFileIsAllInSightAndCalledByItsName() {
+    SnapshotOnFile format = new OnlyKnownOnDisk();
+    byte[] file = {1};
+    assertArrayEquals(file, format.ramInSight(file).orElseThrow());
+    assertEquals("OnlyKnownOnDisk", format.label());
+  }
+
+  @Test
+  void aFormatThatOnlyKnowsTheFileIsEnoughToChooseItOutOfAZip() throws IOException {
+    Path zip = zip("exolon.zip", Map.of("exolon.tap", "exolon tape", "exolon.onfile", "exolon"));
+    assertEquals("exolon.onfile", nameOfTheFile(games().of(zip.toString())));
+  }
+
   @Test
   void aSnapshotIsItsOwnRealFile() throws IOException {
     Path snapshot = file("games/exolon.z80", "exolon 48");

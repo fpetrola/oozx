@@ -18,8 +18,8 @@
 
 package com.fpetrola.oozx.speccy.media.snapshot;
 
-import com.fpetrola.oozx.speccy.modules.snapshot.SnapshotFormat;
 import com.fpetrola.oozx.games.Carrier;
+import com.fpetrola.oozx.games.SnapshotOnFile;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -34,7 +34,7 @@ public class CarriedInASnapshot implements Carrier {
 
   @Override
   public Map<String, byte[]> partsOf(Path file) {
-    for (SnapshotFormat format : dev.plugdesk.app.Plugins.found(SnapshotFormat.class)) {
+    for (SnapshotOnFile format : dev.plugdesk.app.Plugins.found(SnapshotOnFile.class)) {
       if (!format.reads(file.toFile())) continue;
       try {
         return format.carried(Files.readAllBytes(file));

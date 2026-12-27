@@ -22,7 +22,6 @@
 1	machine/core/src/main/java/com/fpetrola/oozx/config/RomFiles.java|com.fpetrola.oozx.config.RomFiles.chosenSet(Object)|return null
 1	machine/core/src/main/java/com/fpetrola/oozx/config/RomFiles.java|com.fpetrola.oozx.config.RomFiles.fetched(String)|return null
 1	machine/core/src/main/java/com/fpetrola/oozx/config/RomFiles.java|com.fpetrola.oozx.config.RomFiles.packaged(String)|return null
-2	machine/core/src/main/java/com/fpetrola/oozx/plugins/BesideTheGame.java|com.fpetrola.oozx.plugins.BesideTheGame.whoWouldSay(String)|return null
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/machine/SpectrumMachine.java|com.fpetrola.oozx.speccy.machine.SpectrumMachine.snapshotModel()|return null
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/machine/StartsAMachineOn.java|com.fpetrola.oozx.speccy.machine.StartsAMachineOn.Going.wrong()|return null
 1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/devices/Desk.java|com.fpetrola.oozx.speccy.devices.Desk.choose(String)|return null
@@ -35,6 +34,7 @@
 1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/devices/Opens.java|com.fpetrola.oozx.speccy.devices.Opens.entryInside()|return null
 1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/devices/Opens.java|com.fpetrola.oozx.speccy.devices.Opens.label()|return null
 1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/peripherals/MockEmulatorCore.java|com.fpetrola.oozx.speccy.peripherals.MockEmulatorCore.getKeyListener()|return null
+2	machine/games/src/main/java/com/fpetrola/oozx/plugins/BesideTheGame.java|com.fpetrola.oozx.plugins.BesideTheGame.whoWouldSay(String)|return null
 1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenProfile.java|com.fpetrola.oozx.speccy.screen.ScreenProfile.matching(ScreenSettings, List)|return null
 1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/TvScreen.java|com.fpetrola.oozx.speccy.screen.TvScreen.directPixels(BufferedImage)|return null
 1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/TvScreen.java|com.fpetrola.oozx.speccy.screen.TvScreen.weightsFor(double)|return null

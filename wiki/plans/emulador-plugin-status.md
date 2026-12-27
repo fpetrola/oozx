@@ -13,8 +13,8 @@ Plan: `wiki/plans/emulador-plugin-plan.md`.
 |---|---|---|
 | 0 | Ensayo en una copia: el emulador como plugin con un solo dispositivo | ✅ Va, con cambios; falta repetir la velocidad con la máquina quieta |
 | 1 | Un contrato entre el escritorio y el emulador, sin `Speccy` | ✅ Hecha, commiteada, vista en pantalla e instalada (2026-12-27) |
-| 2 | Partir `core`: juegos, descargas y configuración van con el escritorio | ⬜ Pendiente |
-| 3 | Partir `kit` y `app` | ⬜ Pendiente |
-| 4 | Crystal: roles definidos en plugins y varias dependencias | ✅ Hecha y probada con oozx y los plugins, en pantalla también; espera el OK para commitear y publicar |
+| 2 | Partir `core`: juegos, descargas y configuración van con el escritorio | ✅ Hecha, vista en pantalla y commiteada (2026-12-27); sin instalar |
+| 3 | Partir `kit` y `app` | 🔄 En diseño, sin tocar código |
+| 4 | Crystal: roles definidos en plugins y varias dependencias | ✅ Hecha, probada con oozx y publicada como crystal 0.1.8 (2026-12-27) |
 | 5 | El emulador pasa a plugin, incluido en la descarga | ⬜ Pendiente |
 | 6 | oozx arranca y sirve sin ningún emulador | ⬜ Pendiente |

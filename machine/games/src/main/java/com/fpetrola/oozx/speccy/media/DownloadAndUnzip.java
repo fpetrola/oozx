@@ -245,7 +245,7 @@ public class DownloadAndUnzip implements Download {
    */
   private static boolean aSnapshot(String name) {
     return name.endsWith(".z80") || name.endsWith(".sna") || name.endsWith(".szx")
-        || dev.plugdesk.app.Plugins.found(com.fpetrola.oozx.speccy.modules.snapshot.SnapshotFormat.class).stream()
+        || dev.plugdesk.app.Plugins.found(com.fpetrola.oozx.games.SnapshotOnFile.class).stream()
         .anyMatch(format -> format.reads(new File(name)));
   }
 

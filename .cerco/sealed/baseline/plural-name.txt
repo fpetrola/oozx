@@ -7,9 +7,6 @@
 1	emulator/src/main/java/com/fpetrola/z80/registers/Flags.java|Flags
 1	emulator/src/main/java/com/fpetrola/z80/transformations/Base64Utils.java|Base64Utils
 1	machine/core/src/main/java/com/fpetrola/oozx/config/RomFiles.java|RomFiles
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Edits
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Settings
-1	machine/core/src/main/java/com/fpetrola/oozx/plugins/Plugins.java|Plugins
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/machine/MachineTimings.java|MachineTimings
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/machine/Roms.java|Roms
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/display/DirtyCells.java|DirtyCells
@@ -17,6 +14,9 @@
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/z80/PcTraps.java|PcTraps
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/z80/Processors.java|Processors
 1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/devices/InstructionListing.java|Lines
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Edits
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Settings
+1	machine/games/src/main/java/com/fpetrola/oozx/plugins/Plugins.java|Plugins
 1	machine/host/sound/src/main/java/com/fpetrola/oozx/speccy/modules/sound/JavaSoundDevice.java|LineOptions
 1	machine/media/snapshot/src/main/java/com/fpetrola/oozx/speccy/modules/snapshot/Snapshots.java|Snapshots
 1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/Scalers.java|Scalers

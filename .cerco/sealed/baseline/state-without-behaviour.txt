@@ -4,7 +4,6 @@
 1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/CommandData.java|com.fpetrola.oozx.speccy.bridge.CommandData
 1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/EmulatorCommandResult.java|com.fpetrola.oozx.speccy.bridge.EmulatorCommandResult
 1	machine/core/src/main/java/com/fpetrola/oozx/config/RomFiles.java|com.fpetrola.oozx.config.RomFiles.Source
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|com.fpetrola.oozx.speccy.config.OOZxConfiguration.WindowState
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/display/BeamPosition.java|com.fpetrola.oozx.speccy.modules.display.BeamPosition
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/display/Border.java|com.fpetrola.oozx.speccy.modules.display.Border.Change
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/machine/Machine.java|com.fpetrola.oozx.speccy.modules.machine.Machine.Unit
@@ -12,3 +11,4 @@
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/scheduler/Timetable.java|com.fpetrola.oozx.speccy.modules.scheduler.Timetable.Row
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/sound/Sound.java|com.fpetrola.oozx.speccy.modules.sound.Sound.Output
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/peripherals/PeripheralRegistry.java|com.fpetrola.oozx.speccy.peripherals.PeripheralRegistry.Registration
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|com.fpetrola.oozx.speccy.config.OOZxConfiguration.WindowState

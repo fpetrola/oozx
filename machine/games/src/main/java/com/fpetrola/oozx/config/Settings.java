@@ -19,10 +19,6 @@ package com.fpetrola.oozx.config;
 
 import dev.plugdesk.app.Configuration;
 
-import com.fpetrola.oozx.speccy.modules.machine.Machine;
-import com.fpetrola.oozx.speccy.modules.sound.Sound;
-import com.fpetrola.oozx.speccy.modules.memory.Rom;
-import com.fpetrola.oozx.speccy.modules.timer.Speed;
 import com.google.inject.Binder;
 import com.google.inject.Injector;
 import com.google.inject.Key;
@@ -34,7 +30,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Copies config values into machine parts ({@link Speed}, {@link Sound.Output}, etc.) after the machine is built:
+ * Copies config values into machine parts ({@code Speed}, {@code Sound.Output}, etc.) after the machine is built:
  * the file says what a machine starts with, and what it holds after that is its own. The machine itself has no
  * reference to this class. A field is null only when neither the file nor the shipped config.json set it.
  */

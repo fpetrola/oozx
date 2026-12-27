@@ -18,11 +18,10 @@
     </properties>
 
     <dependencies>
-        <!-- La base de la aplicacion: la casa y config.json, los plugins (con crystal debajo) y de donde vienen. -->
         <dependency>
-            <groupId>com.github.fpetrola.plugdesk</groupId>
-            <artifactId>plugdesk-app</artifactId>
-            <version>0.1.10</version>
+            <groupId>com.github.fpetrola.oozx</groupId>
+            <artifactId>games</artifactId>
+            <version>${project.version}</version>
         </dependency>
 
         <dependency>
@@ -65,10 +64,6 @@
             <artifactId>jackson-databind</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-annotations</artifactId>
-        </dependency>
-        <dependency>
             <groupId>org.glassfish.jaxb</groupId>
             <artifactId>jaxb-runtime</artifactId>
         </dependency>
@@ -90,18 +85,6 @@
         </dependency>
     </dependencies>
     <build>
-        <!-- Only the application's own file is filtered (its version is the project's): the ROMs beside it are bytes. -->
-        <resources>
-            <resource>
-                <directory>src/main/resources</directory>
-                <excludes><exclude>META-INF/plugdesk/**</exclude></excludes>
-            </resource>
-            <resource>
-                <directory>src/main/resources</directory>
-                <filtering>true</filtering>
-                <includes><include>META-INF/plugdesk/**</include></includes>
-            </resource>
-        </resources>
         <plugins>
             <!--
               The test harness and the test files - ROMs, tapes, recordings - are shared with the

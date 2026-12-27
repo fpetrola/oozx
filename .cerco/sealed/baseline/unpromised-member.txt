@@ -981,14 +981,6 @@
 1	machine/core/src/main/java/com/fpetrola/oozx/Speccy.java|Speccy.reset/0
 1	machine/core/src/main/java/com/fpetrola/oozx/Speccy.java|Speccy.select/1
 1	machine/core/src/main/java/com/fpetrola/oozx/Speccy.java|Speccy.settings/0
-1	machine/core/src/main/java/com/fpetrola/oozx/TellsThePerson.java|TellsThePerson.void that(String)
-1	machine/core/src/main/java/com/fpetrola/oozx/TellsThePerson.java|TellsThePerson.void thisBuildCannot(String)
-1	machine/core/src/main/java/com/fpetrola/oozx/TellsThePerson.java|TellsThePerson.void thisBuildCannot(String, String)
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Configuration.java|Configuration.Configuration shared()
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Configuration.java|Configuration.Object fromText(String, Class<?>)
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Configuration.java|Configuration.String asText(Object)
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Configuration.java|Configuration.java.io.File home()
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Configuration.java|Configuration.of/1
 1	machine/core/src/main/java/com/fpetrola/oozx/config/RomFiles.java|RomFiles.File kept(String)
 1	machine/core/src/main/java/com/fpetrola/oozx/config/RomFiles.java|RomFiles.bring/1
 2	machine/core/src/main/java/com/fpetrola/oozx/config/RomFiles.java|RomFiles.choose/2
@@ -1009,113 +1001,6 @@
 1	machine/core/src/main/java/com/fpetrola/oozx/config/RomFiles.java|Source.field[length]
 1	machine/core/src/main/java/com/fpetrola/oozx/config/RomFiles.java|Source.field[sha256]
 1	machine/core/src/main/java/com/fpetrola/oozx/config/RomFiles.java|Source.field[url]
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Configurable.device/0
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Configurable.values/0
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Edits.applyTo/1
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Edits.copyFrom/1
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Edits.isEmpty/0
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Edits.over/2
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Mirror.device/0
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Mirror.held/0
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Mirror.inTheFile/0
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Mirror.into/0
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Mirror.live/0
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Property.choices/0
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Property.name/0
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Property.read/0
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Property.said/0
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Property.told/0
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Property.type/0
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Settings.Configurable of(String, Property...)
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Settings.List<Configurable> defaults()
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Settings.Settings of(Injector)
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Settings.devices/0
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Settings.java.util.List<Mirror> declared()
-1	machine/core/src/main/java/com/fpetrola/oozx/config/Settings.java|Settings.void mirror(Binder, String, Class<?>, String...)
-1	machine/core/src/main/java/com/fpetrola/oozx/plugins/Plugins.java|Plugins.java.util.List<S> found(Class<S>)
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.Favorite()
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.Favorite(String, String, String, String)
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.Favorite(String, String, String, String, String)
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.getEntry/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.getGameId/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.getKind/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.getSource/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.getTitle/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.isRecording/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.setEntry/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.setGameId/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.setKind/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.setSource/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.setTitle/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.OOZxConfiguration read(String)
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.addFavorite/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.addGameFolder/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.addRecentFile/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.field[configuration]
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getFavorites/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getGameFolders/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getKeptScreenProfiles/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getLastLoadStateDirectory/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getLastOpenDirectory/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getLastSaveStateDirectory/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getLookAndFeel/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getMainWindowState/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getOpenWindows/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getRecentFiles/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getScreenDefaults/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getSkippedFolders/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getSnapshot/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getSnapshotHistory/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getSnapshots/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.isTurboByDefault/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.save/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setFavorites/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setGameFolders/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setKeptScreenProfiles/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setLastLoadStateDirectory/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setLastOpenDirectory/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setLastSaveStateDirectory/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setLookAndFeel/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setMainWindowState/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setOnFavoritesChanged/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setOnHistoryChanged/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setOpenWindows/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setRecentFiles/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setScreenDefaults/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setSkippedFolders/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setSnapshotHistory/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setSnapshots/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setTurboByDefault/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.takeIntoAccount/2
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.takesIntoAccount/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.SnapshotHistoryEntry()
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.SnapshotHistoryEntry(String, String, long)
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.SnapshotHistoryEntry(String, String, long, String)
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.getDisplayName/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.getFilePath/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.getGameName/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.getInitialStateId/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.getLoadedTime/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.setFilePath/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.setGameName/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.setInitialStateId/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.setLoadedTime/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.WindowState()
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.WindowState(String, int, int, int, int)
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.getFilePath/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.getHeight/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.getInside/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.getSnapshotId/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.getType/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.getWidth/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.getX/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.getY/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.isIcon/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.isMaximum/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.setFilePath/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.setIcon/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.setInside/1
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.setMaximum/1
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/machine/AbstractSpectrumMachine.java|AbstractSpectrumMachine.field[paging]
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/machine/MachineTimings.java|Frame.firstPixel/0
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/machine/MachineTimings.java|Frame.interruptLength/0
@@ -1189,17 +1074,6 @@
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/machine/Spectrum.java|Waits.field[SIX_DOWN_TO_NOTHING]
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/machine/Spectrum.java|Waits.from/0
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/machine/Spectrum.java|Waits.pattern/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.List<Path> fetchAll(String, Path)
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.List<T> byPreference(List<T>, Function<T, String>)
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.Path chooseLoadable(List<Path>)
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.Path fetch(String, Path)
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.Path placeFor(String)
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.String nameOf(String)
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.T preferred(List<T>, Function<T, String>)
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.boolean available(String)
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.boolean loadable(String)
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.byte[] downloadFile(URL)
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadFailed.DownloadFailed(String)
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/display/BeamPosition.java|BeamPosition.field[x]
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/display/BeamPosition.java|BeamPosition.field[y]
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/display/Border.java|Border.Border(Picture, Colouring, BeamAt)
@@ -1635,6 +1509,132 @@
 1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/peripherals/MockEmulatorCore.java|MockEmulatorCore.notifyEmulationSpeedChange/1
 1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/peripherals/MockEmulatorCore.java|MockEmulatorCore.notifyPauseStateChange/1
 1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/peripherals/MockEmulatorCore.java|MockEmulatorCore.notifyTurboModeChange/1
+1	machine/games/src/main/java/com/fpetrola/oozx/TellsThePerson.java|TellsThePerson.void that(String)
+1	machine/games/src/main/java/com/fpetrola/oozx/TellsThePerson.java|TellsThePerson.void thisBuildCannot(String)
+1	machine/games/src/main/java/com/fpetrola/oozx/TellsThePerson.java|TellsThePerson.void thisBuildCannot(String, String)
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Configuration.java|Configuration.Configuration shared()
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Configuration.java|Configuration.Object fromText(String, Class<?>)
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Configuration.java|Configuration.String asText(Object)
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Configuration.java|Configuration.java.io.File home()
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Configuration.java|Configuration.of/1
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Configurable.device/0
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Configurable.values/0
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Edits.applyTo/1
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Edits.copyFrom/1
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Edits.isEmpty/0
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Edits.over/2
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Mirror.device/0
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Mirror.held/0
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Mirror.inTheFile/0
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Mirror.into/0
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Mirror.live/0
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Property.choices/0
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Property.name/0
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Property.read/0
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Property.said/0
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Property.told/0
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Property.type/0
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Settings.Configurable of(String, Property...)
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Settings.List<Configurable> defaults()
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Settings.Settings of(Injector)
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Settings.devices/0
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Settings.java.util.List<Mirror> declared()
+1	machine/games/src/main/java/com/fpetrola/oozx/config/Settings.java|Settings.void mirror(Binder, String, Class<?>, String...)
+1	machine/games/src/main/java/com/fpetrola/oozx/plugins/Plugins.java|Plugins.java.util.List<S> found(Class<S>)
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.Favorite()
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.Favorite(String, String, String, String)
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.Favorite(String, String, String, String, String)
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.getEntry/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.getGameId/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.getKind/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.getSource/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.getTitle/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.isRecording/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.setEntry/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.setGameId/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.setKind/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.setSource/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|Favorite.setTitle/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.OOZxConfiguration read(String)
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.addFavorite/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.addGameFolder/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.addRecentFile/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.field[configuration]
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getFavorites/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getGameFolders/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getKeptScreenProfiles/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getLastLoadStateDirectory/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getLastOpenDirectory/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getLastSaveStateDirectory/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getLookAndFeel/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getMainWindowState/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getOpenWindows/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getRecentFiles/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getScreenDefaults/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getSkippedFolders/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getSnapshot/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getSnapshotHistory/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.getSnapshots/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.isTurboByDefault/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.save/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setFavorites/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setGameFolders/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setKeptScreenProfiles/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setLastLoadStateDirectory/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setLastOpenDirectory/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setLastSaveStateDirectory/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setLookAndFeel/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setMainWindowState/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setOnFavoritesChanged/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setOnHistoryChanged/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setOpenWindows/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setRecentFiles/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setScreenDefaults/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setSkippedFolders/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setSnapshotHistory/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setSnapshots/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.setTurboByDefault/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.takeIntoAccount/2
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|OOZxConfiguration.takesIntoAccount/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.SnapshotHistoryEntry()
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.SnapshotHistoryEntry(String, String, long)
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.SnapshotHistoryEntry(String, String, long, String)
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.getDisplayName/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.getFilePath/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.getGameName/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.getInitialStateId/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.getLoadedTime/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.setFilePath/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.setGameName/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.setInitialStateId/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|SnapshotHistoryEntry.setLoadedTime/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.WindowState()
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.WindowState(String, int, int, int, int)
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.getFilePath/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.getHeight/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.getInside/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.getSnapshotId/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.getType/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.getWidth/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.getX/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.getY/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.isIcon/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.isMaximum/0
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.setFilePath/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.setIcon/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.setInside/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|WindowState.setMaximum/1
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.List<Path> fetchAll(String, Path)
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.List<T> byPreference(List<T>, Function<T, String>)
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.Path chooseLoadable(List<Path>)
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.Path fetch(String, Path)
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.Path placeFor(String)
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.String nameOf(String)
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.T preferred(List<T>, Function<T, String>)
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.boolean available(String)
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.boolean loadable(String)
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadAndUnzip.byte[] downloadFile(URL)
+1	machine/games/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|DownloadFailed.DownloadFailed(String)
 1	machine/host/input/src/main/java/com/fpetrola/oozx/speccy/devices/input/InputDevices.java|InputDevices.configure/0
 1	machine/host/input/src/main/java/com/fpetrola/oozx/speccy/modules/input/Input.java|Input.Input of(Speccy)
 1	machine/host/input/src/main/java/com/fpetrola/oozx/speccy/modules/input/Input.java|Input.Input(Joystick, Keyboard, InputSetup)

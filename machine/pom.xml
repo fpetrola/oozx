@@ -31,6 +31,7 @@
 
     <modules>
         <module>ui</module>
+        <module>games</module>
         <module>core</module>
         <module>generated</module>
         <module>bridge</module>
