@@ -344,14 +344,11 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
   }
 
   private void openFile() {
-    fileChooser.setCurrentDirectory(new java.io.File(config.getLastOpenDirectory()));
-    if (fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-      String path = fileChooser.getSelectedFile().getAbsolutePath();
-      config.setLastOpenDirectory(fileChooser.getCurrentDirectory().getAbsolutePath());
-      config.addRecentFile(path);
-      workbench.changed();
-      open(path);
-    }
+    java.io.File file = choose(null);
+    if (file == null) return;
+    config.addRecentFile(file.getAbsolutePath());
+    workbench.changed();
+    open(file.getAbsolutePath());
   }
 
   /** Opens whatever was picked in the window that plays it; every way of arriving at a file goes through here. */
@@ -394,7 +391,10 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
     if (fileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
       String path = fileChooser.getSelectedFile().getAbsolutePath();
       config.setLastSaveStateDirectory(fileChooser.getCurrentDirectory().getAbsolutePath());
-      active.emulatorCore.saveState(path);
+      decided("Could not save " + path + ".", () -> {
+        active.emulatorCore.saveState(path);
+        return path;
+      }, saved -> { });
     }
   }
 
@@ -483,7 +483,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
     // What the windows that are found ask of whoever put them on the screen: this desk.
     com.fpetrola.oozx.speccy.devices.Desk.isRunBy(this);
     dev.plugdesk.desk.WhatIsMissing.answering(List.of(com.fpetrola.oozx.speccy.machine.StartsAMachineOn.class,
-        com.fpetrola.emulation.helpers.snapshots.SnapshotFile.class, com.fpetrola.oozx.formats.SnapshotFormat.class,
+        com.fpetrola.oozx.speccy.modules.snapshot.SnapshotFormat.class,
         Equipment.class, com.fpetrola.oozx.Extension.class, com.fpetrola.oozx.plugins.BesideTheGame.class,
         com.fpetrola.oozx.speccy.devices.Session.class));
     stopsThePersonWhenSomethingIsMissing();
@@ -832,12 +832,12 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
   }
 
   /** Decides off the event thread, as it may fetch, unpack and ask, and then acts on it on that thread. */
-  private void decided(String whenItFails, java.util.concurrent.Callable<TheGame> decide,
-                       java.util.function.Consumer<TheGame> then) {
+  private <T> void decided(String whenItFails, java.util.concurrent.Callable<T> decide,
+                       java.util.function.Consumer<T> then) {
     working(true);
-    new SwingWorker<TheGame, Void>() {
+    new SwingWorker<T, Void>() {
       @Override
-      protected TheGame doInBackground() throws Exception {
+      protected T doInBackground() throws Exception {
         return unlessDeclined(this, decide);
       }
 
@@ -848,7 +848,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
           if (!isCancelled()) java.util.Optional.ofNullable(get()).ifPresent(then);
         } catch (Exception itWouldNot) {
           JOptionPane.showMessageDialog(ZXSpectrumDesktopApp.this,
-              whenItFails + "\n\n" + Widgets.reason(itWouldNot), "Open", JOptionPane.ERROR_MESSAGE);
+              whenItFails + "\n\n" + Widgets.reason(itWouldNot), "Not done", JOptionPane.ERROR_MESSAGE);
         }
       }
     }.execute();
@@ -1111,12 +1111,10 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
    * What was found, handed to whoever cannot go looking for it.
    * <p>
    * The screen knows about pictures and windows and nothing about jars, so it is told what
-   * there is instead of asking. Said again whenever that changes. The snapshot formats are told
-   * by the module that loads snapshots, which is the one that owns the question.
+   * there is instead of asking. Said again whenever that changes.
    */
   private void whatThereIs() {
     com.fpetrola.oozx.speccy.screen.ScreenSettings.thereAre(has.effects());
-    com.fpetrola.emulation.helpers.snapshots.SnapshotFactory.alsoRead(has::formats);
   }
 
   /**

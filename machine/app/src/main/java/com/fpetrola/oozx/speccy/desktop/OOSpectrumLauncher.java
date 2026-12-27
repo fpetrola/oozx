@@ -216,7 +216,12 @@ public class OOSpectrumLauncher {
     Speccy speccy = Speccy.create();
     speccy.speed.emulation = Speed.REAL_TIME;
     speccy.init();
-    Snapshots.of(speccy).loadPacked(session);
+    try {
+      Snapshots.of(speccy).loadPacked(session);
+    } catch (RuntimeException cannot) {
+      speccy.end();
+      throw cannot;
+    }
     speccy.timer.changeSpeed(100);
 
     extracted(speccy);

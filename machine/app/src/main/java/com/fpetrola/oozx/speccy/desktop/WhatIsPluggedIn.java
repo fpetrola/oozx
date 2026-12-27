@@ -17,7 +17,6 @@
 
 package com.fpetrola.oozx.speccy.desktop;
 
-import com.fpetrola.emulation.helpers.snapshots.SnapshotFile;
 import com.fpetrola.oozx.speccy.devices.DeskEquipment;
 import com.fpetrola.oozx.speccy.devices.Equipment;
 import com.fpetrola.oozx.speccy.devices.MachineTool;
@@ -58,19 +57,17 @@ public class WhatIsPluggedIn implements ToldAMachineGoes {
   private final Set<Equipment> equipment;
   private final Set<DeskEquipment> deskWindows;
   private final Set<ScreenEffect> effects;
-  private final Set<SnapshotFile> formats;
   private final Set<StartsAMachineOn> starters;
   private final Set<WhatGameThisIs> aboutGames;
   private final Set<MachineTool> tools;
 
   @Inject
-  public WhatIsPluggedIn(Set<Equipment> equipment, Set<DeskEquipment> deskWindows,
-      Set<ScreenEffect> effects, Set<SnapshotFile> formats, Set<StartsAMachineOn> starters,
+  WhatIsPluggedIn(Set<Equipment> equipment, Set<DeskEquipment> deskWindows,
+      Set<ScreenEffect> effects, Set<StartsAMachineOn> starters,
       Set<WhatGameThisIs> aboutGames, Set<MachineTool> tools) {
     this.equipment = equipment;
     this.deskWindows = deskWindows;
     this.effects = effects;
-    this.formats = formats;
     this.starters = starters;
     this.aboutGames = aboutGames;
     this.tools = tools;
@@ -125,10 +122,6 @@ public class WhatIsPluggedIn implements ToldAMachineGoes {
 
   public List<ScreenEffect> effects() {
     return List.copyOf(effects);
-  }
-
-  public List<SnapshotFile> formats() {
-    return List.copyOf(formats);
   }
 }
 

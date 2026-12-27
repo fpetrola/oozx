@@ -2,4 +2,3 @@
 84	emulator/src/main/java/com/fpetrola/z80/instructions/cache/InstructionCloner.java|com.fpetrola.z80.instructions.cache.InstructionCloner
 79	emulator/src/main/java/com/fpetrola/z80/instructions/factory/DefaultInstructionFactory.java|com.fpetrola.z80.instructions.factory.DefaultInstructionFactory
 83	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|com.fpetrola.oozx.speccy.desktop.ZXSpectrumDesktopApp
-79	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|com.fpetrola.emulation.helpers.snapshots.Z80State

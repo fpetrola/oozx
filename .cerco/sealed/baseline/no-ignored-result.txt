@@ -1,3 +1,2 @@
 # cerco baseline v1 no-ignored-result: count, key
 1	emulator/src/main/java/com/fpetrola/z80/registers/Register.java|com.fpetrola.z80.registers.Register.accept(InstructionVisitor)|instructionVisitor.visitRegister(this)
-1	machine/media/snapshot/src/main/java/com/fpetrola/oozx/speccy/modules/snapshot/Snapshots.java|com.fpetrola.oozx.speccy.modules.snapshot.Snapshots.save(String)|SnapshotSaver.setupSnapshotWithState(registersOf(state()), fileName...

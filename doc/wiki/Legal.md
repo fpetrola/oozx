@@ -53,6 +53,7 @@ published.
 |---|---|
 | **xBRZ** | the scaler. Zenju's algorithm in Stanio's Java port, GNU GPL version 3, used unmodified |
 | **The Spec256 palette** | © Jiri Svoboda, from [GZX](https://github.com/jxsvoboda/gzx), under its MIT-style licence. One entry was changed: colour 255 is white |
+| **The unpacking of `.ezx` files** | follows step by step the NRV2E decompressor of [UCL](http://www.oberhumer.com/opensource/ucl/), © Markus F.X.J. Oberhumer, GNU GPL version 2 or later |
 | **The Z80 test vectors** | © Philip Kendall and contributors, GNU GPL version 2 or later, taken unmodified from Fuse. They reach the tests and nothing else |
 | **The buttons' pictures** | fifteen icons from [OpenMoji](https://openmoji.org/), CC BY-SA 4.0 |
 | **The ZX Spectrum logotype** | Sinclair Research's, as Wikimedia Commons carries it. That is about copyright and not about trademark |

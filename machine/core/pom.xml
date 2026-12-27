@@ -38,11 +38,6 @@
             <type>test-jar</type>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>com.github.fpetrola.oozx</groupId>
-            <artifactId>spectrum</artifactId>
-            <version>${project.version}</version>
-        </dependency>
 
         <!-- compile -->
         <dependency>

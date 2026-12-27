@@ -38,7 +38,7 @@ import com.fpetrola.z80.cpu.Z80Clock;
 
 import java.util.ArrayList;
 import java.util.List;
-import com.fpetrola.emulation.helpers.machine.MachineTypes;
+import com.fpetrola.oozx.speccy.machine.SnapshotModel;
 import java.util.Optional;
 import java.util.Set;
 import com.google.inject.Singleton;
@@ -116,11 +116,11 @@ public class Machine implements com.fpetrola.oozx.speccy.parts.Visitable {
    * The build's exact match for a snapshot's model, or else the usual one running the same code:
    * a 16K snapshot lands on the 48K when this build has no 16K, a Pentagon's on the 128K.
    */
-  public Optional<Spectrum> forSnapshotModel(MachineTypes model) {
-    return claiming(model).or(() -> claiming(model.codeModel.base()));
+  public Optional<Spectrum> forSnapshotModel(SnapshotModel model) {
+    return claiming(model).or(() -> claiming(model.usual()));
   }
 
-  private Optional<Spectrum> claiming(MachineTypes model) {
+  private Optional<Spectrum> claiming(SnapshotModel model) {
     return machineTypes.stream().filter(m -> m.snapshotModel() == model).findFirst();
   }
 

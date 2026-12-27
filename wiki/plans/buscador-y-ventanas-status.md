@@ -1,9 +1,9 @@
 # Arreglos del buscador y las ventanas: estado
 
-- **Current Phase**: Implementation
+- **Current Phase**: Complete
 - **Plan Phases**: 3 en paralelo, de 5
 - **Last Action**: botón "Olvidarla" en `main`, jar rearmado
-- **Next Action**: commit del botón cuando Fernando lo diga
+- **Next Action**: publicar plugdesk 0.1.9 y la 0.2.0 cuando Fernando lo diga
 
 ## Tabla de estado
 
@@ -14,7 +14,7 @@
 | 3 | Ventana del mapa: a la derecha del emulador, más grande, datos alineados y con desplazamiento | ✅ Aprobada y unida a la copia principal; falta verla en el escritorio en la fila 4 |
 | 4 | Revisión y prueba de los tres juntos | ✅ Probado con un escritorio, 72 plugins y copia de su configuración |
 | 5 | Instalar en `~/.oozx`; publicar plugdesk 0.1.9 si Fernando lo aprueba | ✅ Instalado en `~/.oozx` y plugdesk 0.1.9 en `~/.m2`; copia en `~/.oozx-antes-de-los-arreglos` |
-| 6 | Botón "Olvidarla" en el aviso de una máquina guardada que no puede volver (aprobado por Fernando, 2026-12-26) | ✅ Hecho, firmado (0031), cerco en verde y visto en pantalla; sin commitear |
+| 6 | Botón "Olvidarla" en el aviso de una máquina guardada que no puede volver (aprobado por Fernando, 2026-12-26) | ✅ Hecho, firmado (0031), cerco en verde y visto en pantalla; commiteado |
 
 ## Notas
 - La búsqueda lenta viene de que zxinfo.dk retiró su `/v3` (contesta 404), no del plan "El juego".
@@ -27,3 +27,4 @@
 - Servicio en Cloudflare, aprobado por Fernando (2026-12-26): ficha liviana (`mode=compact` sin revistas ni enlaces) y total real, escritos en `oozx-plugins-rzx/tools/zxinfo-worker/src/index.js` y probados con la base local; el índice por votos ya existía. **Publicado el 2026-12-26** (versión `6d44f61c`; la anterior, `c1b265e7`); también ordena los empates por id.
 - Commits locales (2026-12-26, sin subir): plugdesk `c6d397a`, oozx `d8e8cdde9`, plugins `5be5e728`.
 - El jar ejecutable se arma con `-Dcrystal.bundleGroupId=`: sin eso mete adentro los plugins de `~/.m2`, que son viejos y le ganan a los de `~/.oozx`. Además los deja en `machine/app/target/classes/META-INF/crystal/bundled`, y ahí también los toma IntelliJ: borrar esa carpeta si aparece.
+- **Caída del servicio de Cloudflare (2026-12-26, tarde):** al ordenar por votos, título e id ningún índice servía y cada "Everywhere" leía 88.000 filas; se agotó el tope diario gratuito de D1 y contesta 500 hasta las 21:00 (medianoche UTC). Corregido y publicado (versión 50d61273: orden por votos e id, total en la tabla `counted`), comprobado a las 21:03: responde bien y la primera página lee pocas filas. Sin commitear en `oozx-plugins-rzx/tools/zxinfo-worker`.

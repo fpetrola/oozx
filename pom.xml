@@ -255,7 +255,7 @@
             <plugin>
                 <groupId>com.github.fpetrola</groupId>
                 <artifactId>cerco</artifactId>
-                <version>0.40.0</version>
+                <version>0.40.1</version>
                 <configuration><sealedSurface>interfaces</sealedSurface></configuration>
                 <executions>
                     <execution>

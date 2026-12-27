@@ -17,8 +17,8 @@
 
 package com.fpetrola.oozx.speccy.devices;
 
-import com.fpetrola.emulation.helpers.snapshots.SnapshotException;
 import dev.crystal.plugins.api.RoleInterface;
+import java.io.IOException;
 
 /**
  * Una ventana de maquina con lo que tiene alrededor, como un archivo, y de vuelta: lo que deja
@@ -39,7 +39,7 @@ public interface Session {
   String extension();
 
   /** La maquina de esa ventana y lo que tiene alrededor. */
-  byte[] write(EmulatorWindow window) throws SnapshotException;
+  byte[] write(EmulatorWindow window) throws IOException;
 
   /** Sobre la maquina ya leida de ese archivo, lo que su ventana tenia alrededor. */
   void bringBack(byte[] file, EmulatorWindow window);
@@ -61,8 +61,8 @@ public interface Session {
       return "none";
     }
 
-    public byte[] write(EmulatorWindow window) throws SnapshotException {
-      throw new SnapshotException("nothing installed writes a machine down");
+    public byte[] write(EmulatorWindow window) throws IOException {
+      throw new IOException("nothing installed writes a machine down");
     }
 
     public void bringBack(byte[] file, EmulatorWindow window) {

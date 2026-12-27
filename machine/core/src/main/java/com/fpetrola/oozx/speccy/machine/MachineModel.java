@@ -15,9 +15,15 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package com.fpetrola.emulation.helpers.machine;
+package com.fpetrola.oozx.speccy.machine;
 
-/** Which joystick a snapshot says the game was played with. */
-public enum JoystickModel {
-  NONE, KEMPSTON, SINCLAIR1, SINCLAIR2, CURSOR, FULLER
+import java.util.List;
+
+public interface MachineModel {
+
+  /** The 16K banks of RAM a file of it carries, in the order it carries them: without paging, as they are addressed. */
+  List<Integer> banks();
+
+  /** The common model that pages the same way, which runs what was written for this one. */
+  SnapshotModel usual();
 }

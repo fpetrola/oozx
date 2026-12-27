@@ -89,7 +89,7 @@ class TheToolsAreToldTheMachineGoesTest {
           happened.add("clipped window told");
         }
       });
-      WhatIsPluggedIn plugged = new WhatIsPluggedIn(Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), Set.of(tool));
+      WhatIsPluggedIn plugged = new WhatIsPluggedIn(Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), Set.of(tool));
       try (var theOne = mockStatic(WhatIsPluggedIn.class)) {
         theOne.when(WhatIsPluggedIn::theOne).thenReturn(plugged);
         asked.accept(desk, machine);

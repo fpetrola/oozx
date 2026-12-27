@@ -1,12 +1,8 @@
 # cerco baseline v1 no-swallowed-exception: count, key
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|com.fpetrola.oozx.speccy.desktop.ZXSpectrumDesktopApp.getActiveEmulatorOrCreateNew()|catch(Exception)
 1	machine/core/src/main/java/com/fpetrola/oozx/config/RomFiles.java|com.fpetrola.oozx.config.RomFiles.fetched(String)|catch(IOException)
-1	machine/core/src/main/java/com/fpetrola/oozx/formats/SnapshotFormat.java|com.fpetrola.oozx.formats.SnapshotFormat.carriedBy(File)|catch(java.io.IOException|RuntimeException)
 1	machine/core/src/main/java/com/fpetrola/oozx/plugins/BesideTheGame.java|com.fpetrola.oozx.plugins.BesideTheGame.askedOfWhatIsOffered(String)|catch(Exception)
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|com.fpetrola.oozx.speccy.media.DownloadAndUnzip.nameOf(String)|catch(URISyntaxException)
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|com.fpetrola.oozx.speccy.media.DownloadAndUnzip.placeFor(String)|catch(URISyntaxException)
-1	machine/media/snapshot/src/main/java/com/fpetrola/oozx/speccy/modules/snapshot/Snapshots.java|com.fpetrola.oozx.speccy.modules.snapshot.Snapshots.packed()|catch(com.fpetrola.emulation.helpers.snapshots.SnapshotException)
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotFactory.java|com.fpetrola.emulation.helpers.snapshots.SnapshotFactory.payloadOf(File)|catch(SnapshotException|RuntimeException)
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotFile.java|com.fpetrola.emulation.helpers.snapshots.SnapshotFile.fresh()|catch(ReflectiveOperationException)
 1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenProfile.java|com.fpetrola.oozx.speccy.screen.ScreenProfile.sameValue(String, String)|catch(NumberFormatException)
 1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenSettings.java|com.fpetrola.oozx.speccy.screen.ScreenSettings.apply(Map)|catch(RuntimeException)

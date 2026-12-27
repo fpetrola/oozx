@@ -24,16 +24,15 @@ import com.fpetrola.oozx.speccy.modules.snapshot.Snapshots;
 import com.fpetrola.oozx.speccy.modules.z80.SpectrumZ80Clock;
 import com.fpetrola.oozx.speccy.modules.sound.SoundCard;
 import com.fpetrola.oozx.speccy.modules.sound.SilentSoundDevice;
+import com.fpetrola.z80.bytecode.RegistersBase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Writing the machine down, which until now printed a line and did nothing.
@@ -43,6 +42,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * back to it was to do all of that again.
  */
 class SavingBringsTheMachineBackTest {
+  public static class TwoBytes extends model.harness.TwoBytes {
+  }
+
 
   private static Speccy machine() {
     Speccy speccy = Speccy.create(new SpectrumZ80Clock(),
@@ -56,31 +58,16 @@ class SavingBringsTheMachineBackTest {
   }
 
   @Test
-  void a_machine_can_be_written_to_a_file(@TempDir Path where) throws Exception {
-    Speccy speccy = machine();
-    Path file = where.resolve("state.z80");
-
-    speccy.control.saveState(file.toString());
-
-    assertTrue(Files.exists(file), "nothing was written");
-    // Not measured against the size of the machine's memory: a .z80 is compressed, and a machine
-    // that has just been switched on is mostly the same byte over and over, so a perfectly good
-    // snapshot of one is under a kilobyte. What it holds is the next test's business.
-    assertTrue(Files.size(file) > 0, "the file is empty");
-  }
-
-  @Test
-  void what_was_written_can_be_read_back_into_a_machine(@TempDir Path where) throws Exception {
+  void what_was_written_can_be_read_back_into_a_machine(@TempDir Path where) {
     Speccy saved = machine();
-    // Something to recognise on the other side, put where the screen is.
-    saved.cpu.getOoz80().getState().getMemory().write(16384 + 100, (byte) 0x5A);
-    Path file = where.resolve("state.z80");
+    new RegistersBase(saved.cpu.getOoz80().getState()).setRegA(0x5A);
+    Path file = where.resolve("state.two");
     saved.control.saveState(file.toString());
 
     Speccy reopened = machine();
     Snapshots.of(reopened).load(file.toString());
 
-    assertEquals(0x5A, reopened.memory.peek(16384 + 100) & 0xFF,
+    assertEquals(0x5A, new RegistersBase(reopened.cpu.getOoz80().getState()).getRegA(),
         "the machine that came back is not the machine that was written");
   }
 

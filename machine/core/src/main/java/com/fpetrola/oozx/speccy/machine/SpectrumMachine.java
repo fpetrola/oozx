@@ -17,7 +17,6 @@
 
 package com.fpetrola.oozx.speccy.machine;
 
-import com.fpetrola.emulation.helpers.machine.MachineTypes;
 import com.fpetrola.oozx.speccy.peripherals.Peripheral;
 
 import java.util.Set;
@@ -98,12 +97,12 @@ public interface SpectrumMachine extends com.fpetrola.oozx.speccy.parts.Visitabl
    * Which machine a snapshot names when it was taken on this one, and so which one a snapshot of
    * that model chooses; null for a clone no snapshot format can name, which is never chosen by one.
    */
-  default MachineTypes snapshotModel() {
+  default SnapshotModel snapshotModel() {
     return null;
   }
 
   /** The model it is, or for a clone no format names, the one it copies: what a snapshot of it is written as. */
-  default MachineTypes nearestModel() {
+  default SnapshotModel nearestModel() {
     return snapshotModel();
   }
 

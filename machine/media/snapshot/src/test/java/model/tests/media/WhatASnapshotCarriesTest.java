@@ -18,11 +18,13 @@
 
 package model.tests.media;
 
+import java.util.Set;
 import com.fpetrola.oozx.Speccy;
-import com.fpetrola.oozx.formats.SnapshotFormat;
+import com.fpetrola.oozx.speccy.modules.snapshot.SnapshotFormat;
 import com.fpetrola.oozx.games.Shelf;
 import com.fpetrola.oozx.games.TheGame;
 import com.fpetrola.oozx.speccy.media.DownloadAndUnzip;
+import com.fpetrola.oozx.speccy.media.snapshot.CarriedInASnapshot;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -67,6 +69,21 @@ class WhatASnapshotCarriesTest {
   private static List<String> colours(Path file) {
     return Shelf.create().of(file.toString()).dataOf("gfx").stream().map(data -> data.origin() + " " + data.name()
         + " " + data.with("cfg").map(String::new).orElse("none")).toList();
+  }
+
+  @Test
+  void aDamagedFileCarriesNothingAndNobodyThrows() throws IOException {
+    Path good = Files.writeString(disk.resolve("exolon.carrying"), "gfx=colours\n");
+    Path damaged = Files.writeString(disk.resolve("torn.carrying"), "gfx\n");
+    Path unreadable = Files.createDirectory(disk.resolve("folder.carrying"));
+
+    assertEquals(Map.of(), new CarriedInASnapshot().partsOf(damaged));
+    assertEquals(Map.of(), Shelf.create().partsOf(damaged));
+    assertEquals(Map.of(), Shelf.create().partsOf(unreadable));
+    assertEquals(Set.of("gfx"), Shelf.create().partsOf(good).keySet());
+    assertEquals(List.of(), new CarriedInASnapshot().takenOutOf(damaged));
+    assertEquals(List.of(), new CarriedInASnapshot().takenOutOf(unreadable));
+    assertEquals(List.of("inside exolon.gfx none"), colours(good));
   }
 
   @Test

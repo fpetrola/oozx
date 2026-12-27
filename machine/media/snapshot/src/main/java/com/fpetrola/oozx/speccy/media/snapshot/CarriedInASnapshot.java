@@ -18,7 +18,7 @@
 
 package com.fpetrola.oozx.speccy.media.snapshot;
 
-import com.fpetrola.oozx.formats.SnapshotFormat;
+import com.fpetrola.oozx.speccy.modules.snapshot.SnapshotFormat;
 import com.fpetrola.oozx.games.Carrier;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -33,9 +33,24 @@ import java.util.Map;
 public class CarriedInASnapshot implements Carrier {
 
   @Override
+  public Map<String, byte[]> partsOf(Path file) {
+    for (SnapshotFormat format : dev.plugdesk.app.Plugins.found(SnapshotFormat.class)) {
+      if (!format.reads(file.toFile())) continue;
+      try {
+        return format.carried(Files.readAllBytes(file));
+      } catch (IOException | RuntimeException unreadable) {
+        System.getLogger(CarriedInASnapshot.class.getName())
+            .log(System.Logger.Level.DEBUG, "nothing told from " + file, unreadable);
+        return Map.of();
+      }
+    }
+    return Map.of();
+  }
+
+  @Override
   public List<Path> takenOutOf(Path file) {
     String name = file.getFileName().toString().replaceFirst("\\.[^.]*$", "") + ".";
-    Map<String, byte[]> carried = new LinkedHashMap<>(SnapshotFormat.carriedBy(file.toFile()));
+    Map<String, byte[]> carried = new LinkedHashMap<>(partsOf(file));
     carried.keySet().removeIf(kind -> !kind.matches("[\\w-]+"));
     if (carried.isEmpty()) return List.of();
     try {

@@ -18,6 +18,7 @@
 
 package com.fpetrola.oozx.games;
 
+import java.util.Map;
 import com.fpetrola.oozx.speccy.media.Download;
 import com.fpetrola.oozx.speccy.media.DownloadAndUnzip;
 import java.io.IOException;
@@ -58,6 +59,12 @@ final class ShelfHere implements Shelf {
   @Override
   public TheGame of(String origin, Function<List<String>, String> which, TheGame.InTheCatalogue known) {
     return new AGame(origin, Optional.of(known), () -> brought(origin, which), recognisers, sources);
+  }
+
+  @Override
+  public Map<String, byte[]> partsOf(Path file) {
+    return carriers.stream().map(carrier -> carrier.partsOf(file)).filter(parts -> !parts.isEmpty())
+        .findFirst().orElse(Map.of());
   }
 
   private AGame.Brought brought(String chosen, Function<List<String>, String> which) {

@@ -15,13 +15,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package com.fpetrola.oozx.formats;
+package com.fpetrola.oozx.speccy.modules.snapshot;
 
-import com.fpetrola.emulation.helpers.snapshots.SnapshotException;
 import com.fpetrola.oozx.Speccy;
 import dev.crystal.plugins.api.RoleInterface;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.function.Consumer;
 
 /**
@@ -39,7 +39,7 @@ public interface SnapshotFormat {
    * it. What could not be put anywhere is said to the notes. A file refused leaves the machine as
    * it was.
    */
-  void read(byte[] file, Speccy machine, Consumer<String> notes) throws SnapshotException;
+  void read(byte[] file, Speccy machine, Consumer<String> notes) throws IOException;
 
   /** Whether it writes files with that name. */
   default boolean writes(File file) {
@@ -47,15 +47,15 @@ public interface SnapshotFormat {
   }
 
   /** The machine as a file of this format; what the format has no room for is said to the notes. */
-  default byte[] write(Speccy machine, Consumer<String> notes) throws SnapshotException {
-    throw new SnapshotException(label() + " is not written");
+  default byte[] write(Speccy machine, Consumer<String> notes) throws IOException {
+    throw new IOException(label() + " is not written");
   }
 
   /**
    * The same, carrying beside the machine what the caller gives, each under its name, for
    * {@link #carried} to hand back. A format with no room for it says so and writes the machine alone.
    */
-  default byte[] write(Speccy machine, java.util.Map<String, byte[]> carrying, Consumer<String> notes) throws SnapshotException {
+  default byte[] write(Speccy machine, java.util.Map<String, byte[]> carrying, Consumer<String> notes) throws IOException {
     if (!carrying.isEmpty()) notes.accept(label() + " has no room for " + carrying.keySet());
     return write(machine, notes);
   }
@@ -87,19 +87,6 @@ public interface SnapshotFormat {
    * or the blocks the format does not read itself.
    */
   default java.util.Map<String, byte[]> carried(byte[] file) {
-    return java.util.Map.of();
-  }
-
-  /** The same for a file on the disk, asked of whichever format reads it. */
-  static java.util.Map<String, byte[]> carriedBy(File file) {
-    for (SnapshotFormat format : dev.plugdesk.app.Plugins.found(SnapshotFormat.class)) {
-      if (!format.reads(file)) continue;
-      try {
-        return format.carried(java.nio.file.Files.readAllBytes(file.toPath()));
-      } catch (java.io.IOException | RuntimeException unreadable) {
-        return java.util.Map.of();
-      }
-    }
     return java.util.Map.of();
   }
 }

@@ -19,6 +19,5 @@
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/ports/PortDecoder.java|PortDecoder
 1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/devices/InstructionListing.java|Lines
 1	machine/machines/ula/src/main/java/com/fpetrola/oozx/speccy/devices/ula/Beeper.java|Beeper
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState
 1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenEffects.java|Shade
 1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/TvScreen.java|Scratch

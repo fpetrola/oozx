@@ -122,8 +122,13 @@ public class LocalLibretroCore implements LibretroCore {
   }
 
   public boolean retro_load_game(retro_game_info game) {
-    Snapshots.of(speccy).load(game.path);
-    return true;
+    try {
+      Snapshots.of(speccy).load(game.path);
+      return true;
+    } catch (RuntimeException cannot) {
+      System.err.println(game.path + ": " + cannot.getMessage());
+      return false;
+    }
   }
 
   public void retro_unload_game() {

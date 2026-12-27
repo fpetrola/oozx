@@ -1,4 +1,2 @@
 # cerco baseline v1 no-repeated-statements: count, key
 1	emulator/src/main/java/com/fpetrola/z80/instructions/impl/Sub.java|com.fpetrola.z80.instructions.impl.Sub.Sub8TableAluOperation.calculate2Values1Boolean(int, int, int)|217409936886f2da
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotSaver.java|com.fpetrola.emulation.helpers.snapshots.SnapshotSaver.getSnapshotAsBytes(RegistersGetter, State)|4518633dea4b9da1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotSaver.java|com.fpetrola.emulation.helpers.snapshots.SnapshotSaver.getSnapshotAsBytes(RegistersGetter, State)|638894382b462f7a

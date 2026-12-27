@@ -1,2 +1,0 @@
-# cerco baseline v1 ask-then-tell: count, key
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotZ80.java|com.fpetrola.emulation.helpers.snapshots.SnapshotZ80.loadFromStream()|z80.setRegPC((z80Header2[0] & 0xff) | (z80Header2[1] << 8))

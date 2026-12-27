@@ -21,7 +21,6 @@ package com.fpetrola.z80.bytecode;
 import com.fpetrola.z80.cpu.RegistersGetter;
 import com.fpetrola.z80.cpu.State;
 import com.fpetrola.z80.registers.RegisterName;
-import z80core.IntMode;
 
 public class RegistersBase extends DefaultRegistersSetter implements RegistersGetter {
 
@@ -189,10 +188,6 @@ public class RegistersBase extends DefaultRegistersSetter implements RegistersGe
   /** Unlike NMI, INT is level-triggered. */
   public final boolean isINTLine() {
     return isActiveINT();
-  }
-
-  public final IntMode getIM() {
-    return IntMode.values()[getModeINT()];
   }
 
   public final boolean isHalted() {

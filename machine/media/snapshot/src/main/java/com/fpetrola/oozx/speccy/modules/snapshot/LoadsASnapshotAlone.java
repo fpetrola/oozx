@@ -17,16 +17,10 @@
 
 package com.fpetrola.oozx.speccy.modules.snapshot;
 
-import com.fpetrola.emulation.helpers.snapshots.SpectrumState;
+import java.io.File;
 
-/**
- * Una parte de la maquina que se lleva su estado adentro de un snapshot y lo sabe poner de vuelta.
- * <p>
- * Quien abre un snapshot no sabe de que partes esta hecha la maquina: le pasa lo que el archivo
- * trae a cada una que diga que tiene algo que restaurar. Un chip que viene en un plugin restaura
- * lo suyo sin que el emulador sepa que existe.
- */
-public interface RestoredFromASnapshot {
+public interface LoadsASnapshotAlone {
 
-  void restore(SpectrumState snapshot);
+  /** Only what the file has: nobody is told where it came from, so no device brings what is beside it. */
+  void loadAlone(File file);
 }

@@ -1,5 +1,7 @@
 package com.fpetrola.oozx.speccy.desktop;
 
+import model.harness.PackedText;
+import com.fpetrola.oozx.Speccy;
 import org.junit.jupiter.api.Test;
 
 import javax.swing.JMenu;
@@ -9,6 +11,7 @@ import javax.swing.SwingUtilities;
 import java.awt.Component;
 import java.awt.GraphicsEnvironment;
 import java.awt.Window;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,8 +19,13 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 /**
  * The desk is a panel the base puts in a window, not the window: so it is built where there is no screen, and what it
@@ -64,6 +72,19 @@ class TheDeskIsMadeWithoutAWindowTest {
       }
     });
     assertEquals(List.of(true), onTheScreen);
+  }
+
+  @Test
+  void aMachineWhoseSessionDoesNotOpenIsEnded() throws Exception {
+    Method opening = OOSpectrumLauncher.class.getDeclaredMethod("createSpeccy2", String.class);
+    opening.setAccessible(true);
+    Speccy made = spy(Speccy.create());
+    try (var machines = mockStatic(Speccy.class, CALLS_REAL_METHODS)) {
+      machines.when(Speccy::create).thenReturn(made);
+      assertThrows(InvocationTargetException.class,
+          () -> opening.invoke(new OOSpectrumLauncher(), "nobody:" + PackedText.of(new byte[2])));
+    }
+    verify(made).end();
   }
 
   private static List<String> names(JMenuBar bar) {

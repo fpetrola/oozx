@@ -35,6 +35,9 @@ public interface Shelf {
   /** The game of a catalogue's result: its file is not looked at until asked for, and nobody is asked who it is. */
   TheGame of(String origin, java.util.function.Function<java.util.List<String>, String> which, TheGame.InTheCatalogue known);
 
+  /** What a file carries, as told by whichever carrier knows, without making a game of it. */
+  java.util.Map<String, byte[]> partsOf(java.nio.file.Path file);
+
   /** The shelf of this machine, recognising, taking apart and finding data with whatever plugins are here now. */
   static Shelf create() {
     return new ShelfHere(Plugins.found(WhoTheGameIs.class), Plugins.found(Carrier.class), Plugins.found(GameDataSource.class));

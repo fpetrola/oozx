@@ -18,6 +18,7 @@
 
 package com.fpetrola.oozx.games;
 
+import java.util.Map;
 import dev.crystal.plugins.api.RoleInterface;
 import java.nio.file.Path;
 import java.util.List;
@@ -28,4 +29,9 @@ public interface Carrier {
 
   /** The files this one carries, taken out where they can be read, or an empty list when it is not one of its own. */
   List<Path> takenOutOf(Path file);
+
+  /** What this file carries, each under its ending, told without taking it out to the disk; nothing if it cannot say. */
+  default Map<String, byte[]> partsOf(Path file) {
+    return Map.of();
+  }
 }

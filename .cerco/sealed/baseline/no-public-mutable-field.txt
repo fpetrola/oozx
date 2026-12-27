@@ -80,5 +80,3 @@
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/timer/Speed.java|com.fpetrola.oozx.speccy.modules.timer.Speed.emulation
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/timer/Speed.java|com.fpetrola.oozx.speccy.modules.timer.Speed.fastLoading
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/timer/Speed.java|com.fpetrola.oozx.speccy.modules.timer.Speed.whenChanged
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/machine/MachineTypes.java|com.fpetrola.emulation.helpers.machine.MachineTypes.codeModel
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/machine/MachineTypes.java|com.fpetrola.emulation.helpers.machine.MachineTypes.tstatesFrame

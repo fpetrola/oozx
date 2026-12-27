@@ -77,22 +77,10 @@ types:
     members:
       - "get(String): Object"
       - "set(String, Object): void"
-  "com.fpetrola.oozx.formats.SnapshotFormat":
-    kind: interface
-    members:
-      - "carried(byte[]): java.util.Map<String,byte[]>"
-      - "carriedBy(File): java.util.Map<String,byte[]>"
-      - "label(): String"
-      - "ram(byte[]): java.util.Optional<byte[]>"
-      - "ramInSight(byte[]): java.util.Optional<byte[]>"
-      - "read(byte[], Speccy, Consumer<String>): void"
-      - "reads(File): boolean"
-      - "write(Speccy, Consumer<String>): byte[]"
-      - "write(Speccy, java.util.Map<String,byte[]>, Consumer<String>): byte[]"
-      - "writes(File): boolean"
   "com.fpetrola.oozx.games.Carrier":
     kind: interface
     members:
+      - "partsOf(Path): Map<String,byte[]>"
       - "takenOutOf(Path): List<Path>"
   "com.fpetrola.oozx.games.GameData":
     kind: interface
@@ -128,6 +116,7 @@ types:
       - "of(String): TheGame"
       - "of(String, java.util.function.Function<java.util.List<String>,String>): TheGame"
       - "of(String, java.util.function.Function<java.util.List<String>,String>, TheGame.InTheCatalogue): TheGame"
+      - "partsOf(java.nio.file.Path): java.util.Map<String,byte[]>"
   "com.fpetrola.oozx.games.TheGame":
     kind: interface
     members:
@@ -165,6 +154,11 @@ types:
     kind: interface
     members:
       - "with(TheGame, String): List<String>"
+  "com.fpetrola.oozx.speccy.machine.MachineModel":
+    kind: interface
+    members:
+      - "banks(): List<Integer>"
+      - "usual(): SnapshotModel"
   "com.fpetrola.oozx.speccy.machine.Paging128":
     kind: interface
     members:
@@ -195,7 +189,7 @@ types:
       - "hasOnBoard(Class<?>): boolean"
       - "lineStart(int): long"
       - "memoryMap(): void"
-      - "nearestModel(): MachineTypes"
+      - "nearestModel(): SnapshotModel"
       - "onBoard(): Set<Class<? extends Peripheral>>"
       - "pagesThrough1ffd(): boolean"
       - "pagesThrough7ffd(): boolean"
@@ -205,7 +199,7 @@ types:
       - "reset(boolean): void"
       - "separatesTapeFromSpeaker(): boolean"
       - "shortName(): String"
-      - "snapshotModel(): MachineTypes"
+      - "snapshotModel(): SnapshotModel"
       - "ulaPortIdleValue(byte): byte"
       - "unattachedPort(int): int"
   "com.fpetrola.oozx.speccy.machine.StartsAMachineOn":
@@ -260,6 +254,18 @@ types:
     members:
       - "beforeRead(): void"
       - "beforeWrite(): void"
+  "com.fpetrola.oozx.speccy.modules.snapshot.SnapshotFormat":
+    kind: interface
+    members:
+      - "carried(byte[]): java.util.Map<String,byte[]>"
+      - "label(): String"
+      - "ram(byte[]): java.util.Optional<byte[]>"
+      - "ramInSight(byte[]): java.util.Optional<byte[]>"
+      - "read(byte[], Speccy, Consumer<String>): void"
+      - "reads(File): boolean"
+      - "write(Speccy, Consumer<String>): byte[]"
+      - "write(Speccy, java.util.Map<String,byte[]>, Consumer<String>): byte[]"
+      - "writes(File): boolean"
   "com.fpetrola.oozx.speccy.modules.sound.AudioOutput":
     kind: interface
     members:

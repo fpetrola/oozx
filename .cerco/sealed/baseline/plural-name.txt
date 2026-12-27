@@ -19,7 +19,6 @@
 1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/devices/InstructionListing.java|Lines
 1	machine/host/sound/src/main/java/com/fpetrola/oozx/speccy/modules/sound/JavaSoundDevice.java|LineOptions
 1	machine/media/snapshot/src/main/java/com/fpetrola/oozx/speccy/modules/snapshot/Snapshots.java|Snapshots
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/machine/MachineTypes.java|MachineTypes
 1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/Scalers.java|Scalers
 1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenSettings.java|ScreenSettings
 1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/windows/KnobRows.java|KnobRows

@@ -14,37 +14,24 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+package model.tests.snapshot;
 
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
-package com.fpetrola.emulation.helpers.snapshots;
+import com.fpetrola.oozx.Speccy;
+import com.fpetrola.oozx.speccy.bridge.LocalLibretroCore;
+import com.fpetrola.oozx.speccy.bridge.retro_game_info;
+import org.junit.jupiter.api.Test;
 
-/**
- *
- * @author jsanchez
- */
-public class AY8912State {
-    private int addressLatch;
-    private int[] regAY;
-    
-    public AY8912State() {
-    }
-    
-    public int getAddressLatch() {
-        return addressLatch;
-    }
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
-    public void setAddressLatch(int value) {
-        addressLatch = value & 0x0f;
-    }
-    
-    public int[] getRegAY() {
-        return regAY;
-    }
-    
-    public void setRegAY(int[] reg) {
-        regAY = reg;
-    }
+class AGameNothingOpensIsNotLoadedTest {
+
+  @Test
+  void theCoreAnswersThatItCouldNot() {
+    Speccy speccy = Speccy.create();
+    speccy.init();
+    retro_game_info game = new retro_game_info();
+    game.path = "src/test/resources/snapshots/manicminer.z80";
+    assertFalse(new LocalLibretroCore(speccy.scheduler, speccy.display, speccy.machine, speccy.cpu, speccy.zxClock,
+        speccy.ports, speccy).retro_load_game(game));
+  }
 }

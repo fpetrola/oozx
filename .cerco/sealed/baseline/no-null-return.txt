@@ -40,8 +40,6 @@
 1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/devices/Opens.java|com.fpetrola.oozx.speccy.devices.Opens.entryInside()|return null
 1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/devices/Opens.java|com.fpetrola.oozx.speccy.devices.Opens.label()|return null
 1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/peripherals/MockEmulatorCore.java|com.fpetrola.oozx.speccy.peripherals.MockEmulatorCore.getKeyListener()|return null
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|com.fpetrola.emulation.helpers.snapshots.MemoryState.getLecPageRam(int)|return null
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotFactory.java|com.fpetrola.emulation.helpers.snapshots.SnapshotFactory.getSnapshot(File)|return null
 1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenProfile.java|com.fpetrola.oozx.speccy.screen.ScreenProfile.matching(ScreenSettings, List)|return null
 1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/TvScreen.java|com.fpetrola.oozx.speccy.screen.TvScreen.directPixels(BufferedImage)|return null
 1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/TvScreen.java|com.fpetrola.oozx.speccy.screen.TvScreen.weightsFor(double)|return null

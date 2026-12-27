@@ -29,7 +29,6 @@ import com.fpetrola.oozx.speccy.modules.display.Display;
 import com.fpetrola.oozx.speccy.modules.scheduler.Scheduler;
 import com.fpetrola.oozx.speccy.modules.timer.Timer;
 import com.fpetrola.oozx.speccy.modules.z80.Cpu;
-import com.fpetrola.emulation.helpers.machine.MachineTypes;
 import com.fpetrola.oozx.speccy.modules.machine.Machine;
 import com.fasterxml.jackson.annotation.JsonMerge;
 
@@ -49,8 +48,8 @@ public class Spec48 extends Spectrum {
     return "48K";
   }
 
-  public MachineTypes snapshotModel() {
-    return MachineTypes.SPECTRUM48K;
+  public SnapshotModel snapshotModel() {
+    return SnapshotModel.SPECTRUM_48K;
   }
 
   public int reset() {

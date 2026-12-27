@@ -12,7 +12,6 @@
 1	emulator/src/main/java/com/fpetrola/z80/bytecode/RegistersBase.java|RegistersBase.cp/1
 1	emulator/src/main/java/com/fpetrola/z80/bytecode/RegistersBase.java|RegistersBase.getDE/0
 1	emulator/src/main/java/com/fpetrola/z80/bytecode/RegistersBase.java|RegistersBase.getFlags/0
-1	emulator/src/main/java/com/fpetrola/z80/bytecode/RegistersBase.java|RegistersBase.getIM/0
 1	emulator/src/main/java/com/fpetrola/z80/bytecode/RegistersBase.java|RegistersBase.getMemptr/0
 1	emulator/src/main/java/com/fpetrola/z80/bytecode/RegistersBase.java|RegistersBase.getPairIR/0
 1	emulator/src/main/java/com/fpetrola/z80/bytecode/RegistersBase.java|RegistersBase.isActiveINT/0
@@ -830,7 +829,6 @@
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/RomNotShippedDialog.java|RomNotShippedDialog.RomNotShippedDialog asking()
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/SwingKeyboard.java|SwingKeyboard.SwingKeyboard(Keyboard, Input)
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/WhatIsPluggedIn.java|WhatIsPluggedIn.WhatIsPluggedIn theOne()
-1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/WhatIsPluggedIn.java|WhatIsPluggedIn.WhatIsPluggedIn(Set<Equipment>, Set<DeskEquipment>, Set<ScreenEffect>, Set<SnapshotFile>, Set<StartsAMachineOn>, Set<WhatGameThisIs>, Set<MachineTool>)
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/WhatIsPluggedIn.java|WhatIsPluggedIn.aboutGames/0
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/WhatIsPluggedIn.java|WhatIsPluggedIn.deskWindowAt/1
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/WhatIsPluggedIn.java|WhatIsPluggedIn.deskWindowNamed/1
@@ -838,7 +836,6 @@
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/WhatIsPluggedIn.java|WhatIsPluggedIn.effects/0
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/WhatIsPluggedIn.java|WhatIsPluggedIn.equipment/0
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/WhatIsPluggedIn.java|WhatIsPluggedIn.equipment/1
-1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/WhatIsPluggedIn.java|WhatIsPluggedIn.formats/0
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/WhatIsPluggedIn.java|WhatIsPluggedIn.opening/1
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/WhatIsPluggedIn.java|WhatIsPluggedIn.tools/0
 1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/WhatIsPluggedIn.java|WhatIsPluggedIn.whoStartsOn/1
@@ -1748,204 +1745,11 @@
 1	machine/machines/ula/src/main/java/com/fpetrola/oozx/speccy/devices/ula/UlaPortHandler.java|UlaPortHandler.UlaPortHandler(KeyMatrix, EarLine, Display, SpectrumZ80Clock, Sound, Sound.Output)
 1	machine/machines/ula/src/main/java/com/fpetrola/oozx/speccy/devices/ula/UlaPortHandler.java|UlaPortHandler.off/0
 1	machine/machines/ula/src/main/java/com/fpetrola/oozx/speccy/devices/ula/UlaPortHandler.java|UlaPortHandler.on/1
-1	machine/media/snapshot/src/main/java/com/fpetrola/oozx/speccy/media/snapshot/SnapshotMedia.java|SnapshotMedia.configure/0
 1	machine/media/snapshot/src/main/java/com/fpetrola/oozx/speccy/modules/snapshot/Snapshots.java|Snapshots.Snapshots of(Speccy)
-1	machine/media/snapshot/src/main/java/com/fpetrola/oozx/speccy/modules/snapshot/Snapshots.java|Snapshots.Snapshots(Machine, MemoryBus, SpectrumMemory, IO, Display, Cpu, com.fpetrola.oozx.speccy.modules.keyboard.KeyMatrix, com.fpetrola.oozx.speccy.peripherals.PeripheralRegistry, java.util.Set<RestoredFromASnapshot>, com.google.inject.Provider<Speccy>)
-2	machine/media/snapshot/src/main/java/com/fpetrola/oozx/speccy/modules/snapshot/Snapshots.java|Snapshots.load/1
+1	machine/media/snapshot/src/main/java/com/fpetrola/oozx/speccy/modules/snapshot/Snapshots.java|Snapshots.load/1
 1	machine/media/snapshot/src/main/java/com/fpetrola/oozx/speccy/modules/snapshot/Snapshots.java|Snapshots.loadPacked/1
 1	machine/media/snapshot/src/main/java/com/fpetrola/oozx/speccy/modules/snapshot/Snapshots.java|Snapshots.notes/0
-1	machine/media/snapshot/src/main/java/com/fpetrola/oozx/speccy/modules/snapshot/Snapshots.java|Snapshots.packed/0
 1	machine/media/snapshot/src/main/java/com/fpetrola/oozx/speccy/modules/snapshot/Snapshots.java|Snapshots.save/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/SnapshotUnicodePacker.java|SnapshotUnicodePacker.String packToUnicodeString(byte[])
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/SnapshotUnicodePacker.java|SnapshotUnicodePacker.byte[] unpackFromUnicodeString(String)
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/SnapshotUnicodePacker.java|SnapshotUnicodePacker.void main(String[])
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/machine/MachineTypes.java|CodeModel.base/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/machine/MachineTypes.java|MachineTypes.field[codeModel]
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/machine/MachineTypes.java|MachineTypes.field[tstatesFrame]
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/machine/MachineTypes.java|MachineTypes.getLongModelName/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/machine/MachineTypes.java|MachineTypes.ramBanks/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/AY8912State.java|AY8912State.AY8912State()
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/AY8912State.java|AY8912State.getAddressLatch/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/AY8912State.java|AY8912State.getRegAY/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/AY8912State.java|AY8912State.setAddressLatch/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/AY8912State.java|AY8912State.setRegAY/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.MemoryState()
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.getIF2Rom/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.getLecPageRam/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.getMultifaceRam/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.getPageRam/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.getPortFD/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.getRam/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.isIF1RomPaged/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.isIF2RomPaged/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.isLecPaged/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.isMf128on48k/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.isMultifaceLocked/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.isMultifacePaged/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.readByte/2
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.setIF1RomPaged/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.setIF2Rom/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.setIF2RomPaged/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.setLecPageRam/2
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.setMf128on48k/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.setMultifaceLocked/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.setMultifacePaged/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.setMultifaceRam/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.setPageRam/2
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.setPortFD/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/MemoryState.java|MemoryState.setRam/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotException.java|SnapshotException.SnapshotException()
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotException.java|SnapshotException.SnapshotException(String)
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotException.java|SnapshotException.SnapshotException(String, Throwable)
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotException.java|SnapshotException.SnapshotException(Throwable)
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotFactory.java|SnapshotFactory.SnapshotFile getSnapshot(File)
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotFactory.java|SnapshotFactory.byte[] payloadOf(File)
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotFactory.java|SnapshotFactory.java.util.List<SnapshotFile> formats()
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotFactory.java|SnapshotFactory.void alsoRead(java.util.function.Supplier<java.util.List<SnapshotFile>>)
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotLoader.java|SnapshotLoader.SpectrumState readSnapshot(String)
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotLoader.java|SnapshotLoader.byte[] setupFromSpectrumState(RegistersSetter, State, SpectrumState)
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotLoader.java|SnapshotLoader.byte[] setupStateWithSnapshot(RegistersSetter, String, State)
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotLoader.java|SnapshotLoader.void setZ80State(RegistersSetter, Z80State)
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotSaver.java|SnapshotSaver.SpectrumState loadSnapshotFromUnicodePacked(String)
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotSaver.java|SnapshotSaver.String getSnapshotAsUnicodePacked(RegistersGetter, State)
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotSaver.java|SnapshotSaver.String packed(byte[])
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotSaver.java|SnapshotSaver.boolean setupSnapshotWithState(RegistersGetter, String, State)
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotSaver.java|SnapshotSaver.byte[] getSnapshotAsBytes(RegistersGetter, State)
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotSaver.java|SnapshotSaver.byte[] unpacked(String)
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotZ80.java|SnapshotZ80.loadFromBytes/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SnapshotZ80.java|SnapshotZ80.saveToBytes/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.SpectrumState()
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.getAY8912State/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.getBorder/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.getEarBit/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.getJoystick/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.getMemoryState/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.getNumMicrodrives/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.getPaletteGroup/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.getPort1ffd/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.getPort7ffd/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.getPortFD/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.getPortFE/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.getSpectrumModel/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.getTstates/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.getULAPlusPalette/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.getZ80State/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.isConnectedIF1/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.isConnectedLec/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.isEnabledAY/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.isEnabledAYon48k/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.isIssue2/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.isMultiface/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.isULAPlusActive/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.isULAPlusEnabled/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setAY8912State/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setBorder/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setConnectedIF1/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setConnectedLec/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setEarBit/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setEnabledAY/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setEnabledAYon48k/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setIssue2/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setJoystick/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setMemoryState/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setMultiface/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setNumMicrodrives/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setPaletteGroup/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setPort1ffd/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setPort7ffd/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setPortFD/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setPortFE/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setSpectrumModel/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setTstates/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setULAPlusActive/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setULAPlusEnabled/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setULAPlusPalette/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/SpectrumState.java|SpectrumState.setZ80State/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.Z80State()
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getIM/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getMemPtr/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegA/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegAF/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegAFx/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegAx/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegB/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegBC/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegBCx/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegBx/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegC/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegCx/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegD/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegDE/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegDEx/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegDx/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegE/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegEx/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegF/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegFx/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegH/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegHL/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegHLx/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegHx/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegI/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegIX/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegIY/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegL/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegLx/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegPC/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegR/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.getRegSP/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.isFlagQ/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.isHalted/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.isIFF1/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.isIFF2/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.isINTLine/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.isNMI/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.isPendingEI/0
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setFlagQ/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setHalted/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setIFF1/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setIFF2/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setIM/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setINTLine/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setMemPtr/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setNMI/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setPendingEI/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegA/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegAF/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegAFx/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegAx/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegB/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegBC/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegBCx/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegBx/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegC/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegCx/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegD/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegDE/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegDEx/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegDx/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegE/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegEx/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegF/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegFx/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegH/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegHL/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegHLx/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegHx/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegI/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegIX/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegIY/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegL/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegLx/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegPC/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegR/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.setRegSP/1
-1	machine/spectrum/src/main/java/com/fpetrola/emulation/helpers/snapshots/Z80State.java|Z80State.triggerNMI/0
-1	machine/spectrum/src/main/java/com/fpetrola/z80/minizx/emulation/MiniZXWithEmulationBase.java|MiniZXWithEmulationBase.byte[] createROM()
-1	machine/spectrum/src/main/java/com/fpetrola/z80/minizx/emulation/MiniZXWithEmulationBase.java|MiniZXWithEmulationBase.byte[] gzipDecompressFromBase64(String)
-1	machine/spectrum/src/main/java/com/fpetrola/z80/minizx/emulation/MiniZXWithEmulationBase.java|MiniZXWithEmulationBase.int[] createROM128(int)
-1	machine/spectrum/src/main/java/com/fpetrola/z80/minizx/emulation/MiniZXWithEmulationBase.java|MiniZXWithEmulationBase.loadSnapshotFromFile/2
-1	machine/spectrum/src/main/java/com/fpetrola/z80/minizx/emulation/MiniZXWithEmulationBase.java|MiniZXWithEmulationBase.void loadSnapshotFromBase64(State, String)
 1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/Knob.java|Kind.read/1
 1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/Knob.java|Kind.shownBy/2
 1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/Knob.java|Knob.Knob choice(String, String, String, String, List<String>, String, Supplier<Object>, Consumer<Object>)

@@ -27,6 +27,8 @@ import com.fpetrola.oozx.speccy.machine.StartsAMachineOn;
 import com.fpetrola.oozx.speccy.peripherals.AbstractPeripheral;
 import com.fpetrola.oozx.speccy.peripherals.FilesOfItsOwn;
 import model.harness.MachineTest;
+import com.fpetrola.oozx.speccy.modules.snapshot.LoadsASnapshotAlone;
+import com.fpetrola.oozx.speccy.modules.snapshot.Snapshots;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -80,5 +82,21 @@ class TheChosenGameReachesTheDevicesTest extends MachineTest {
     starter.start(speccy, Shelf.create().of(zip.toString()));
 
     assertEquals(List.of("exolon.gfx"), ((KeepsColours) speccy.peripheralRegistry.find(KeepsColours.class)).found);
+  }
+
+  @Test
+  void aSnapshotLoadedAloneIsToldToNobody() throws Exception {
+    Path game = Files.write(disk.resolve("exolon.two"), new byte[]{3, 0x42});
+    Files.writeString(disk.resolve("exolon.gfx"), "colours");
+    Speccy speccy = silentMachine();
+    speccy.peripheralRegistry.register(KeepsColours.class);
+    List<String> found = ((KeepsColours) speccy.peripheralRegistry.find(KeepsColours.class)).found;
+
+    LoadsASnapshotAlone alone = Snapshots.of(speccy);
+    alone.loadAlone(game.toFile());
+    assertEquals(3, speccy.display.border.colour());
+    assertEquals(List.of(), found);
+    Snapshots.of(speccy).load(game.toString());
+    assertEquals(List.of("exolon.gfx"), found);
   }
 }

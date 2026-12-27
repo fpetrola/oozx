@@ -73,6 +73,8 @@ import javax.swing.JDialog;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.JOptionPane;
+import javax.swing.JFileChooser;
+import javax.swing.JMenuItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.mockito.MockedConstruction;
@@ -87,6 +89,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.RETURNS_DEFAULTS;
+import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
 
 /** A zip chosen on the desk is still the game once a machine, a deck or a recent file is made of it. */
 class TheDeskKeepsTheChosenGameTest {
@@ -339,6 +343,29 @@ class TheDeskKeepsTheChosenGameTest {
           () -> desk.open(Shelf.create().of(snapshot.toString()), () -> told.complete(true)));
       assertTrue(told.get(20, TimeUnit.SECONDS));
     }
+  }
+
+  @Test
+  void aStateThatCannotBeSavedIsSaidEveryTime() throws Exception {
+    File chosen = disk.resolve("exolon.nobody").toFile();
+    SwingUtilities.invokeAndWait(() -> {
+      try (var choosers = mockConstruction(JFileChooser.class, (chooser, how) -> {
+        when(chooser.showSaveDialog(any())).thenReturn(JFileChooser.APPROVE_OPTION);
+        when(chooser.getSelectedFile()).thenReturn(chosen);
+        when(chooser.getCurrentDirectory()).thenReturn(disk.toFile());
+      })) {
+        ZXSpectrumDesktopApp desk = new ZXSpectrumDesktopApp(session -> null, (game, machine) -> null);
+        Speccy speccy = Speccy.create();
+        speccy.init();
+        desk.createNewEmulator(new SpeccyEmulatorCore(speccy));
+        JMenuItem save = Arrays.stream(desk.menus().getMenu(0).getMenuComponents()).filter(JMenuItem.class::isInstance)
+            .map(JMenuItem.class::cast).filter(item -> item.getText().equals("Save State...")).findFirst().orElseThrow();
+        said.clear();
+        save.doClick(0);
+        save.doClick(0);
+      }
+    });
+    for (int time = 0; time < 2; time++) assertTrue(String.valueOf(said.poll(20, TimeUnit.SECONDS)).startsWith("Could not save " + chosen));
   }
 
   /** A desk with an empty history and nothing kept, telling what its machines are given. */

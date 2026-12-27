@@ -30,7 +30,6 @@
     </dependencies>
 
     <modules>
-        <module>spectrum</module>
         <module>ui</module>
         <module>core</module>
         <module>generated</module>

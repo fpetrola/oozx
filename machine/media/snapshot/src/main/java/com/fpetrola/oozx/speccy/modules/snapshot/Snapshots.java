@@ -17,82 +17,63 @@
 
 package com.fpetrola.oozx.speccy.modules.snapshot;
 
-import com.fpetrola.emulation.helpers.snapshots.SnapshotFactory;
+import com.fpetrola.oozx.Speccy;
 import com.fpetrola.oozx.games.Shelf;
 import com.fpetrola.oozx.games.TheGame;
+import com.fpetrola.oozx.speccy.machine.SpectrumMachine;
 import com.fpetrola.oozx.speccy.machine.StartsAMachineOn;
-import java.nio.file.Path;
+import com.fpetrola.oozx.speccy.modules.display.Display;
+import com.fpetrola.oozx.speccy.modules.keyboard.KeyMatrix;
+import com.fpetrola.oozx.speccy.peripherals.AbstractPeripheral;
+import com.fpetrola.oozx.speccy.peripherals.FilesOfItsOwn;
+import com.fpetrola.oozx.speccy.peripherals.PeripheralRegistry;
+import com.google.inject.Inject;
+import com.google.inject.Provider;
+import com.google.inject.Singleton;
+import dev.plugdesk.app.Plugins;
 import dev.plugdesk.app.TellsThePerson;
 
-import com.fpetrola.emulation.helpers.machine.MachineTypes;
-import com.fpetrola.emulation.helpers.snapshots.SnapshotLoader;
-import com.fpetrola.emulation.helpers.snapshots.SnapshotSaver;
-import com.fpetrola.emulation.helpers.snapshots.SpectrumState;
-import com.fpetrola.oozx.Speccy;
-import com.fpetrola.oozx.speccy.machine.SpectrumMachine;
-import com.fpetrola.oozx.speccy.peripherals.AbstractPeripheral;
-import com.fpetrola.oozx.speccy.modules.display.Display;
-import com.fpetrola.oozx.speccy.modules.machine.Machine;
-import com.fpetrola.oozx.speccy.modules.memory.SpectrumMemory;
-import com.fpetrola.oozx.speccy.modules.memory.MemoryBus;
-import com.fpetrola.oozx.speccy.modules.z80.Cpu;
-import com.fpetrola.z80.bytecode.RegistersBase;
-import com.fpetrola.z80.cpu.IO;
-import com.fpetrola.z80.cpu.State;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Predicate;
+import java.util.zip.GZIPInputStream;
 
 /**
  * This machine written out as a snapshot, and a snapshot put back into it.
  * <p>
- * It is the seam between a file format and a machine that is running, and it belongs to neither:
- * the readers and writers in the snapshots package turn bytes into a {@link SpectrumState} and
- * back and know nothing of this emulator, and the processor knows nothing of files. What is
- * between them is here - which machine to be, which banks go where, and what has to be written
- * through a port rather than poked, so that the machine ends up in the state the file describes
- * and not merely holding its bytes.
+ * It is the seam between a file format and a machine that is running, and it belongs to neither: a
+ * {@link SnapshotFormat} walks the machine and is found among what is plugged in, and the machine
+ * knows nothing of files. What is between them is here: which format takes a file, what is let go
+ * of before it is read, and who is told of the game it came from.
  */
 @Singleton
-public class Snapshots extends AbstractPeripheral {
-  private final Machine machine;
-  private final MemoryBus memory;
-  private final SpectrumMemory banks;
-  private final IO io;
+public class Snapshots extends AbstractPeripheral implements LoadsASnapshotAlone {
+  /** What the desk asks for when nothing here opens a session, which is what a plugin that keeps them answers. */
+  private static final String A_SESSION = "session";
+
   private final Display display;
-  /** The processor itself, not the {@link com.fpetrola.oozx.speccy.modules.z80.Cpu} a machine drives: what goes back into it is its registers. */
-  private final Cpu cpu;
-  private final com.fpetrola.oozx.speccy.modules.keyboard.KeyMatrix keys;
-  private final com.fpetrola.oozx.speccy.peripherals.PeripheralRegistry peripherals;
+  private final KeyMatrix keys;
+  private final PeripheralRegistry peripherals;
+  /** The machine this is part of, for a format that walks it. Asked for late: it is built with this inside. */
+  private final Provider<Speccy> speccy;
+  private List<String> notes = List.of();
 
   @Inject
-  public Snapshots(Machine machine, MemoryBus memory, SpectrumMemory banks, IO io, Display display, Cpu cpu,
-                   com.fpetrola.oozx.speccy.modules.keyboard.KeyMatrix keys,
-                   com.fpetrola.oozx.speccy.peripherals.PeripheralRegistry peripherals,
-                   java.util.Set<RestoredFromASnapshot> parts,
-                   com.google.inject.Provider<Speccy> speccy) {
-    super(java.util.List.of());
-    this.speccy = speccy;
-    this.peripherals = peripherals;
-    this.banks = banks;
-    this.machine = machine;
-    this.memory = memory;
-    this.io = io;
+  Snapshots(Display display, KeyMatrix keys, PeripheralRegistry peripherals, Provider<Speccy> speccy) {
+    super(List.of());
     this.display = display;
-    this.cpu = cpu;
     this.keys = keys;
-    this.parts = parts;
+    this.peripherals = peripherals;
+    this.speccy = speccy;
   }
 
-  /** The machine this is part of, for a format that walks it. Asked for late: it is built with this inside. */
-  private final com.google.inject.Provider<Speccy> speccy;
-
-  /** What the last snapshot read or written with a format left out, said by the format. */
-  private java.util.List<String> notes = java.util.List.of();
-
-  /** Las partes que se llevan algo propio adentro del snapshot, sean de la base o de un plugin. */
-  private final java.util.Set<RestoredFromASnapshot> parts;
-
-  /** The machine as it stands, written where it can be opened again like any other snapshot. */
   public boolean fitsOn(SpectrumMachine machine) {
     return true;
   }
@@ -102,65 +83,42 @@ public class Snapshots extends AbstractPeripheral {
     return (Snapshots) speccy.peripheralRegistry.find(Snapshots.class);
   }
 
+  /** The machine as it stands, written where it can be opened again like any other snapshot. */
   public void save(String fileName) {
-    java.io.File file = new java.io.File(fileName);
-    java.util.Optional<com.fpetrola.oozx.formats.SnapshotFormat> format = formats().stream().filter(one -> one.writes(file)).findFirst();
-    if (format.isPresent()) {
-      java.util.List<String> said = new java.util.ArrayList<>();
-      try {
-        java.nio.file.Files.write(file.toPath(), format.get().write(speccy.get(), said::add));
-      } catch (java.io.IOException | com.fpetrola.emulation.helpers.snapshots.SnapshotException cannot) {
-        throw new RuntimeException(cannot);
-      }
-      notes = java.util.List.copyOf(said);
-      return;
+    File file = new File(fileName);
+    SnapshotFormat format = theOneThat(one -> one.writes(file), "writes " + file.getName(), kindOf(file));
+    List<String> said = new ArrayList<>();
+    try {
+      Files.write(file.toPath(), format.write(speccy.get(), said::add));
+    } catch (IOException cannot) {
+      throw new RuntimeException(cannot);
     }
-    SnapshotSaver.setupSnapshotWithState(registersOf(state()), fileName, state());
+    notes = List.copyOf(said);
   }
-
-  /** Sessions kept as an SZX say so at the start; the ones without it are the .z80 they were kept as before. */
-  private static final String SZX = "szx:";
 
   /**
-   * The machine packed into text short enough for a settings file to carry: as an SZX, which keeps
-   * the banks, the paging, the AY and whatever else a format walking the machine knows; as the
-   * .z80 of before only when no SZX format is here.
+   * A session kept in the settings, as they were before they were files: the file gzipped, each byte a character 0x80
+   * higher, and before it, up to a colon, its kind. One that does not say its kind is known by what it holds, and
+   * where there are formats and none understands it, it is damaged.
    */
-  public String packed() {
-    java.util.Optional<com.fpetrola.oozx.formats.SnapshotFormat> szx = szx();
-    if (szx.isPresent()) {
-      try {
-        return SZX + SnapshotSaver.packed(szx.get().write(speccy.get(), note -> { }));
-      } catch (com.fpetrola.emulation.helpers.snapshots.SnapshotException cannotBeWritten) {
-        // falls to the .z80 of before
-      }
-    }
-    return SnapshotSaver.getSnapshotAsUnicodePacked(registersOf(state()), state());
-  }
-
-  /** A session kept by {@link #packed()}, put back: an SZX, or a .z80 kept before sessions were SZX. */
   public void loadPacked(String packed) {
-    if (packed.startsWith(SZX)) {
-      com.fpetrola.oozx.formats.SnapshotFormat szx = szx()
-          .orElseThrow(() -> new IllegalStateException("a session kept as an SZX, and no SZX format here to read it"));
-      byte[] bytes = SnapshotSaver.unpacked(packed.substring(SZX.length()));
-      java.util.List<String> said = new java.util.ArrayList<>();
-      try {
-        keys.releaseAll();
-        szx.read(bytes, speccy.get(), said::add);
-      } catch (com.fpetrola.emulation.helpers.snapshots.SnapshotException cannotBeRead) {
-        throw new RuntimeException(cannotBeRead);
-      }
-      notes = java.util.List.copyOf(said);
-      display.paintNow();
-      return;
-    }
-    load(SnapshotSaver.loadSnapshotFromUnicodePacked(packed));
+    Optional<String> named = Optional.of(packed.indexOf(':')).filter(end -> end >= 0).map(end -> packed.substring(0, end));
+    byte[] bytes = unpacked(packed.substring(packed.indexOf(':') + 1));
+    Predicate<SnapshotFormat> does = named.map(kind -> new File(A_SESSION + "." + kind))
+        .<Predicate<SnapshotFormat>>map(file -> one -> one.reads(file)).orElse(one -> one.ram(bytes).isPresent());
+    if (named.isEmpty() && !formats().isEmpty() && formats().stream().noneMatch(does))
+      throw new IllegalStateException("The session kept in the settings is damaged.");
+    read(theOneThat(does, "opens a session kept in the settings", named.orElse(A_SESSION)), bytes);
   }
 
-  private static java.util.Optional<com.fpetrola.oozx.formats.SnapshotFormat> szx() {
-    java.io.File name = new java.io.File("session.szx");
-    return formats().stream().filter(one -> one.writes(name)).findFirst();
+  private static byte[] unpacked(String text) {
+    byte[] packed = new byte[text.length()];
+    for (int at = 0; at < packed.length; at++) packed[at] = (byte) (text.charAt(at) - 0x80);
+    try (GZIPInputStream gzip = new GZIPInputStream(new ByteArrayInputStream(packed))) {
+      return gzip.readAllBytes();
+    } catch (IOException cannot) {
+      throw new UncheckedIOException(cannot);
+    }
   }
 
   public void load(String url) {
@@ -169,160 +127,66 @@ public class Snapshots extends AbstractPeripheral {
 
   /** The snapshot of a game, so that whoever keeps something of it is told of the game that was chosen. */
   private void load(TheGame game) {
-    String url = game.fileHandedTo(Path::toString);
-    java.io.File file = new java.io.File(url);
-    java.util.Optional<com.fpetrola.oozx.formats.SnapshotFormat> format = formats().stream().filter(one -> one.reads(file)).findFirst();
-    if (format.isPresent()) {
-      loadWith(format.get(), file);
-    } else {
-      SpectrumState snapshot = SnapshotLoader.readSnapshot(url);
-      if (snapshot == null) return;
-      load(snapshot);
-      state().clock.setTStates(snapshot.getTstates());
-    }
-    whateverKeepsFilesBesideIt(game);
+    loadAlone(game.fileHandedTo(Path::toFile));
+    FilesOfItsOwn device = peripherals.anyThatIs(FilesOfItsOwn.class);
+    if (device == null) return;
+    device.beside(game);
+    // Drawn again: what it keeps may be the colours it is drawn in.
+    display.paintNow();
   }
 
-  /** The formats that walk the machine, asked each time: one plugged in while running counts from then. */
-  private static java.util.List<com.fpetrola.oozx.formats.SnapshotFormat> formats() {
-    return dev.plugdesk.app.Plugins.found(com.fpetrola.oozx.formats.SnapshotFormat.class);
+  @Override
+  public void loadAlone(File file) {
+    SnapshotFormat format = theOneThat(one -> one.reads(file), "opens " + file.getName(), kindOf(file));
+    try {
+      read(format, Files.readAllBytes(file.toPath()));
+    } catch (IOException cannot) {
+      throw new RuntimeException(cannot);
+    }
   }
 
   /** What the last snapshot read or written with a format left out. */
-  public java.util.List<String> notes() {
+  public List<String> notes() {
     return notes;
   }
 
-  /** A file read by a format that walks the machine, the keys let go first. */
-  private void loadWith(com.fpetrola.oozx.formats.SnapshotFormat format, java.io.File file) {
-    java.util.List<String> said = new java.util.ArrayList<>();
+  /**
+   * The keys are let go first: what somebody is holding down has nothing to do with the state being
+   * poured in, and the game that arrives would read it and walk into a wall.
+   */
+  private void read(SnapshotFormat format, byte[] bytes) {
+    List<String> said = new ArrayList<>();
     try {
-      byte[] bytes = java.nio.file.Files.readAllBytes(file.toPath());
       keys.releaseAll();
       format.read(bytes, speccy.get(), said::add);
-    } catch (java.io.IOException | com.fpetrola.emulation.helpers.snapshots.SnapshotException cannot) {
+    } catch (IOException cannot) {
       throw new RuntimeException(cannot);
     }
-    notes = java.util.List.copyOf(said);
-  }
-
-  /**
-   * A snapshot came from somewhere, and a device may keep a file of its own next to it. This is
-   * the only thing said about the game, and it is said to whoever asked to hear it. The screen is
-   * drawn again after, because what it keeps may be the colours it is drawn in.
-   */
-  private void whateverKeepsFilesBesideIt(TheGame game) {
-    com.fpetrola.oozx.speccy.peripherals.FilesOfItsOwn device =
-        peripherals.anyThatIs(com.fpetrola.oozx.speccy.peripherals.FilesOfItsOwn.class);
-    if (device != null) device.beside(game);
+    notes = List.copyOf(said);
     display.paintNow();
   }
 
-  /**
-   * Puts a snapshot into the machine, on the machine it was taken on.
-   * <p>
-   * A snapshot is not just registers and bytes: it names a model, and a 128K one cannot be
-   * poured into a 48K map. It has eight banks where a 48K machine has three, and the game goes
-   * on paging them - writing a bank number to 0x7FFD and carrying on at 0xC000 expecting to find
-   * it there. Flattening banks 5, 2 and 0 into a 48K machine and dropping the rest gets you a
-   * screen that looks right and a game that runs off into whatever the one bank it kept happens
-   * to hold, a few frames later. So the machine is chosen first and the snapshot loaded into it,
-   * bank for bank, with the paging it was saved under put back.
-   */
-  public void load(SpectrumState spectrumState) {
-    selectMachineFor(spectrumState);
-    // What somebody is holding down has nothing to do with the state being poured in, and a key
-    // left held is read by the game that arrives: it walks into a wall, or never leaves its menu.
-    keys.releaseAll();
-
-    State state = state();
-    RegistersBase registersBase = registersOf(state);
-    if (spectrumState.getSpectrumModel().codeModel == MachineTypes.CodeModel.SPECTRUM48K) {
-      SnapshotLoader.setupFromSpectrumState(registersBase, state, spectrumState);
-    } else {
-      loadPagedRam(spectrumState);
-      SnapshotLoader.setZ80State(registersBase, spectrumState.getZ80State());
-      state.clock.setTStates(spectrumState.getTstates());
-    }
-    theColoursItWasTakenIn(spectrumState);
-    display.paintNow();
+  /** The formats that walk the machine, asked each time: one plugged in while running counts from then. */
+  private static List<SnapshotFormat> formats() {
+    return Plugins.found(SnapshotFormat.class);
   }
 
-  /**
-   * A snapshot is a machine as it stood, and one taken of a machine painting in sixty-four colours
-   * of its own has to come back painting in them. Which are they, and whether the machine was
-   * painting in them at all, is written in the file and has been read for a long time; until there
-   * was a chip to put them into there was nowhere to put them.
-   */
-  private void theColoursItWasTakenIn(SpectrumState snapshot) {
-    com.fpetrola.oozx.speccy.modules.display.ColoursOfItsOwn chip =
-        peripherals.anyThatIs(com.fpetrola.oozx.speccy.modules.display.ColoursOfItsOwn.class);
-    if (chip == null) return;
-    chip.fitted(snapshot.isULAPlusEnabled());
-    peripherals.update();
-    if (snapshot.isULAPlusEnabled()) {
-      chip.asItWas(snapshot.getULAPlusPalette(), snapshot.isULAPlusActive());
-    }
+  /** With none, the person is offered what brings it, and whoever asked is refused. */
+  private static SnapshotFormat theOneThat(Predicate<SnapshotFormat> does, String what, String kind) {
+    return formats().stream().filter(does).findFirst().orElseThrow(() -> {
+      String nothing = "Nothing in this build " + what + ".";
+      TellsThePerson.thisBuildCannot(nothing, kind);
+      return new IllegalStateException(nothing);
+    });
   }
 
-  /** The processor's registers, which a snapshot both reads and writes through the same object. */
-  private RegistersBase registersOf(State state) {
-    return new RegistersBase(state);
-  }
-
-  private State state() {
-    return cpu.getOoz80().getState();
-  }
-
-  /**
-   * Becomes the machine the snapshot was taken on, if it is not already it.
-   * <p>
-   * Only when it differs: selecting a model resets it, and a 48K snapshot arriving at a machine
-   * that is already a 48K one has nothing to gain from that. Going through the default first is
-   * how a model change is done everywhere else here, so that the new machine starts from a state
-   * that is known rather than from the leftovers of the last one.
-   */
-  private void selectMachineFor(SpectrumState snapshot) {
-    MachineTypes wanted = snapshot.getSpectrumModel();
-    if (machine.running().filter(running -> running.snapshotModel() == wanted).isPresent()) {
-      return;
-    }
-    machine.forSnapshotModel(wanted).ifPresentOrElse(type -> {
-      machine.selectDefault();
-      machine.select(type);
-    }, () -> TellsThePerson.thisBuildCannot(("This snapshot was taken on a %s, and this build carries no machine that runs its code. "
-        + "It was loaded into the %s that was already running, where it will most likely show nothing at all.").formatted(
-        wanted.getLongModelName(), machine.running().map(com.fpetrola.oozx.speccy.machine.Spectrum::getName).orElse("machine")), wanted.name()));
-  }
-
-  /**
-   * Copies the snapshot's eight banks into the machine's, then puts back the paging it was saved
-   * under - which is the half that matters, because it decides what the game finds at 0xC000 when
-   * it resumes, and which of the two screens is the one being shown.
-   * <p>
-   * The paging goes back through the machine's own port rather than by mapping pages here, so
-   * that whatever else a model hangs off that port - the ROM it selects, the shadow screen, the
-   * lock bit that a game sets once and relies on - happens the way it does when a game writes it.
-   */
-  private void loadPagedRam(SpectrumState spectrumState) {
-    for (int bank = 0; bank < 8; bank++) {
-      byte[] page = spectrumState.getMemoryState().getPageRam(bank);
-      if (page == null) {
-        continue;
-      }
-      banks.ram(bank).fill(page);
-    }
-    if (spectrumState.getSpectrumModel().codeModel == MachineTypes.CodeModel.SPECTRUMPLUS3) {
-      io.out(0x1ffd, spectrumState.getPort1ffd() & 0xff);
-    }
-    io.out(0x7ffd, spectrumState.getPort7ffd() & 0xff);
-    parts.forEach(part -> part.restore(spectrumState));
+  private static String kindOf(File file) {
+    return file.getName().replaceFirst("^.*\\.", "").toLowerCase();
   }
 
   /**
    * A machine put back as it was: a snapshot is a machine that already ran, so there is nothing
-   * to load and nothing to type. It reads the formats there are, which is whatever this build
-   * knows plus whatever arrived.
+   * to load and nothing to type. It reads the formats there are, which is whatever arrived.
    */
   public static final class ASnapshotStartsAMachine implements StartsAMachineOn {
 
@@ -338,9 +202,8 @@ public class Snapshots extends AbstractPeripheral {
     };
 
     @Override
-    public boolean handles(java.io.File file) {
-      return formats().stream().anyMatch(format -> format.reads(file))
-          || SnapshotFactory.getSnapshot(file) != null;
+    public boolean handles(File file) {
+      return formats().stream().anyMatch(format -> format.reads(file));
     }
 
     @Override

@@ -5,4 +5,3 @@
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/display/Display.java|com.fpetrola.oozx.speccy.modules.display.Display|banks,memory,picture
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/machine/Machine.java|com.fpetrola.oozx.speccy.modules.machine.Machine|display,memory,ula
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/z80/ContendedWiring.java|com.fpetrola.oozx.speccy.modules.z80.ContendedWiring|display,memory,ula
-1	machine/media/snapshot/src/main/java/com/fpetrola/oozx/speccy/modules/snapshot/Snapshots.java|com.fpetrola.oozx.speccy.modules.snapshot.Snapshots|cpu,display,machine
