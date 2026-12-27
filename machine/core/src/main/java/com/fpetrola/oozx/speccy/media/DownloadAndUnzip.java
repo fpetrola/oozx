@@ -249,6 +249,15 @@ public class DownloadAndUnzip implements Download {
         .anyMatch(format -> format.reads(new File(name)));
   }
 
+  @Override
+  public String nameInside() {
+    return unzipped(nameOf(url));
+  }
+
+  private static String unzipped(String name) {
+    return name.toLowerCase().endsWith(".zip") ? name.substring(0, name.length() - 4) : name;
+  }
+
   private static int scoreOf(String fileName) {
     // A URL carries TOSEC's brackets escaped, and the rules below read the name, not the escaping.
     String path = fileName.toLowerCase().replace("%5b", "[");
@@ -257,11 +266,7 @@ public class DownloadAndUnzip implements Download {
     // behind anything that will actually come down.
     int denied = available(path) ? 0 : 50;
     String name = path.substring(path.lastIndexOf('/') + 1);
-    // ZXDB lists downloads as .tzx.zip while the entries inside them are plain .tzx, and the
-    // same scoring serves both.
-    if (name.endsWith(".zip")) {
-      name = name.substring(0, name.length() - 4);
-    }
+    name = unzipped(name);
     int score;
     if (name.endsWith(".rzx")) {
       score = 40; // a recording: a zip holding one holds nothing else worth loading

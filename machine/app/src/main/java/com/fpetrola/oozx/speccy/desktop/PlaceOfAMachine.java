@@ -1,0 +1,117 @@
+/*
+ * Copyright (c) 2023-2026 Fernando Damian Petrola
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package com.fpetrola.oozx.speccy.desktop;
+
+import com.fpetrola.oozx.Speccy;
+import com.fpetrola.oozx.speccy.devices.MachineFrame;
+import com.fpetrola.oozx.speccy.peripherals.EmulatorCore;
+import com.fpetrola.oozx.speccy.windows.AttachedFrame.Dock;
+
+import javax.swing.JInternalFrame;
+import java.awt.Dimension;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+
+/** The place of a machine on the desk: how it sat and ran, what is clipped onto it, and closing it once another is there. */
+class PlaceOfAMachine implements Place {
+  private final ZXSpectrumDesktopApp desk;
+  private final EmulatorInternalFrame old;
+  private final EmulatorCore running;
+  private boolean givenUp;
+
+  PlaceOfAMachine(ZXSpectrumDesktopApp desk, EmulatorInternalFrame old) {
+    this.desk = desk;
+    this.old = old;
+    this.running = old.emulatorCore;
+  }
+
+  private record Clipped(Dock dock, boolean compact, int expandedHeight, Dimension size) {
+    private void dress(MachineFrame window, JInternalFrame onto) {
+      window.setCompact(compact, expandedHeight);
+      window.setSize(size);
+      window.attachTo(onto, dock);
+    }
+  }
+
+  @Override
+  public ZXSpectrumDesktopApp desk() {
+    return desk;
+  }
+
+  @Override
+  public void likeness(Speccy made) {
+    running.machine().ifPresent(made::becomeLike);
+  }
+
+  @Override
+  public Collection<String> staying() {
+    return moving(running).values();
+  }
+
+  @Override
+  public void giveUp() {
+    givenUp = true;
+  }
+
+  @Override
+  public boolean givenUp() {
+    return givenUp || old.isClosed();
+  }
+
+  /** A window of a kind the new machine brought one of, its deck, sits as the one here did. */
+  @Override
+  public void taken(Runnable making) {
+    if (givenUp()) return;
+    Map<String, Clipped> clipped = new HashMap<>();
+    desk.equipmentOn(old).forEach((window, kind) -> {
+      clipped.put(kind, new Clipped(window.dockedTo(), window.isCompact(), window.expandedHeight(), window.getSize()));
+      desk.reuseFirst(window);
+    });
+    desk.made(making).ifPresent(next -> handOver(next, clipped));
+  }
+
+  private void handOver(EmulatorInternalFrame next, Map<String, Clipped> clipped) {
+    if (old.isClosed()) return;
+    desk.equipmentOn(next).forEach((window, kind) -> Optional.ofNullable(clipped.get(kind)).ifPresent(was -> was.dress(window, next)));
+    old.closed(old);
+    EmulatorCore onto = next.emulatorCore;
+    running.handOverTo(onto);
+    sitAs(next);
+    moving(onto).keySet().forEach(window -> window.attachTo(next, window.dockedTo()));
+    old.dispose();
+  }
+
+  private void sitAs(EmulatorInternalFrame next) {
+    next.setBounds(old.getNormalBounds());
+    old.getDesktopPane().setPosition(next, old.getDesktopPane().getPosition(old));
+    try {
+      next.setMaximum(old.isMaximum());
+      if (old.isSelected()) next.setSelected(true);
+    } catch (java.beans.PropertyVetoException refused) {
+      throw new IllegalStateException(refused);
+    }
+  }
+
+  private Map<MachineFrame, String> moving(EmulatorCore onto) {
+    Map<MachineFrame, String> moving = desk.equipmentOn(old);
+    moving.keySet().removeIf(window -> window.player().filter(opened -> !opened.empty()).isPresent() || window.resetsOnPlugging(onto));
+    return moving;
+  }
+}

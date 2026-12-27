@@ -28,7 +28,7 @@ import com.fpetrola.oozx.speccy.windows.AttachedFrame;
  * setter: the window is put against a machine's window and that is the machine it is about,
  * which is what makes two of them, on two machines, mean two different things.
  */
-public abstract class MachineFrame extends AttachedFrame {
+public abstract class MachineFrame extends AttachedFrame implements ResetsOnPlugging {
 
   private Speccy machine;
 

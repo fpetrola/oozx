@@ -24,7 +24,7 @@ import com.google.inject.Singleton;
  * sizes its frame by it, and whoever turns the knob turns this.
  */
 @Singleton
-public class Speed {
+public class Speed implements Hurried {
     /** As fast as it will go: not a speed but the absence of one. */
     public static final int UNLIMITED = 1_000_000;
 
@@ -62,11 +62,30 @@ public class Speed {
      */
     public Runnable whenChanged = () -> { };
 
+    private int toReturnTo = -1;
+
+    /** The speed chosen, which while hurried is not the one it runs at. */
     public int emulation() {
-        return emulation;
+        return toReturnTo < 0 ? emulation : toReturnTo;
     }
 
     public void setEmulation(int perCent) {
+        if (toReturnTo < 0) runAt(perCent);
+        else toReturnTo = sensible(perCent);
+    }
+
+    @Override
+    public void hurried(boolean now) {
+        if (now && fastLoading && toReturnTo < 0) {
+            toReturnTo = emulation;
+            runAt(UNLIMITED);
+        } else if (!now && toReturnTo >= 0) {
+            runAt(toReturnTo);
+            toReturnTo = -1;
+        }
+    }
+
+    private void runAt(int perCent) {
         emulation = sensible(perCent);
         whenChanged.run();
     }

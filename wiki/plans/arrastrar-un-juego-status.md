@@ -11,11 +11,12 @@ Plan: `wiki/plans/arrastrar-un-juego-plan.md`
 
 | Fase | Objetivo | Estado |
 |---|---|---|
-| 1 | Comprobar cuándo sirven los colores, qué ajustes pasan solos y qué hace cada ventana enganchada | ✅ Hecho leyendo el código; ocho elecciones a confirmar con Fernando |
-| 2 | Tarjetas de la galería que se pueden arrastrar (plugdesk 0.1.9) | ✅ Aprobada, 88 tests; en la rama `arrastrar` de plugdesk; el arrastre real se ve en la fase 5 |
-| 3 | El juego nuevo ocupa el lugar del anterior y recibe las ventanas enganchadas | ✅ Aprobada, 10 tests; en la rama `arrastrar-2` |
-| 4 | Zonas Snapshot, Cassette y Replay, marca de 256 colores y "Elegir otra versión…" | ✅ Hecha en su rama: zonas, casetera y grabaciones |
-| 5 | Revisión y prueba en pantalla | ⚠️ La revisión pidió correcciones; en curso |
+| 1 | Comprobar cuándo sirven los colores, qué ajustes pasan solos y qué hace cada ventana enganchada | ✅ En main (2026-12-26) |
+| 2 | Tarjetas de la galería que se pueden arrastrar (plugdesk 0.1.9) | ✅ En main (2026-12-26) |
+| 3 | El juego nuevo ocupa el lugar del anterior y recibe las ventanas enganchadas | ✅ En main (2026-12-26) |
+| 4 | Zonas Snapshot, Cassette y Replay, marca de 256 colores y "Elegir otra versión…" | ✅ En main (2026-12-26) |
+| 5 | Revisión y prueba en pantalla | ✅ En main (2026-12-26) |
+| 6 | Aviso de cambios sin guardar en disco, microdrive o IDE: al cerrar o reemplazar un emulador, al salir de oozx y al sacar o cambiar un disco (aprobado 2026-12-26) | ⬜ Pendiente, después de las tres correcciones |
 - Orden: iba después de `sin-jspeccy`; Fernando pidió avanzar en paralelo (2026-12-26). Se une después de `sin-jspeccy`.
 - A mirar en pantalla (fase 5): la figura bajo el puntero, que al soltar no quede elegida la tarjeta, y que arrastrar desde la descripción no resalte el texto.
 - 3a, a firmar al pasar a `main`: `EmulatorWindow.replaceWith`, `ResetsOnPlugging`, `EmulatorCore.handOverTo` y `wear`. El `.cerco/sealed` de esa rama no se lleva.
@@ -28,3 +29,5 @@ Plan: `wiki/plans/arrastrar-un-juego-plan.md`
 - Revisión del rediseño (2026-12-26): dos cargas a la vez sobre el mismo emulador dejaban uno de más; un archivo soltado en la barra se ignoraba; falta decidir qué pasa si hay un disco puesto; unas 130 líneas que sobran. En corrección.
 - **Segunda prueba en pantalla (2026-12-26):** bien Snapshot, Cassette, Replay, otra versión, emulador tapado, soltar sobre el buscador, dos seguidos y cerrar mientras carga. Dos cosas en corrección: una cinta de 128K que reemplaza a otro emulador carga a velocidad normal (la velocidad copiada le gana a la carga rápida), y el menú de versiones repite nombres iguales. Falta volver a mirar el mapa y Spec256 enganchados.
 - Discos: lo grabado en disco o microdrive vive en memoria hasta Guardar; cerrar con la X ya lo pierde hoy, y reemplazar también. Aviso propuesto a Fernando, sin respuesta.
+
+- **En `main` (2026-12-26):** firma 0033, 3.908 tests sin fallas, visto en pantalla (cinta de 128K rápida, mapa y Spec256 enganchados, la sesión vuelve). `CostRegressionTest` es inestable desde antes: 12 bytes en una de diez tandas sin el arrastre.

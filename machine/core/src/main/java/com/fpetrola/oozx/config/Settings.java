@@ -39,6 +39,12 @@ import java.util.Set;
  * reference to this class. A field is null only when neither the file nor the shipped config.json set it.
  */
 public final class Settings {
+  /** A setting that is something put in the device, a card or a disk image, which can be in one machine only. */
+  @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME)
+  @java.lang.annotation.Target(java.lang.annotation.ElementType.METHOD)
+  public @interface Media {
+  }
+
   /**
    * What something says about the settings it has: the name they are kept under, which they are,
    * and what each one is. Said by a device about its own properties, and by anything else that has
@@ -51,6 +57,11 @@ public final class Settings {
     List<String> properties();
 
     Class<?> typeOf(String property);
+
+    /** Whether it is {@link Media}. */
+    default boolean isMedia(String property) {
+      return false;
+    }
 
     /**
      * The values one of these can take, where it is one of a few known ones: which Spectrum this
@@ -118,6 +129,12 @@ public final class Settings {
         }
         return field.getType();
       }
+    }
+
+    @Override
+    public boolean isMedia(String property) {
+      return java.util.Arrays.stream(device.getMethods())
+          .anyMatch(asked -> asked.isAnnotationPresent(Media.class) && asked.getName().equalsIgnoreCase("get" + property));
     }
 
     /** The settings of the device in this machine: changing one changes what is running. */

@@ -67,6 +67,28 @@ final class ShelfHere implements Shelf {
         .findFirst().orElse(Map.of());
   }
 
+  @Override
+  public List<String> namesTellingApart(List<String> paths) {
+    return paths.stream().map(path -> {
+      String name = DownloadAndUnzip.nameOf(path);
+      List<String> namesakes = paths.stream().filter(other -> !other.equals(path) && DownloadAndUnzip.nameOf(other).equals(name)).toList();
+      if (namesakes.isEmpty()) return name;
+      int shown = 2;
+      while (endOf(path, shown).size() == shown && sharedEnd(path, namesakes, shown)) shown++;
+      List<String> end = endOf(path, shown);
+      return name + "  (" + String.join("/", end.subList(0, end.size() - 1)) + ")";
+    }).toList();
+  }
+
+  private static boolean sharedEnd(String path, List<String> others, int segments) {
+    return others.stream().anyMatch(other -> endOf(other, segments).equals(endOf(path, segments)));
+  }
+
+  private static List<String> endOf(String path, int segments) {
+    String[] all = path.split("[/\\\\]");
+    return List.of(all).subList(Math.max(0, all.length - segments), all.length);
+  }
+
   private AGame.Brought brought(String chosen, Function<List<String>, String> which) {
     List<Path> amongSeveral = new ArrayList<>();
     Function<List<Path>, Path> picks = parts -> {

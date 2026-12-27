@@ -2,10 +2,10 @@
 
 Plan: `wiki/plans/sin-jspeccy-plan.md`
 
-- **Current Phase**: Implementation
+- **Current Phase**: Complete
 - **Plan Phases**: 6 of 6
-- **Last Action**: sin módulo `spectrum` ni `z80core`; crédito a UCL en `NOTICE` y `Legal.md`
-- **Next Action**: Fernando corre `install-hooks` 0.40.1; firmar, unir a `main`, instalar plugins con oozx cerrado y probar en pantalla
+- **Last Action**: unido, 3867 tests bien, 72 plugins instalados; copia de lo anterior en `~/.oozx-antes-de-jspeccy`
+- **Next Action**: plan propio del emulador como plugin, cuando termine el arrastre
 
 ## Tabla de estado
 
@@ -13,10 +13,10 @@ Plan: `wiki/plans/sin-jspeccy-plan.md`
 |---|---|---|
 | 1 | Comprobar que los formatos nuevos no sean copia de JSpeccy ni de Fuse | ✅ Hecha: lo nuevo es propio, salvo `Nrv2e`, que sigue a UCL (GPL) paso por paso |
 | 2 | Pasar a los formatos nuevos a quienes usan lo viejo | ✅ Aprobada; en las ramas `sin-jspeccy-2` y `plugins-sin-jspeccy` |
-| 3 | Modelo de máquinas propio en lugar de `MachineTypes` | ✅ Aprobada; en su rama, falta firmar y unir |
-| 4 | La base de los juegos traducidos, fuera de oozx | ✅ Hecho en su rama: unas 2.600 líneas menos |
-| 5 | Mudar los tests y borrar lo viejo | ✅ Hecho en su rama: unas 2.600 líneas menos |
-| 6 | Avisos legales, revisión y prueba en pantalla | 🔄 En `main` y firmado (0032); instalando los plugins |
+| 3 | Modelo de máquinas propio en lugar de `MachineTypes` | ✅ En main (2026-12-26) |
+| 4 | La base de los juegos traducidos, fuera de oozx | ✅ En main (2026-12-26) |
+| 5 | Mudar los tests y borrar lo viejo | ✅ En main (2026-12-26) |
+| 6 | Avisos legales, revisión y prueba en pantalla | ✅ En `main` (`b0191eeca`), firmado e instalado |
 
 ## Copias de trabajo
 
@@ -33,3 +33,5 @@ Plan: `wiki/plans/sin-jspeccy-plan.md`
 - Al instalar hay que volver a mirar `WhatTheDeskIsGivenTest` y `TheDeskKeepsTheChosenGameTest`: fallan en la rama, sin causa probada.
 - **Prueba en pantalla (2026-12-26): bien.** Vuelve una sesión de 128K; Save State en `.z80`, `.szx` y `.sna`; se reabren `.z80` y `.szx`; sin el plugin de snapshots, abrir un `.z80` avisa y las máquinas guardadas se conservan (4 de 4).
 - Pendiente chico, ya estaba en `main`: sin ese plugin salen dos carteles por cada máquina guardada, y uno dice que quedó una máquina en BASIC cuando no quedó ninguna (`OOSpectrumLauncher.nothingHereOpensThat` + `Desk.tellItDidNotComeBack`). Tiene que ser uno solo para todas. Se hace después del rediseño del arrastre, que toca el mismo archivo.
+- **Comparación con el original (2026-12-26):** todo el Java de oozx, plugins y plugdesk contra JSpeccy y Z80Core bajados de GitHub (`~/.cache/jspeccy-original/comparar.py`, tramos de 4 líneas). Queda **un archivo copiado, sin firma**: `libs/zx-rzx/.../MiniZXKeyboard.java` (605 de 736 tramos, 1.604 líneas). En curso, en `oozx-plugins-teclado`: que use el teclado propio de `machine/host/input`.
+- **Hecho (2026-12-26):** `MiniZXKeyboard` rehecho sobre el teclado propio (1.604 → 85 líneas); la comparación con JSpeccy da 0 archivos. Falta: que la tabla de teclas de AWT tenga un solo dueño (hoy está en `SwingKeyboard`, en la aplicación, y once teclas se repiten en `MiniZXKeyboard`): mudarla a `machine/host/input`.

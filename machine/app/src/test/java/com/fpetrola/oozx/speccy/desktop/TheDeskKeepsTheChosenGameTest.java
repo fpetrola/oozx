@@ -65,7 +65,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.LockSupport;
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -146,7 +145,7 @@ class TheDeskKeepsTheChosenGameTest {
   }
 
   /** The real desk, with no window opened for a file, only told which. */
-  private static ZXSpectrumDesktopApp desk(BiFunction<TheGame, String, EmulatorCore> machines, AtomicReference<File> opened)
+  private static ZXSpectrumDesktopApp desk(OOSpectrumLauncher.Machines machines, AtomicReference<File> opened)
       throws Exception {
     AtomicReference<ZXSpectrumDesktopApp> made = new AtomicReference<>();
     SwingUtilities.invokeAndWait(() -> made.set(new ZXSpectrumDesktopApp(session -> null, machines) {
@@ -161,7 +160,7 @@ class TheDeskKeepsTheChosenGameTest {
 
   private TheGame given(Consumer<ZXSpectrumDesktopApp> asked) throws Exception {
     CompletableFuture<TheGame> given = new CompletableFuture<>();
-    ZXSpectrumDesktopApp desk = desk((game, machine) -> {
+    ZXSpectrumDesktopApp desk = desk((game, machine, like) -> {
       given.complete(game);
       while (true) LockSupport.park();
     }, new AtomicReference<>());
@@ -196,7 +195,7 @@ class TheDeskKeepsTheChosenGameTest {
     String zip = twoSides().toUri().toString();
     TheGame game = given(desk -> play(desk, "two", zip, null));
     assertEquals("b.z80", game.fileHandedTo(file -> file.getFileName().toString()));
-    ZXSpectrumDesktopApp desk = desk((file, machine) -> null, new AtomicReference<>());
+    ZXSpectrumDesktopApp desk = desk((file, machine, like) -> null, new AtomicReference<>());
     AtomicReference<String> chosen = new AtomicReference<>();
     SwingUtilities.invokeAndWait(() -> chosen.set(desk.choosePart("two", List.of("a.z80", "b.z80"))));
     assertEquals("b.z80", chosen.get());
@@ -281,7 +280,7 @@ class TheDeskKeepsTheChosenGameTest {
     Path zip = zip("exolon.tap.zip", "exolon.tap");
     AtomicReference<File> opened = new AtomicReference<>();
     Files.write(disk.resolve("exolon.tap"), new byte[] {1});
-    ZXSpectrumDesktopApp desk = desk((file, machine) -> null, opened);
+    ZXSpectrumDesktopApp desk = desk((file, machine, like) -> null, opened);
     Speccy speccy = Speccy.create();
     speccy.init();
     SwingUtilities.invokeAndWait(() -> desk.createNewEmulator(startedOn(speccy, disk.resolve("exolon.tap")), zip.toString()));
@@ -321,7 +320,7 @@ class TheDeskKeepsTheChosenGameTest {
   void aZipThatCannotBeReadDoesNotStopItsMachineFromComingBack() throws Exception {
     Path zip = Files.writeString(disk.resolve("broken.zip"), "not a zip");
     AtomicReference<File> opened = new AtomicReference<>();
-    ZXSpectrumDesktopApp desk = desk((file, machine) -> null, opened);
+    ZXSpectrumDesktopApp desk = desk((file, machine, like) -> null, opened);
     Speccy speccy = Speccy.create();
     speccy.init();
     SwingUtilities.invokeAndWait(() -> desk.createNewEmulator(new SpeccyEmulatorCore(speccy), zip.toString()));
@@ -332,9 +331,9 @@ class TheDeskKeepsTheChosenGameTest {
     Path snapshot = Files.write(disk.resolve("exolon.z80"), new byte[] {1});
     Speccy speccy = Speccy.create();
     speccy.init();
-    for (BiFunction<TheGame, String, EmulatorCore> machines : List.<BiFunction<TheGame, String, EmulatorCore>>of(
-        (file, machine) -> startedOn(speccy, snapshot),
-        (file, machine) -> {
+    for (OOSpectrumLauncher.Machines machines : List.<OOSpectrumLauncher.Machines>of(
+        (file, machine, like) -> startedOn(speccy, snapshot),
+        (file, machine, like) -> {
           throw new IllegalStateException("no machine");
         })) {
       ZXSpectrumDesktopApp desk = desk(machines, new AtomicReference<>());
@@ -354,7 +353,7 @@ class TheDeskKeepsTheChosenGameTest {
         when(chooser.getSelectedFile()).thenReturn(chosen);
         when(chooser.getCurrentDirectory()).thenReturn(disk.toFile());
       })) {
-        ZXSpectrumDesktopApp desk = new ZXSpectrumDesktopApp(session -> null, (game, machine) -> null);
+        ZXSpectrumDesktopApp desk = new ZXSpectrumDesktopApp(session -> null, (game, machine, like) -> null);
         Speccy speccy = Speccy.create();
         speccy.init();
         desk.createNewEmulator(new SpeccyEmulatorCore(speccy));
@@ -382,7 +381,7 @@ class TheDeskKeepsTheChosenGameTest {
       speccy.init();
       bare = () -> new SpeccyEmulatorCore(speccy);
       AtomicReference<ZXSpectrumDesktopApp> made = new AtomicReference<>();
-      BiFunction<TheGame, String, EmulatorCore> building = (game, machine) -> {
+      OOSpectrumLauncher.Machines building = (game, machine, like) -> {
         given.add(game == null ? "bare" : game.fileHandedTo(file -> file.getFileName().toString()));
         machines.add(String.valueOf(machine));
         return new SpeccyEmulatorCore(speccy);
@@ -838,7 +837,7 @@ class TheDeskKeepsTheChosenGameTest {
     Object equipment = plugged("equipment", Set.of(playerOf(received, playerEndings)));
     Object starters = plugged("starters", Set.of(STARTS_A_MACHINE));
     try {
-      ZXSpectrumDesktopApp desk = desk((game, machine) -> {
+      ZXSpectrumDesktopApp desk = desk((game, machine, like) -> {
         received.add("machine " + game.fileHandedTo(file -> file.getFileName().toString()));
         throw new IllegalStateException("only watching");
       }, new AtomicReference<>());
@@ -964,7 +963,7 @@ class TheDeskKeepsTheChosenGameTest {
     CompletableFuture<Boolean> playing = new CompletableFuture<>();
     AtomicReference<ZXSpectrumDesktopApp> made = new AtomicReference<>();
     AtomicReference<EmulatorInternalFrame> window = new AtomicReference<>();
-    SwingUtilities.invokeAndWait(() -> made.set(new ZXSpectrumDesktopApp(session -> null, (game, machine) -> {
+    SwingUtilities.invokeAndWait(() -> made.set(new ZXSpectrumDesktopApp(session -> null, (game, machine, like) -> {
       core.setFilename(game.fileHandedTo(Path::toString));
       return core;
     }) {
@@ -1055,7 +1054,7 @@ class TheDeskKeepsTheChosenGameTest {
     TheGame result = Shelf.create().of(named("exolon.z80").toString(),
         parts -> "", new Listed("0001720", "Exolon", Optional.of("Spectrum 128K")));
     CompletableFuture<Object> given = new CompletableFuture<>();
-    ZXSpectrumDesktopApp desk = desk((game, machine) -> {
+    ZXSpectrumDesktopApp desk = desk((game, machine, like) -> {
       given.complete(List.of(game, machine));
       while (true) LockSupport.park();
     }, new AtomicReference<>());
@@ -1089,7 +1088,7 @@ class TheDeskKeepsTheChosenGameTest {
     CompletableFuture<Boolean> done = new CompletableFuture<>();
     Object equipment = plugged("equipment", Set.of());
     Object starters = plugged("starters", Set.of());
-    ZXSpectrumDesktopApp desk = desk((given, machine) -> null, new AtomicReference<>());
+    ZXSpectrumDesktopApp desk = desk((given, machine, like) -> null, new AtomicReference<>());
     AtomicReference<MockedStatic<WhatIsMissing>> catalogue = new AtomicReference<>();
     SwingUtilities.invokeAndWait(() -> catalogue.set(mockStatic(WhatIsMissing.class, asked -> {
       if (asked.getMethod().getName().equals("bringWhatIsNeeded")) broughtIn.complete(asked.getArgument(3));
@@ -1120,10 +1119,7 @@ class TheDeskKeepsTheChosenGameTest {
           if (method.getName().equals("dataOf")) onTheEventThread.add(SwingUtilities.isEventDispatchThread());
           return method.invoke(real, arguments);
         });
-    Method load = ZXSpectrumDesktopApp.class.getDeclaredMethod("load", String.class, Supplier.class, String.class,
-        Runnable.class, boolean.class);
-    load.setAccessible(true);
-    ZXSpectrumDesktopApp desk = desk((game, machine) -> null, new AtomicReference<>());
+    ZXSpectrumDesktopApp desk = desk((game, machine, like) -> null, new AtomicReference<>());
     CompletableFuture<Object> offered = new CompletableFuture<>();
     AtomicReference<MockedStatic<WhatIsMissing>> catalogue = new AtomicReference<>();
     SwingUtilities.invokeAndWait(() -> catalogue.set(mockStatic(WhatIsMissing.class, asked -> {
@@ -1131,14 +1127,7 @@ class TheDeskKeepsTheChosenGameTest {
       return RETURNS_DEFAULTS.answer(asked);
     })));
     try {
-      SwingUtilities.invokeAndWait(() -> {
-        try {
-          load.invoke(desk, disk.resolve("oh.zzz").toString(), (Supplier<TheGame>) () -> watched, null,
-              (Runnable) () -> { }, true);
-        } catch (ReflectiveOperationException broken) {
-          throw new IllegalStateException(broken);
-        }
-      });
+      SwingUtilities.invokeAndWait(() -> desk.open(watched, () -> { }));
       offered.get(20, TimeUnit.SECONDS);
     } finally {
       SwingUtilities.invokeAndWait(catalogue.get()::close);
@@ -1178,7 +1167,7 @@ class TheDeskKeepsTheChosenGameTest {
     }));
     try {
       String file = named("pi.zzz").toString();
-      ZXSpectrumDesktopApp desk = desk((game, machine) -> null, new AtomicReference<>());
+      ZXSpectrumDesktopApp desk = desk((game, machine, like) -> null, new AtomicReference<>());
       SwingUtilities.invokeLater(() -> desk.open(file));
       String message = said.poll(20, TimeUnit.SECONDS);
       Thread.sleep(500);
@@ -1191,7 +1180,7 @@ class TheDeskKeepsTheChosenGameTest {
 
   @Test
   void aFileAddressThatNamesNothingIsReportedAsAnyFailureToLoad() throws Exception {
-    ZXSpectrumDesktopApp desk = desk((game, machine) -> null, new AtomicReference<>());
+    ZXSpectrumDesktopApp desk = desk((game, machine, like) -> null, new AtomicReference<>());
     CompletableFuture<Boolean> told = new CompletableFuture<>();
     SwingUtilities.invokeAndWait(
         () -> desk.open(Shelf.create().of("file:/gone x.zip"), () -> told.complete(true)));
@@ -1209,13 +1198,21 @@ class TheDeskKeepsTheChosenGameTest {
   void whatIsBesideIsOfferedWithoutTheChosenZipItself() throws Exception {
     Path zip = zip("exo lon.zip", "exolon.z80");
     Files.writeString(disk.resolve("exo lon.gfx"), "colours");
-    Method kindsBeside = ZXSpectrumDesktopApp.class.getDeclaredMethod("kindsBeside", String.class, TheGame.class);
+    Method kindsBeside = Opening.class.getDeclaredMethod("kindsBeside");
     kindsBeside.setAccessible(true);
-    Object kinds = kindsBeside.invoke(desk((file, machine) -> null, new AtomicReference<>()), zip.toString(), Shelf.create().of(zip.toString()));
-    assertEquals(List.of("gfx"), kinds);
-    String address = zip.toFile().toURI().toString();
-    assertEquals(kinds, kindsBeside.invoke(desk((file, machine) -> null, new AtomicReference<>()), address,
-        Shelf.create().of(address)));
+    ZXSpectrumDesktopApp desk = desk((file, machine, like) -> null, new AtomicReference<>());
+    Function<String, Object> beside = origin -> {
+      Opening opening = new Opening(() -> desk, Shelf.create().of(origin), Optional.empty(), () -> { });
+      try {
+        return kindsBeside.invoke(opening);
+      } catch (ReflectiveOperationException broken) {
+        throw new IllegalStateException(broken);
+      } finally {
+        opening.cancel(false);
+      }
+    };
+    assertEquals(List.of("gfx"), beside.apply(zip.toString()));
+    assertEquals(List.of("gfx"), beside.apply(zip.toFile().toURI().toString()));
     assertTrue(Files.exists(zip));
   }
 }

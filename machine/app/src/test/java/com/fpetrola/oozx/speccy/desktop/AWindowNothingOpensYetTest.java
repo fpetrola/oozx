@@ -1,5 +1,6 @@
 package com.fpetrola.oozx.speccy.desktop;
 
+import com.fpetrola.oozx.games.Shelf;
 import com.fpetrola.oozx.speccy.config.OOZxConfiguration.WindowState;
 import com.fpetrola.oozx.speccy.devices.EmulatorWindow;
 import com.fpetrola.oozx.speccy.devices.Session;
@@ -295,17 +296,25 @@ class AWindowNothingOpensYetTest {
   }
 
   @Test
-  void twoMachinesDamagedAlikeAreEachAskedAbout() throws Exception {
+  void twoMachinesDamagedAlikeAreAskedAboutOnce() throws Exception {
     Path machine = machineKept("0.toy"), other = alsoKept("1.toy", "the one before");
     List<String> asked = new ArrayList<>();
     answering(notice -> asked.add(notice) ? 1 : 0, () -> {
       desk.comeBack();
       dealWithWhatIsPending();
     });
-    assertEquals(2, asked.size(), asked.toString());
+    assertEquals(1, asked.size(), asked.toString());
     assertFalse(Files.exists(machine));
     assertFalse(Files.exists(other));
     assertEquals(List.of(), machinesKept());
+  }
+
+  /** Restoring says once that it did not come back, and nothing about a machine that never came up. */
+  @Test
+  void aMachineNothingOpensIsRefusedWithoutADialog() throws Exception {
+    Path file = Files.createTempFile("kept", ".nothing");
+    var starting = new OOSpectrumLauncher().new Starting(speccy -> null);
+    assertThrows(IllegalStateException.class, () -> starting.of(Shelf.create().of(file.toString()), null, made -> { }));
   }
 
   @Test
@@ -453,7 +462,10 @@ class AWindowNothingOpensYetTest {
   }
 
   private ZXSpectrumDesktopApp theDesk() {
-    return new ZXSpectrumDesktopApp(session -> null, (game, machine) -> new MockEmulatorCore(new JPanel())) {
+    return new ZXSpectrumDesktopApp(session -> null, (game, machine, like) -> {
+      if (game != null) like.accept(null);
+      return new MockEmulatorCore(new JPanel());
+    }) {
       @Override
       public JInternalFrame window(String name) {
         meanwhile.run();

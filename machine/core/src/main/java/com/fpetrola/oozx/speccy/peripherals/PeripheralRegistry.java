@@ -38,7 +38,7 @@ import java.util.Map;
  * change would go on answering for the machine that is no longer there.
  */
 @Singleton
-public class PeripheralRegistry {
+public class PeripheralRegistry implements Matching {
   /** A peripheral and whether it is switched on, which is not the peripheral's to know. */
   private static class Registration {
     boolean active;
@@ -86,6 +86,14 @@ public class PeripheralRegistry {
     catchUp();
     Registration device = registry.get(type);
     return device == null ? null : device.peripheral;
+  }
+
+  @Override
+  public synchronized java.util.Set<Peripheral> pluggedAsIn(PeripheralRegistry other) {
+    catchUp();
+    java.util.List<Pluggable> plugged = other.allThatAre(Pluggable.class).stream().filter(Pluggable::isPluggedIn).toList();
+    return registry.keySet().stream().filter(kind -> plugged.contains(other.find(kind))).map(this::find)
+        .collect(java.util.stream.Collectors.toSet());
   }
 
   /**

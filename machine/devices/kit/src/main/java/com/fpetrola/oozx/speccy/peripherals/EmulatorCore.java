@@ -33,6 +33,15 @@ public interface EmulatorCore extends EmulatorControl {
   }
   JComponent getPanel();
 
+  /** What was set on this machine's window while playing, set on the one that takes its place. */
+  default void handOverTo(EmulatorCore next) {
+    next.setGeneralOption("speed", (int) getEmulationSpeed());
+    next.setGeneralOption("mute", isMuted());
+  }
+
+  default void wear(java.util.Map<String, String> look, double zoom) {
+  }
+
   /**
    * The devices that said they have settings, with somewhere to read and write them. A machine
    * answers with its own devices; what stands for the defaults answers with the file.

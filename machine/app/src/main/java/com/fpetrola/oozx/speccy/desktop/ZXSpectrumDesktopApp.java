@@ -17,24 +17,20 @@
 
 package com.fpetrola.oozx.speccy.desktop;
 
-import java.util.function.Supplier;
 import com.fpetrola.oozx.games.TheGame;
 import com.fpetrola.oozx.games.Shelf;
-import com.fpetrola.oozx.plugins.BesideTheGame;
 import java.nio.file.Path;
 import dev.plugdesk.desk.WhatIsMissing;
-
 import com.fpetrola.oozx.speccy.devices.MachineFrame;
 import com.fpetrola.oozx.speccy.media.Download;
 import com.fpetrola.oozx.speccy.media.DownloadAndUnzip;
 import dev.plugdesk.desk.Widgets;
-import com.fpetrola.oozx.speccy.windows.AttachedFrame;
+import static dev.plugdesk.desk.Widgets.loadIcon;
 import com.fpetrola.oozx.speccy.devices.EmulatorWindow;
 import com.fpetrola.oozx.speccy.devices.Desk;
 import com.fpetrola.oozx.speccy.devices.DeskEquipment;
 import com.fpetrola.oozx.speccy.devices.Equipment;
 import com.fpetrola.oozx.speccy.devices.Opens;
-
 import com.fpetrola.oozx.speccy.screen.ScreenProfile;
 import java.util.Map;
 import java.util.LinkedHashMap;
@@ -45,7 +41,6 @@ import com.fpetrola.oozx.speccy.config.OOZxConfiguration;
 import com.fpetrola.oozx.speccy.peripherals.EmulatorCore;
 import com.fpetrola.oozx.EmulatorListener;
 import dev.plugdesk.app.TellsThePerson;
-import com.fpetrola.z80.cpu.State;
 
 import javax.swing.*;
 import javax.swing.event.InternalFrameAdapter;
@@ -60,10 +55,7 @@ import java.io.File;
 import java.util.function.Function;
 import java.nio.file.Files;
 
-import static com.fpetrola.oozx.speccy.desktop.EmulatorInternalFrame.loadIcon;
-
-// Emulator Internal Frame
-class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow {
+class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow, ToldAMachineGoes {
   @Override
   public JComponent picture() {
     return emulatorCore.getPanel();
@@ -92,31 +84,19 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow {
     return emulatorCore.machine().orElse(null);
   }
 
-  /** The toolbar's small change lives below this now; these keep the name every caller here uses. */
-  public static ImageIcon loadIcon(String iconFile) {
-    return Widgets.loadIcon(iconFile);
-  }
-
-  static void tighten(Container toolBar) {
-    Widgets.tighten(toolBar);
-  }
-
-  static void tighten(Container toolBar, int sideMargin) {
-    Widgets.tighten(toolBar, sideMargin);
-  }
-
   public EmulatorCore emulatorCore;
   private ZXSpectrumDesktopApp parentApp;
   private JComboBox<String> modelCombo;
   private TellsThePerson.Listening listening;
   private KeyListener keys;
+  private boolean toldItGoes;
+  private Place heading;
 
   public EmulatorInternalFrame(EmulatorCore core, int x, int y, ZXSpectrumDesktopApp parentApp) {
      super("ZX Spectrum Emulator", true, true, true, true);
      this.parentApp = parentApp;
      this.emulatorCore = core;
     setLocation(x, y);
-    // Main Panel (emulator screen)
 
     JComponent mainPanel = core.getPanel();
     mainPanel.setBackground(Color.BLACK);
@@ -125,11 +105,10 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow {
 
     JToolBar toolBar = createToolBar();
     add(toolBar, BorderLayout.NORTH);
-    // Status bar
     JPanel statusBar = createStatusBar();
     add(statusBar, BorderLayout.SOUTH);
+    new DropOverlay.OverAMachine(this, parentApp);
 
-    // Bind data
     emulatorCore.addEmulatorListener(new EmulatorListener() {
       @Override
       public void onError(String message) {
@@ -170,8 +149,14 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow {
   /** Told here and not on closed: by then the windows clipped onto it have unplugged their devices. */
   @Override
   public void dispose() {
-    WhatIsPluggedIn.theOne().closed(this);
+    closed(this);
     super.dispose();
+  }
+
+  @Override
+  public void closed(EmulatorWindow window) {
+    if (!toldItGoes) WhatIsPluggedIn.theOne().closed(window);
+    toldItGoes = true;
   }
 
   void stopsBeingTold() {
@@ -196,6 +181,14 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow {
       if (part instanceof java.awt.Container inside) emptied(inside);
     }
     container.removeAll();
+  }
+
+  @Override
+  public void replaceWith(TheGame game) {
+    if (isClosed()) return;
+    if (heading != null) heading.giveUp();
+    heading = new PlaceOfAMachine(parentApp, this);
+    new Opening(heading, game, java.util.Optional.empty(), () -> { }).execute();
   }
 
   private JPanel createStatusBar() {
@@ -240,7 +233,7 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow {
       List<dev.plugdesk.desk.Action> holes = parentApp.offered.of(com.fpetrola.oozx.speccy.devices.MachineTool.class);
       if (!holes.isEmpty()) toolBar.add(parentApp.workbench.more(holes, "More for this machine: choosing one brings its plugin"));
     }
-    tighten(toolBar, 1);
+    Widgets.tighten(toolBar, 1);
     toolBar.revalidate();
     toolBar.repaint();
   }
@@ -303,18 +296,12 @@ class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow {
       JMenuItem offered = tool.menuItem(this);
       if (offered != null) menu.add(offered);
     }
-
-    menu.addSeparator();
     return menu;
   }
-
-  /** Every toolbar in the application draws its icons at this size. */
-  public static final int TOOLBAR_ICON_SIZE = 19;
 }
 
-public class ZXSpectrumDesktopApp extends JPanel implements Desk {
-  /** Builds a machine for a file; the second argument names the machine, or is null for automatic. */
-  private final java.util.function.BiFunction<TheGame, String, EmulatorCore> mockCore;
+public class ZXSpectrumDesktopApp extends JPanel implements Desk, Opening.Host {
+  private final OOSpectrumLauncher.Machines mockCore;
   /** The models this build has, from a machine built and never switched on; asked again once a plugin comes or goes. */
   private java.util.List<com.fpetrola.oozx.speccy.machine.Spectrum> models = java.util.List.of();
 
@@ -363,7 +350,8 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
     if (!playedByAPlayer(chosen)) open(chosen, () -> { });
   }
 
-  private boolean playedByAPlayer(TheGame chosen) {
+  @Override
+  public boolean playedByAPlayer(TheGame chosen) {
     java.io.File taken = takenByAPlayer(chosen).orElseGet(() -> chosen.fileHandedTo(Path::toFile));
     java.util.Optional<Opens> player = opensFor(taken).flatMap(MachineFrame::player);
     player.ifPresent(opens -> playIn(opens, chosen, taken));
@@ -404,9 +392,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
       String path = fileChooser.getSelectedFile().getAbsolutePath();
       config.setLastLoadStateDirectory(fileChooser.getCurrentDirectory().getAbsolutePath());
       EmulatorInternalFrame target = getActiveEmulatorOrCreateNew();
-      if (target != null) {
-        target.emulatorCore.loadState(path);
-      }
+      if (target != null) target.emulatorCore.loadState(path);
     }
   }
 
@@ -426,7 +412,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
   private EmulatorInternalFrame getActiveEmulatorOrCreateNew() {
     EmulatorInternalFrame frame = machineBeingUsed();
     if (frame == null) {
-      frame = createNewEmulator(mockCore.apply(null, null));
+      frame = createNewEmulator(mockCore.of(null, null, null));
     }
     try {
       frame.setSelected(true);
@@ -436,14 +422,8 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
   }
 
   /**
-   * A snapshot on a machine this build does not carry, a plugin that could not be read: the
-   * emulator carries on, and what comes up is a screen that never starts, with nothing saying
-   * why. Those stop the person; a remark about how something was done does not, and goes to the
-   * status bar of each machine window instead.
-   * <p>
-   * The desk shows it rather than any one machine window, so there is one of these however many
-   * machines are open. Shown from the window's thread and never waited on, since what is telling
-   * us is usually the emulator's own thread, and it must not wait on a window.
+   * What goes wrong without anything on screen saying why stops the person; a remark goes to the status bar of each
+   * machine window. Shown from the window's thread and never waited on: the emulator's thread is usually who tells.
    */
   private void stopsThePersonWhenSomethingIsMissing() {
     TellsThePerson.listens(new TellsThePerson.Listening() {
@@ -468,10 +448,10 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
   /** For who makes machines from the name of a file: it is given the file of the game, or "" for a machine with none. */
   @Deprecated
   public ZXSpectrumDesktopApp(java.util.function.BiFunction<String, String, EmulatorCore> byName, Function<String, EmulatorCore> states) {
-    this(states, (game, machine) -> byName.apply(game == null ? "" : game.fileHandedTo(Path::toString), machine));
+    this(states, (game, machine, like) -> byName.apply(game == null ? "" : game.fileHandedTo(Path::toString), machine));
   }
 
-  ZXSpectrumDesktopApp(Function<String, EmulatorCore> mockCoreState1, java.util.function.BiFunction<TheGame, String, EmulatorCore> mockCore) {
+  ZXSpectrumDesktopApp(Function<String, EmulatorCore> mockCoreState1, OOSpectrumLauncher.Machines mockCore) {
     super(new BorderLayout());
     this.mockCore = mockCore;
     this.mockCoreState = mockCoreState1;
@@ -495,8 +475,12 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
     // Made after the saved look is on: a pane takes its look from whoever is on when it is made.
     mdi = new dev.plugdesk.desk.Mdi();
     desktop = mdi.area();
-    new Timer(1000, e -> openWhatTheMachineUses()).start();
+    whatIsOffered();
+  }
 
+  private void whatIsOffered() {
+    desktop.setTransferHandler(new DropOverlay.OnTheDesk(this));
+    new Timer(1000, e -> openWhatTheMachineUses()).start();
     // The menus and the bar are what is offered: this desk's own, the plugins' windows, and what
     // the plugins that are not here would bring, each where its kind goes.
     offered = new dev.plugdesk.desk.Offered(List.of(com.fpetrola.oozx.speccy.devices.Explains.class, DeskEquipment.class,
@@ -565,7 +549,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
         offering("File/Load State...", "ctrl L", 301, this::loadState),
         offering("File/Quit", "ctrl Q", 400, () -> dev.plugdesk.desk.DeskWindow.close(this)),
         new Offering("Emulator/New Machine", List.of(KeyStroke.getKeyStroke("ctrl N")), 100,
-            loadIcon("Sinclair_ZX_Spectrum-02b.svg"), null, () -> createNewEmulator(mockCore.apply(null, null)))));
+            loadIcon("Sinclair_ZX_Spectrum-02b.svg"), null, () -> createNewEmulator(mockCore.of(null, null, null)))));
     List<String> recent = config.getRecentFiles();
     for (int i = 0; i < recent.size(); i++) {
       String file = recent.get(i);
@@ -579,7 +563,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
     has.equipment().stream().map(kind -> offered.here(kind, kind.name(), () -> show(kind)))
         .sorted(java.util.Comparator.comparing(dev.plugdesk.desk.Action::path)).forEach(offers::add);
     for (com.fpetrola.oozx.speccy.machine.Spectrum model : models())
-      offers.add(offered.here(model, model.getName(), () -> createNewEmulator(mockCore.apply(null, model.getName()))));
+      offers.add(offered.here(model, model.getName(), () -> createNewEmulator(mockCore.of(null, model.getName(), null))));
     offers.add(pluginsWindow);
     for (com.fpetrola.oozx.speccy.devices.MachineTool tool : has.tools()) {
       if (tool.key() == null) continue;
@@ -632,15 +616,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
     ScreenSettings.setKeptProfiles(kept);
   }
 
-  /**
-   * Changes one screen knob everywhere: in what new emulators start with, in the file, and in
-   * the windows already open.
-   * <p>
-   * There used to be two ways to remember the same thing — this menu had its own fields in the
-   * configuration, older than the knobs — and the one that ran last won. A new emulator applied
-   * the saved defaults in its constructor and then had them overwritten by whatever the menu
-   * happened to hold, which for scan lines nobody had touched was off. One place now.
-   */
+  /** Changes one screen knob everywhere: in what new emulators start with, in the file and in the open windows. */
   @Override
   public void rememberScreen(String setting, String value) {
     setScreenDefault(setting, value);
@@ -694,11 +670,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
     return window != null ? mdi.frameOf(window) : equipment(name);
   }
 
-  /**
-   * Keeps a game to come back to. What is stored is the thing the launcher can open — the
-   * downloadable file or the path already loaded — and not the game's page, which would make an
-   * entry that can be read and not played.
-   */
+  /** Keeps what the launcher can open again, the file and not the page of the game. */
   @Override
   public void keep(EmulatorWindow window) {
     EmulatorInternalFrame machine = machines.stream().filter(one -> one == window).findFirst().orElseThrow();
@@ -752,23 +724,32 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
         System.err.println("Error restaurando snapshot guardado: " + ex.getMessage());
       }
     }
-    if (none) createNewEmulator(mockCore.apply(null, null));
-    else load(file, () -> {
-      if (gone)
-        throw new IllegalStateException(file + " is no longer there.");
-      return game;
-    }, entry.getGameName(), () -> { }, true);
+    if (gone) {
+      JOptionPane.showMessageDialog(this, "Could not load \"" + java.util.Objects.requireNonNullElse(entry.getGameName(), file)
+          + "\".\n\n" + file + " is no longer there.", "Load failed", JOptionPane.ERROR_MESSAGE);
+      return;
+    }
+    if (none) createNewEmulator(mockCore.of(null, null, null));
+    else new Opening(() -> this, game, java.util.Optional.ofNullable(entry.getGameName()), () -> { }).execute();
   }
 
-  /** The machine has that game, which is noted in the history afterwards, so that failing to is no error of opening. */
-  private void opened(EmulatorInternalFrame window, Running running) {
+  @Override
+  public EmulatorCore of(TheGame game, String model, java.util.function.Consumer<com.fpetrola.oozx.Speccy> like) {
+    return mockCore.of(game, model, like);
+  }
+
+  @Override
+  public void started(EmulatorCore core, TheGame game, java.util.Optional<String> called,
+                      java.util.Optional<TheGame.InTheCatalogue> who) {
+    EmulatorInternalFrame window = createNewEmulator(core, game.origin());
+    Running running = called.map(title -> new Running(game, title, who)).orElseGet(() -> new Running(game, null, who));
     openedOn.put(window, running);
     SwingUtilities.invokeLater(() -> config.played(running.game(), running.title()));
   }
 
   @Override
   public void open(TheGame game, Runnable whenDone) {
-    load(game.origin(), () -> game, game.inTheCatalogue().map(TheGame.InTheCatalogue::title).orElse(null), whenDone, true);
+    new Opening(() -> this, game, java.util.Optional.empty(), whenDone).execute();
   }
 
   /**
@@ -804,13 +785,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
     return java.util.Optional.ofNullable(openedOn.get(machine)).map(Running::game);
   }
 
-  /**
-   * Lo que se cerro deja de estar anotado.
-   * <p>
-   * Una ventana de un plugin cerrada seguia en el mapa de lo que hay abierto, asi que no se
-   * moria ni ella, ni el plugin que la trajo, ni el cargador de ese plugin: sacar un plugin no
-   * podia funcionar porque algo cerrado seguia usandolo.
-   */
+  /** Lo cerrado se olvida: anotado, su plugin no se podia sacar. */
   private void forgetWhatIsClosed() {
     equipment.values().forEach(open -> open.removeIf(JInternalFrame::isClosed));
     equipment.values().removeIf(java.util.List::isEmpty);
@@ -852,15 +827,6 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
         }
       }
     }.execute();
-  }
-
-  private static <T> T unlessDeclined(SwingWorker<?, ?> worker, java.util.concurrent.Callable<T> work) throws Exception {
-    try {
-      return work.call();
-    } catch (CancellationException declined) {
-      worker.cancel(false);
-      throw declined;
-    }
   }
 
   /** The recording goes into the window asking, or with none into whichever takes it. */
@@ -954,104 +920,12 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
   }
 
   public void loadInNewEmulator(String path) {
-    load(path, () -> Shelf.create().of(path), null, () -> { }, true);
-  }
-
-  /** El unico camino a una maquina. Se pregunta si algo lo abre antes de armarla. */
-  private void load(String path, Supplier<TheGame> taken, String title, Runnable whenDone, boolean mayAsk) {
-    String name = DownloadAndUnzip.nameOf(path);
-    JDialog loading = showLoading(Download.of(path).onThisDisk().isEmpty() ? "Fetching " + name + "..." : "Loading " + name + "...");
-    new SwingWorker<Runnable, Void>() {
-      @Override
-      protected Runnable doInBackground() throws Exception {
-        return unlessDeclined(this, () -> whatToDo(path, taken.get(), title, whenDone, mayAsk));
-      }
-
-      @Override
-      protected void done() {
-        loading.dispose();
-        try {
-          (isCancelled() ? whenDone : get()).run();
-        } catch (Exception e) {
-          JOptionPane.showMessageDialog(ZXSpectrumDesktopApp.this, "Could not load "
-              + (title != null ? "\"" + title + "\"" : path) + ".\n\n" + Widgets.reason(e),
-              "Load failed", JOptionPane.ERROR_MESSAGE);
-          whenDone.run();
-        }
-      }
-    }.execute();
-  }
-
-  /** What is to be done with a game, on the event thread: hand it to its player, start a machine or ask for what is missing. */
-  private Runnable whatToDo(String path, TheGame taking, String title, Runnable whenDone, boolean mayAsk) {
-    java.io.File file = taking.fileHandedTo(Path::toFile).getAbsoluteFile();
-    java.io.File first = taking.offeredTo(step -> java.util.Optional.of(step.toFile())
-        .filter(one -> OOSpectrumLauncher.somethingOpens(one) || has.opening(one).isPresent())).orElse(file);
-    if (first.isFile() && !OOSpectrumLauncher.somethingOpens(first)) {
-      if (has.opening(first).isEmpty()) {
-        List<String> beside = mayAsk ? kindsBeside(path, taking) : List.of();
-        return () -> {
-          nothingOpens(path, taking, file, beside, title, mayAsk);
-          whenDone.run();
-        };
-      }
-      return () -> {
-        if (!playedByAPlayer(taking))
-          throw new IllegalStateException("The window that opens " + first.getName() + " does not play it.");
-        whenDone.run();
-      };
-    }
-    if (mayAsk && file.isFile()) {
-      List<dev.plugdesk.app.Releases.Board> beside = WhatIsMissing.bringingBeside(kindsBeside(path, taking));
-      if (!beside.isEmpty()) return () -> WhatIsMissing.offer(this, beside,
-          "Beside " + DownloadAndUnzip.nameOf(path) + " there is more of the game than this build uses.",
-          () -> { somethingWasPluggedIn(); load(path, () -> taking, title, whenDone, false); },
-          () -> load(path, () -> taking, title, whenDone, false));
-    }
-    java.util.Optional<TheGame.InTheCatalogue> who = taking.inTheCatalogue()
-        .or(() -> java.util.Optional.ofNullable(has.aboutGames()).flatMap(knows -> knows.gameIn(taking)));
-    EmulatorCore core = mockCore.apply(taking,
-        taking.machine().or(() -> who.flatMap(TheGame.InTheCatalogue::machine)).orElse(null));
-    String called = who.map(TheGame.InTheCatalogue::title).orElse(title);
-    return () -> {
-      EmulatorInternalFrame machine = createNewEmulator(core, taking.origin());
-      opened(machine, new Running(taking, called, who));
-      whenDone.run();
-    };
-  }
-
-  private List<String> kindsBeside(String chosen, TheGame game) {
-    String picked = Download.of(chosen).onThisDisk().map(here -> here.getFileName().toString())
-        .orElseGet(() -> DownloadAndUnzip.nameOf(chosen)), real = game.fileHandedTo(file -> file.getFileName().toString());
-    java.util.function.UnaryOperator<String> stem = name -> name.replaceFirst("\\.[^.]*$", "").toLowerCase();
-    return game.dataOf(name -> !name.equals(picked) && !name.equals(real)
-            && (stem.apply(name).equals(stem.apply(picked)) || stem.apply(name).equals(stem.apply(real)))).stream()
-        .map(data -> OOSpectrumLauncher.kindOf(new java.io.File(data.name()))).distinct()
-        .filter(kind -> !picked.toLowerCase().endsWith("." + kind)).toList();
-  }
-
-  /** Lo que falta se ofrece junto con lo que se queria: traido, se abre ese mismo archivo. */
-  private void nothingOpens(String chosen, TheGame taking, java.io.File file, List<String> beside, String title, boolean mayAsk) {
-    String saidIt = "Nothing in this build knows how to open " + file.getName() + ".";
-    if (!mayAsk) {
-      JOptionPane.showMessageDialog(this, saidIt + "\n\nWhat was brought in did not change that.",
-          "This build cannot do that", JOptionPane.WARNING_MESSAGE);
-      return;
-    }
-    List<String> wanted = new java.util.ArrayList<>(List.of(OOSpectrumLauncher.kindOf(file)));
-    wanted.addAll(WhatIsMissing.nobodyHereAnswers(beside));
-    WhatIsMissing.bringWhatIsNeeded(this, wanted, saidIt,
-        () -> {
-          somethingWasPluggedIn();
-          java.util.function.Function<List<String>, String> which = parts -> taking.part().orElse("");
-          if (takenByAPlayer(taking).isPresent()) openChosen(taking);
-          else load(chosen, () -> taking.inTheCatalogue().map(known -> Shelf.create().of(taking.origin(), which, known))
-              .orElseGet(() -> Shelf.create().of(chosen, which)).onMachine(taking.machine().orElse(null)), title, () -> { }, false);
-        });
+    open(Shelf.create().of(path), () -> { });
   }
 
   /** Says to wait while work runs off the event thread; not modal, so the application stays usable. */
-  JDialog showLoading(String message) {
+  @Override
+  public JDialog showLoading(String message) {
     JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "Loading");
     JPanel panel = new JPanel(new BorderLayout(8, 8));
     panel.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
@@ -1180,6 +1054,21 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
     return on;
   }
 
+  @Override
+  public java.util.Optional<EmulatorInternalFrame> made(Runnable making) {
+    List<EmulatorInternalFrame> before = List.copyOf(machines);
+    making.run();
+    return machines.stream().filter(one -> !before.contains(one)).findFirst();
+  }
+
+  /** So that it is the one taken when an empty window of its kind is wanted. */
+  @Override
+  public void reuseFirst(MachineFrame window) {
+    equipment.values().forEach(open -> {
+      if (open.remove(window)) open.addFirst(window);
+    });
+  }
+
   /** The window that asked for a computer and has nothing to play into, so it is not handed a second one like it. */
   private com.fpetrola.oozx.speccy.devices.MachineFrame windowWantingAMachine;
 
@@ -1195,9 +1084,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
   public java.io.File choose(String what) {
     fileChooser.setDialogTitle(what);
     fileChooser.setCurrentDirectory(new java.io.File(config.getLastOpenDirectory()));
-    if (fileChooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
-      return null;
-    }
+    if (fileChooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return null;
     config.setLastOpenDirectory(fileChooser.getCurrentDirectory().getAbsolutePath());
     return fileChooser.getSelectedFile();
   }
@@ -1268,9 +1155,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
   private static boolean somebodyIsWriting() {
     KeyboardFocusManager focus = KeyboardFocusManager.getCurrentKeyboardFocusManager();
     Window window = focus.getFocusedWindow();
-    if (window instanceof Dialog dialog && dialog.isModal()) {
-      return true;
-    }
+    if (window instanceof Dialog dialog && dialog.isModal()) return true;
     Component owner = focus.getFocusOwner();
     return owner instanceof javax.swing.text.JTextComponent
         || owner instanceof JComboBox<?> list && (list.isEditable() || list.isPopupVisible());
@@ -1278,15 +1163,20 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
 
   /** The deck that goes with a machine built on a cassette, under it unless the person had already placed it. */
   private void cassetteFor(EmulatorInternalFrame machine, String path) {
-    MachineFrame asked = windowWantingAMachine;
-    windowWantingAMachine = null;
-    if (asked != null && !asked.isClosed()) {
-      asked.takeMachine(machine);
-      return;
-    }
-    MachineFrame window = path == null || !new java.io.File(path).isFile() ? null : openFor(new java.io.File(path));
-    if (window != null) {
-      window.attachTo(machine);
+    try {
+      MachineFrame asked = windowWantingAMachine;
+      windowWantingAMachine = null;
+      if (asked != null && !asked.isClosed()) {
+        asked.takeMachine(machine);
+        return;
+      }
+      MachineFrame window = path == null || !new java.io.File(path).isFile() ? null : openFor(new java.io.File(path));
+      if (window != null) {
+        window.attachTo(machine);
+      }
+    } catch (RuntimeException halfMade) {
+      machine.dispose();
+      throw halfMade;
     }
   }
 
@@ -1368,7 +1258,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
   /** El archivo no es de donde salio la maquina: eso lo dice la sesion. */
   @Override
   public EmulatorWindow machineFrom(File file) {
-    EmulatorCore core = mockCore.apply(Shelf.create().of(file.getPath()), null);
+    EmulatorCore core = mockCore.of(Shelf.create().of(file.getPath()), null, made -> { });
     core.setFilename(null);
     return createNewEmulator(core);
   }

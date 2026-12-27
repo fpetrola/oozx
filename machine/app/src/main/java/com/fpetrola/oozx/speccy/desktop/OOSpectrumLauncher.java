@@ -31,6 +31,7 @@ import com.fpetrola.oozx.speccy.peripherals.EmulatorCore;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.function.Consumer;
 import com.fpetrola.oozx.speccy.modules.machine.Machine;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.function.Function;
@@ -40,6 +41,12 @@ import static java.util.concurrent.Executors.newSingleThreadScheduledExecutor;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
 public class OOSpectrumLauncher {
+  /** A machine for a file, or a bare one for no game, of the model named or the usual; told to like before anything is loaded. */
+  @FunctionalInterface
+  interface Machines {
+    EmulatorCore of(TheGame game, String model, Consumer<Speccy> like);
+  }
+
   private ScheduledExecutorService scheduledExecutorService = newScheduledThreadPool(10);
   /** What is still happening on the machine just started: a tape typing LOAD, or nothing. */
   private StartsAMachineOn.Going going;
@@ -68,17 +75,29 @@ public class OOSpectrumLauncher {
 
     Function<String, EmulatorCore> mockCoreState =
         session -> known.apply(createSpeccy2(session));
-    ZXSpectrumDesktopApp zxSpectrumDesktopApp = new ZXSpectrumDesktopApp(mockCoreState, (game, chosenMachine) -> {
-      // Nothing asked for: a machine at the BASIC prompt, which is what "New Machine" means.
-      if (game == null) return known.apply(createBareSpeccy(chosenMachine));
-
-      EmulatorCore mockCore = known.apply(createSpeccy(game, chosenMachine));
-      mockCore.setFilename(game.fileHandedTo(Path::toString));
-      return mockCore;
-    });
+    ZXSpectrumDesktopApp zxSpectrumDesktopApp = new ZXSpectrumDesktopApp(mockCoreState, new Starting(known));
 
     appHolder[0] = zxSpectrumDesktopApp;
     inItsWindow(zxSpectrumDesktopApp, toOpen);
+  }
+
+  final class Starting implements Machines {
+    private final Function<Speccy, EmulatorCore> known;
+
+    Starting(Function<Speccy, EmulatorCore> known) {
+      this.known = known;
+    }
+
+    @Override
+    public EmulatorCore of(TheGame game, String model, Consumer<Speccy> like) {
+      // Nothing asked for: a machine at the BASIC prompt, which is what "New Machine" means.
+      if (game == null) return known.apply(createBareSpeccy(model));
+      File file = game.fileHandedTo(Path::toFile);
+      if (!somethingOpens(file)) throw new IllegalStateException("nothing in this build opens ." + kindOf(file) + " files");
+      EmulatorCore core = known.apply(createSpeccy(game, model, like));
+      core.setFilename(game.fileHandedTo(Path::toString));
+      return core;
+    }
   }
 
   private static java.util.function.Consumer<File> arrivingAt(ZXSpectrumDesktopApp desk) {
@@ -134,10 +153,10 @@ public class OOSpectrumLauncher {
    * what a tape is.
    */
   public Speccy createSpeccy(String filename, String chosenMachine) {
-    return createSpeccy(Shelf.create().of(filename), chosenMachine);
+    return createSpeccy(Shelf.create().of(filename), chosenMachine, made -> { });
   }
 
-  private Speccy createSpeccy(TheGame game, String chosenMachine) {
+  private Speccy createSpeccy(TheGame game, String chosenMachine, Consumer<Speccy> like) {
     File file = game.fileHandedTo(Path::toFile);
     Speccy speccy = Speccy.create();
     StartsAMachineOn opener = whoStartsOn(file);
@@ -147,6 +166,7 @@ public class OOSpectrumLauncher {
     becomeTheMachineItWants(speccy.machine, Optional.ofNullable(chosenMachine)
         .or(() -> Optional.ofNullable(opener).flatMap(starter -> starter.machineFor(game))));
     if (opener == null) nothingHereOpensThat(file);
+    like.accept(speccy);
     going = opener == null ? null : opener.start(speccy, game);
 
     extracted(speccy);

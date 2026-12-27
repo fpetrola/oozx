@@ -1,4 +1,4 @@
 # cerco baseline v1 type-methods: ceiling, key
 84	emulator/src/main/java/com/fpetrola/z80/instructions/cache/InstructionCloner.java|com.fpetrola.z80.instructions.cache.InstructionCloner
 79	emulator/src/main/java/com/fpetrola/z80/instructions/factory/DefaultInstructionFactory.java|com.fpetrola.z80.instructions.factory.DefaultInstructionFactory
-83	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|com.fpetrola.oozx.speccy.desktop.ZXSpectrumDesktopApp
+82	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|com.fpetrola.oozx.speccy.desktop.ZXSpectrumDesktopApp

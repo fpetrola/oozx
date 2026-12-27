@@ -88,6 +88,14 @@ public abstract class DeviceFrame<P extends Peripheral & Pluggable> extends Mach
   }
 
   @Override
+  public boolean resetsOnPlugging(com.fpetrola.oozx.speccy.peripherals.EmulatorCore onto) {
+    return onto.machine().filter(into -> {
+      P wired = find(into);
+      return wired != null && !wired.isPluggedIn() && wired.fitsOn(into.machine.current) && wired.hasHardReset();
+    }).isPresent();
+  }
+
+  @Override
   protected void machineChanged(Speccy was, Speccy now) {
     connect(was, device, false);
     device = now == null ? null : find(now);

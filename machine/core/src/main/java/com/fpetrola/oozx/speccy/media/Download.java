@@ -34,6 +34,9 @@ public interface Download {
   /** Whether nothing has to be brought to have it: a file of this disk that exists, or what was brought before. */
   boolean isHere();
 
+  /** The name of what is loaded from it, told by the address alone: ZXDB lists a plain .tzx as .tzx.zip. */
+  String nameInside();
+
   static Download of(String address) {
     return new DownloadAndUnzip(address);
   }

@@ -31,8 +31,10 @@ import java.awt.SecondaryLoop;
 import java.awt.Toolkit;
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -44,6 +46,7 @@ class KeptSession implements DeskSession {
   /** The windows kept that are not open: they come back when something is plugged in, or are kept again as they were. */
   private List<WindowState> waiting = new ArrayList<>();
   private final Set<WindowState> asked = new HashSet<>();
+  private final Map<String, List<WindowState>> toTell = new HashMap<>();
   /** False until they first came back, and while they do: what was written stays as it was. */
   private boolean settled;
 
@@ -84,16 +87,22 @@ class KeptSession implements DeskSession {
 
   @Override
   public void offerToForget(String notice, WindowState machine) {
-    if (!asked.add(machine)) return;
+    if (asked.add(machine)) toTell.computeIfAbsent(notice, this::askLater).add(machine);
+  }
+
+  /** One question for all that failed alike, asked once they have all been tried. */
+  private List<WindowState> askLater(String notice) {
+    List<WindowState> machines = new ArrayList<>();
     TellsThePerson.that(notice);
     SwingUtilities.invokeLater(() -> {
-      String[] choices = {"OK", "Forget it"};
+      toTell.remove(notice);
+      String[] choices = {"OK", machines.size() > 1 ? "Forget all " + machines.size() : "Forget it"};
       if (JOptionPane.showOptionDialog(desk, notice, "This build cannot do that", JOptionPane.DEFAULT_OPTION,
-          JOptionPane.WARNING_MESSAGE, null, choices, choices[0]) == 1 && waiting.remove(machine)) {
-        new File(machine.getFilePath()).delete();
-        write();
-      }
+          JOptionPane.WARNING_MESSAGE, null, choices, choices[0]) != 1) return;
+      machines.stream().filter(waiting::remove).forEach(machine -> new File(machine.getFilePath()).delete());
+      write();
     });
+    return machines;
   }
 
   @Override

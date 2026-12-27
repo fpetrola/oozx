@@ -75,7 +75,7 @@ class TheToolsAreToldTheMachineGoesTest {
 
   private void onTheDesk(java.util.function.BiConsumer<ZXSpectrumDesktopApp, EmulatorInternalFrame> asked) throws Exception {
     SwingUtilities.invokeAndWait(() -> {
-      ZXSpectrumDesktopApp desk = new ZXSpectrumDesktopApp(session -> null, (game, machine) -> null);
+      ZXSpectrumDesktopApp desk = new ZXSpectrumDesktopApp(session -> null, (game, machine, like) -> null);
       EmulatorInternalFrame machine = desk.createNewEmulator(new MockEmulatorCore(new JPanel()) {
         @Override
         public void finishEmulation() {

@@ -1188,6 +1188,12 @@ class ShelfTest {
     }
   }
 
+  @Test
+  void filesOfOneNameAreToldApartByTheirFolders() {
+    assertEquals(List.of("jsw.tap", "miner.z80  (a)", "miner.z80  (old/b)", "miner.z80  (new/b)"),
+        games().namesTellingApart(List.of("/games/jsw.tap", "http://x/a/miner.z80", "/old/b/miner.z80", "/new/b/miner.z80")));
+  }
+
   private static List<Path> loadableOf(String address) throws IOException {
     return Download.of(address).brought().stream()
         .filter(file -> DownloadAndUnzip.loadable(file.getFileName().toString())).toList();

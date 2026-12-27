@@ -5,7 +5,6 @@
 80	emulator/src/main/java/com/fpetrola/z80/registers/RegisterBank.java|com.fpetrola.z80.registers.RegisterBank.get(RegisterName)
 42	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/OOSpectrumConnector.java|com.fpetrola.oozx.speccy.bridge.OOSpectrumConnector.init(LibretroCore, LibretroCore.bridge_command)
 69	machine/core/src/main/java/com/fpetrola/oozx/EmulatorModule.java|com.fpetrola.oozx.EmulatorModule.configure()
-44	machine/core/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|com.fpetrola.oozx.speccy.media.DownloadAndUnzip.scoreOf(String)
 42	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/timer/Timer.java|com.fpetrola.oozx.speccy.modules.timer.Timer.Tick.run(long)
 41	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenProfile.java|com.fpetrola.oozx.speccy.screen.ScreenProfile.presets()
 105	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenSettings.java|com.fpetrola.oozx.speccy.screen.ScreenSettings.settings()

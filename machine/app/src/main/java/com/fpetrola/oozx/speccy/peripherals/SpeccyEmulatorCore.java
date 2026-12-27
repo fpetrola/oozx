@@ -46,9 +46,16 @@ public class SpeccyEmulatorCore extends MockEmulatorCore {
     return java.util.Optional.of(speccy);
   }
 
-  public SpeccyEmulatorCore(Speccy speccy) {
-    super(new SpeccyScreen(speccy.picture.pixels, com.fpetrola.oozx.speccy.modules.display.Picture.STRIDE));
+  private final SpeccyScreen screen;
+
+  private SpeccyEmulatorCore(Speccy speccy, SpeccyScreen screen) {
+    super(screen);
+    this.screen = screen;
     this.speccy = speccy;
+  }
+
+  public SpeccyEmulatorCore(Speccy speccy) {
+    this(speccy, new SpeccyScreen(speccy.picture.pixels, com.fpetrola.oozx.speccy.modules.display.Picture.STRIDE));
     // Clicking the picture puts the keyboard on the machine. Without it, whatever was clicked last
     // keeps the focus - a toolbar button, usually - and then Enter presses that button instead of
     // reaching the Spectrum.
@@ -56,7 +63,7 @@ public class SpeccyEmulatorCore extends MockEmulatorCore {
     // Whatever changes the machine - a tape named for a 128K, a snapshot, the box itself - says so
     // once, here, instead of each caller remembering to announce it.
     speccy.machine.addMachineChangeListener(newMachine -> announceMachine(newMachine.getName()));
-    turbo = speccy.speed.emulation != 100;
+    turbo = speccy.speed.emulation() != 100;
   }
 
   private String filename;
@@ -149,6 +156,19 @@ public class SpeccyEmulatorCore extends MockEmulatorCore {
         panel.requestFocusInWindow();
       }
     });
+  }
+
+  @Override
+  public void handOverTo(EmulatorCore next) {
+    next.machine().ifPresent(other -> other.takeSpeedOf(speccy));
+    next.setGeneralOption("mute", isMuted());
+    next.wear(screen.getScreenSettings().values(), screen.getZoom());
+  }
+
+  @Override
+  public void wear(java.util.Map<String, String> look, double zoom) {
+    screen.getScreenSettings().apply(look);
+    screen.setZoom(zoom);
   }
 
   public void finishEmulation() {

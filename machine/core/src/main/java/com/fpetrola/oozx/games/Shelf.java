@@ -38,6 +38,9 @@ public interface Shelf {
   /** What a file carries, as told by whichever carrier knows, without making a game of it. */
   java.util.Map<String, byte[]> partsOf(java.nio.file.Path file);
 
+  /** Each file by its name and, where several share it, the fewest of its folders that tell it apart. */
+  java.util.List<String> namesTellingApart(java.util.List<String> paths);
+
   /** The shelf of this machine, recognising, taking apart and finding data with whatever plugins are here now. */
   static Shelf create() {
     return new ShelfHere(Plugins.found(WhoTheGameIs.class), Plugins.found(Carrier.class), Plugins.found(GameDataSource.class));

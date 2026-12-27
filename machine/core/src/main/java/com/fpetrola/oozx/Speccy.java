@@ -36,13 +36,16 @@ import com.fpetrola.oozx.speccy.modules.ports.MachinePortBus;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.fpetrola.oozx.config.Settings;
+import com.fpetrola.oozx.speccy.peripherals.Peripheral;
+import com.fpetrola.oozx.speccy.peripherals.Pluggable;
+import java.util.Set;
 import com.fpetrola.oozx.speccy.modules.timer.Speed;
 import com.google.inject.util.Modules;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 
 @Singleton
-public class Speccy {
+public class Speccy implements Likeness {
   public final SpectrumZ80Clock zxClock;
   public final EmulationSession session;
   public final Speed speed;
@@ -136,6 +139,30 @@ public class Speccy {
     timer.onSpeed(managed -> { if (control != null) control.notifySpeed((float) managed); });
   }
 
+  @Override
+  public void becomeLike(Speccy other) {
+    speed.emulation = other.speed.emulation();
+    Settings.Edits theirs = new Settings.Edits();
+    theirs.copyFrom(other.settings().devices());
+    theirs.applyTo(settings().devices().stream().map(own -> new Settings.Configurable(own.device(), new Settings.Values() {
+      public Object get(String property) {
+        return own.values().get(property);
+      }
+
+      public void set(String property, Object value) {
+        if (!own.device().isMedia(property)) own.values().set(property, value);
+      }
+    })).toList());
+    plugLike(other);
+  }
+
+  private void plugLike(Speccy other) {
+    Set<Peripheral> wanted = peripheralRegistry.pluggedAsIn(other.peripheralRegistry);
+    wanted.removeIf(board -> !board.fitsOn(machine.current) || !roms.readyFor(board));
+    peripheralRegistry.allThatAre(Pluggable.class).stream().filter(wanted::contains).forEach(socket -> socket.plugIn(true));
+    if (peripheralRegistry.update()) machine.reset(true);
+  }
+
   /**
    * The machine walked part by part: the machine, the model chosen (which pages the memory
    * through its ports, when it does), the processor, the memory, the border and the clock, always in that order, and then every peripheral that is switched on,
@@ -168,6 +195,12 @@ public class Speccy {
   }
 
   /** Runs at that speed from the next frame on. */
+  @Override
+  public void takeSpeedOf(Speccy other) {
+    int chosen = other.speed.emulation();
+    loop.later(() -> speed.setEmulation(chosen));
+  }
+
   public void changeSpeed(int emulationSpeed) {
     loop.later(() -> timer.changeSpeed(emulationSpeed));
   }

@@ -52,6 +52,11 @@ types:
     kind: interface
     members:
       - "devices(): java.util.List<Class<? extends com.fpetrola.oozx.speccy.peripherals.Peripheral>>"
+  "com.fpetrola.oozx.Likeness":
+    kind: interface
+    members:
+      - "becomeLike(Speccy): void"
+      - "takeSpeedOf(Speccy): void"
   "com.fpetrola.oozx.config.RomFiles.Consent":
     kind: interface
     members:
@@ -68,6 +73,7 @@ types:
     kind: interface
     members:
       - "choicesFor(String): List<?>"
+      - "isMedia(String): boolean"
       - "name(): String"
       - "properties(): List<String>"
       - "saidAbout(String): String"
@@ -113,6 +119,7 @@ types:
     kind: interface
     members:
       - "create(): Shelf"
+      - "namesTellingApart(java.util.List<String>): java.util.List<String>"
       - "of(String): TheGame"
       - "of(String, java.util.function.Function<java.util.List<String>,String>): TheGame"
       - "of(String, java.util.function.Function<java.util.List<String>,String>, TheGame.InTheCatalogue): TheGame"
@@ -219,6 +226,7 @@ types:
     members:
       - "brought(): List<Path>"
       - "isHere(): boolean"
+      - "nameInside(): String"
       - "of(String): Download"
       - "onThisDisk(): Optional<Path>"
   "com.fpetrola.oozx.speccy.modules.display.Border.BeamAt":
@@ -287,6 +295,10 @@ types:
       - "isOpen(): boolean"
       - "open(String, int[], int[]): int"
       - "play(int[], int): void"
+  "com.fpetrola.oozx.speccy.modules.timer.Hurried":
+    kind: interface
+    members:
+      - "hurried(boolean): void"
   "com.fpetrola.oozx.speccy.modules.ula.EarLine":
     kind: interface
     members:
@@ -330,6 +342,10 @@ types:
       - "beside(com.fpetrola.oozx.games.TheGame): void"
       - "bySomeoneReplayingIt(boolean): void"
       - "files(): java.util.Map<String,byte[]>"
+  "com.fpetrola.oozx.speccy.peripherals.Matching":
+    kind: interface
+    members:
+      - "pluggedAsIn(PeripheralRegistry): Set<Peripheral>"
   "com.fpetrola.oozx.speccy.peripherals.Peripheral":
     kind: interface
     members:

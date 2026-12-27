@@ -40,11 +40,21 @@ types:
     kind: interface
     members:
       - "name(): String"
+  "com.fpetrola.oozx.speccy.devices.DraggedGame":
+    kind: interface
+    members:
+      - "doubleClicked(): void"
+      - "offer(Starts): void"
+  "com.fpetrola.oozx.speccy.devices.DraggedGame.Starts":
+    kind: interface
+    members:
+      - "offered(String, List<TheGame>, List<TheGame>): void"
   "com.fpetrola.oozx.speccy.devices.EmulatorWindow":
     kind: interface
     members:
       - "frame(): java.util.Optional<javax.swing.JInternalFrame>"
       - "machine(): Speccy"
+      - "replaceWith(com.fpetrola.oozx.games.TheGame): void"
   "com.fpetrola.oozx.speccy.devices.Equipment":
     kind: interface
     members:
@@ -81,6 +91,10 @@ types:
       - "label(): String"
       - "open(File): void"
       - "open(TheGame, File, String, String): void"
+  "com.fpetrola.oozx.speccy.devices.ResetsOnPlugging":
+    kind: interface
+    members:
+      - "resetsOnPlugging(EmulatorCore): boolean"
   "com.fpetrola.oozx.speccy.devices.Session":
     kind: interface
     members:
@@ -100,5 +114,7 @@ types:
       - "deviceSettings(): java.util.List<Settings.Configurable>"
       - "getKeyListener(): KeyListener"
       - "getPanel(): JComponent"
+      - "handOverTo(EmulatorCore): void"
       - "machine(): java.util.Optional<com.fpetrola.oozx.Speccy>"
       - "ownSettings(): Settings.Configurable"
+      - "wear(java.util.Map<String,String>, double): void"
