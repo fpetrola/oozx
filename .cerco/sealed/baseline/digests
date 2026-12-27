@@ -70,7 +70,7 @@ a39abe565eac6479a6b59a599e3057fc8c3019c44420866211342237e5ffc873	emulator/src/ma
 30cc4a9c5746fe8798c2655fd6904654163959ca11b4d29e6b89536af11c5902	emulator/src/main/java/com/fpetrola/z80/instructions/impl/EI.java
 b08df6f991fe2031adf2d85d6f5bc209b88c0831a614c7438b5e2bc64629e24e	emulator/src/main/java/com/fpetrola/z80/instructions/impl/Ex.java
 1e42b1768ca1f63db73b00c91979230cc759d9b5559d1faa9e6a21c868c3b80b	emulator/src/main/java/com/fpetrola/z80/instructions/impl/Exx.java
-ba8e02f982133c18d5932ce9778eed5d927b080a742985eb58a7ee716cbeffcf	emulator/src/main/java/com/fpetrola/z80/instructions/impl/Halt.java
+5db366d932a24265bed0b2085a82015574de26f82e255b98ff7e37427dc3c489	emulator/src/main/java/com/fpetrola/z80/instructions/impl/Halt.java
 040075f5276d686c97edb8c303e5d4f097541c341ffd3d3c2a9f3c8f7481eeb3	emulator/src/main/java/com/fpetrola/z80/instructions/impl/IM.java
 2c38b5cbd94af848afae795dfa6b5ed68f6de1fdee0076c0a96374b577a843da	emulator/src/main/java/com/fpetrola/z80/instructions/impl/In.java
 fe7a06405ab00ed7f8215a01905543103494f6e9dd9464bece312cfa7468664f	emulator/src/main/java/com/fpetrola/z80/instructions/impl/Inc.java

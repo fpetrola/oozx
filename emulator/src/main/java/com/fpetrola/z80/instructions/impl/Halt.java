@@ -32,10 +32,8 @@ public class Halt extends AbstractInstruction implements JumpInstruction {
 
   @Override
   public void execute() {
-    if (!state.isHalted()) {
-      state.halt();
-      setNextPC(state.getPc().read());
-    }
+    state.halt();
+    setNextPC(state.getPc().read());
   }
 
   public void accept(InstructionVisitor<?> visitor) {

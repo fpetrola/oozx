@@ -1,4 +1,4 @@
-// Written by the build from the model, not by hand. Model: b2d3e313f0cd6995
+// Written by the build from the model, not by hand. Model: da1a063d274330ee
 
 package com.fpetrola.oozx.generated;
 
@@ -71,9 +71,6 @@ static final int[] SZ53 = new int[0x100];
       }
   }
 
-  private int _nextPC159 = -1;
-  private int _nextPC871 = -1;
-  private int _nextPC2223 = -1;
 
   public GeneratedSpectrumZ80(DecodedMemoryBus ram, Ula ula, SpectrumZ80Clock clock, Display display, IO io, byte[] noMreqRun2, byte[] noMreqRun3, byte[] noMreqRun4, byte[] noMreqRun5, byte[] noMreqRun6, byte[] noMreqRun7, Covering[] reading, Covering[] writing) {
     this.ram = ram;
@@ -1430,10 +1427,9 @@ static final int[] SZ53 = new int[0x100];
           break;
       }
       case 0x76: {
-          if (!state.isHalted()) {
-              state.halt();
-              _nextPC159 = PC;
-          }
+          int _nextPC159;
+          state.halt();
+          _nextPC159 = PC;
           PC = _nextPC159 == -1 ? (PC + 1) & 0xFFFF : _nextPC159;
           break;
       }
@@ -7707,10 +7703,9 @@ static final int[] SZ53 = new int[0x100];
           break;
       }
       case 0x76: {
-          if (!state.isHalted()) {
-              state.halt();
-              _nextPC871 = PC;
-          }
+          int _nextPC871;
+          state.halt();
+          _nextPC871 = PC;
           PC = _nextPC871 == -1 ? (PC + 2) & 0xFFFF : _nextPC871;
           break;
       }
@@ -19266,10 +19261,9 @@ static final int[] SZ53 = new int[0x100];
           break;
       }
       case 0x76: {
-          if (!state.isHalted()) {
-              state.halt();
-              _nextPC2223 = PC;
-          }
+          int _nextPC2223;
+          state.halt();
+          _nextPC2223 = PC;
           PC = _nextPC2223 == -1 ? (PC + 2) & 0xFFFF : _nextPC2223;
           break;
       }
