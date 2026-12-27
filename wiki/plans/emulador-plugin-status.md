@@ -11,7 +11,7 @@ Plan: `wiki/plans/emulador-plugin-plan.md`.
 
 | Fase | Objetivo | Estado |
 |---|---|---|
-| 0 | Ensayo en una copia: el emulador como plugin con un solo dispositivo | 🔄 En curso, en una copia aparte |
+| 0 | Ensayo en una copia: el emulador como plugin con un solo dispositivo | 🔄 En curso: anda y da la misma imagen; falta medir la velocidad y listar los accesos entre plugins |
 | 1 | Un contrato entre el escritorio y el emulador, sin `Speccy` | ⬜ Pendiente |
 | 2 | Partir `core`: juegos, descargas y configuración van con el escritorio | ⬜ Pendiente |
 | 3 | Partir `kit` y `app` | ⬜ Pendiente |

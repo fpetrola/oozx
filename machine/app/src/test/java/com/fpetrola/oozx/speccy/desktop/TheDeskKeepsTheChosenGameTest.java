@@ -18,6 +18,7 @@
 
 package com.fpetrola.oozx.speccy.desktop;
 
+import java.awt.GraphicsEnvironment;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -90,6 +91,7 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.RETURNS_DEFAULTS;
 import static org.mockito.Mockito.when;
 import static org.mockito.ArgumentMatchers.any;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /** A zip chosen on the desk is still the game once a machine, a deck or a recent file is made of it. */
 class TheDeskKeepsTheChosenGameTest {
@@ -1196,6 +1198,7 @@ class TheDeskKeepsTheChosenGameTest {
 
   @Test
   void whatIsBesideIsOfferedWithoutTheChosenZipItself() throws Exception {
+    assumeFalse(GraphicsEnvironment.isHeadless(), "opening a game says so in a window");
     Path zip = zip("exo lon.zip", "exolon.z80");
     Files.writeString(disk.resolve("exo lon.gfx"), "colours");
     Method kindsBeside = Opening.class.getDeclaredMethod("kindsBeside");
