@@ -434,7 +434,7 @@ b1ecffe01af0154a3157319ce1457205b8c4731ce77fcb376aaaf492cc3a505c	machine/core/sr
 e046dd67f43949682165bf582595a7610186a66c9d710a08c1b65935da9a0caa	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/sound/AudioSource.java
 e7aaf42af9e7a069a3246f48efaa940e3a28babdc23d8486fbde458afd5c5f58	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/sound/Colouring.java
 5d577e641e8b9f887b7ffacacc8236b2efaf378e8ef49380145987ca9fa58fa8	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/sound/SilentSoundDevice.java
-0af435ba22475ba434b0beadfa75b8cf9235c643c595efe3ae8f983be2e7c324	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/sound/Sound.java
+f45edf2c7dee10d2e6fd62809bd9c5848e10a9abb8ddc1f3070109110adf2ffb	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/sound/Sound.java
 4f4e1a3d710356027ce019f9b743bc84a3d97dff8612cd036eeebe0c1b8e358c	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/sound/SoundCard.java
 9ef7d1f877be93704afe49f8b12887b636d6cd9b355b1bc28e7ded6c6918ab5c	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/sound/blip/BlipBuffer.java
 7f5933336706b6cd382ccb98e16a65ebae8f82f25e033efc8eddc3038bc4f0d4	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/sound/blip/BlipEq.java
@@ -582,7 +582,7 @@ a057f3b9b00d4f613e4b81ae18216ee72f312958a8bd205e24aa48836b61fb08	machine/host/so
 266e4a47a7772380350156a5a63e996e8540d811f4747d2394ba4fd3e6f6adf5	machine/host/sound/src/main/java/com/fpetrola/oozx/speccy/modules/sound/Dac.java
 1d810d37bdedf7b11d08fb34423860fcabb345abc158a2f40105ebc9aa6e775e	machine/host/sound/src/main/java/com/fpetrola/oozx/speccy/modules/sound/DacDevice.java
 3550457e63867f80bd5a2608cd76cfcde25063ef5753d632ffb8695cb0587cbf	machine/host/sound/src/main/java/com/fpetrola/oozx/speccy/modules/sound/JavaSoundDevice.java
-84e011c73504c1fa04a6016b903425bfe64abbcdddf808cf7477913aa58bb190	machine/host/sound/src/test/java/model/tests/devices/TheCardComesWithTheModuleTest.java
+239aa55e235249bb201724bea0c65e46b13e7bd871fbe9984ff2c44c6a15b784	machine/host/sound/src/test/java/model/tests/devices/TheCardComesWithTheModuleTest.java
 1f6f91458d5d8424de9742fa5d2ad9fcfd5f046da3692a910dd0835212b044ad	machine/machines/src/main/java/com/fpetrola/oozx/speccy/machine/Spec48.java
 4302e500e423b0fda277a3c10d68fdc691d70848fa3dd36cf83fbf148a48773a	machine/machines/src/main/java/com/fpetrola/oozx/speccy/machines/Machines.java
 de748de9e5c6c00dcb5d44b158d9c7d263a9872c9366eff893ddfb94274f7418	machine/machines/src/test/java/model/suites/MachineSuite.java

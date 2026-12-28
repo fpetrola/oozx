@@ -21,7 +21,9 @@ import com.fpetrola.oozx.speccy.modules.sound.SilentSoundDevice;
 import com.fpetrola.oozx.speccy.modules.sound.SoundCard;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** With this module on the classpath the mix reaches the platform's audio; a test can still ask for silence over it. */
 class TheCardComesWithTheModuleTest {
@@ -35,5 +37,25 @@ class TheCardComesWithTheModuleTest {
     Speccy speccy = Speccy.create(new com.fpetrola.oozx.speccy.modules.z80.SpectrumZ80Clock(),
         binder -> binder.bind(SoundCard.class).to(SilentSoundDevice.class));
     assertInstanceOf(SilentSoundDevice.class, speccy.sound.card());
+  }
+
+  @Test
+  void theCardReplacedIsLetGoOfAndTheSameOneAgainIsNot() {
+    boolean[] open = {true};
+    SoundCard first = new SilentSoundDevice() {
+      @Override
+      public void close() {
+        open[0] = false;
+      }
+    };
+    Speccy speccy = Speccy.create(new com.fpetrola.oozx.speccy.modules.z80.SpectrumZ80Clock(),
+        binder -> binder.bind(SoundCard.class).toInstance(first));
+    open[0] = true;
+
+    speccy.sound.setCard(first);
+    assertTrue(open[0], "the same card again goes on playing");
+
+    speccy.sound.setCard(new SilentSoundDevice());
+    assertFalse(open[0], "nobody else has the card to close it");
   }
 }

@@ -219,6 +219,7 @@ public class Sound implements AudioOutput {
   }
 
   public void setCard(SoundCard card) {
+    if (card != this.card) this.card.close();
     this.card = card;
   }
 
