@@ -149,16 +149,21 @@ class TheDeskKeepsTheChosenGameTest {
   }
 
   /** The real desk, with no window opened for a file, only told which. */
-  private static ZXSpectrumDesktopApp desk(OOSpectrumLauncher.Machines machines, AtomicReference<File> opened)
+  private static ZXSpectrumDesktopApp desk(MachinesOnTheDesk.MachineMaker machines, AtomicReference<File> opened)
       throws Exception {
     AtomicReference<ZXSpectrumDesktopApp> made = new AtomicReference<>();
-    SwingUtilities.invokeAndWait(() -> made.set(new ZXSpectrumDesktopApp(session -> null, machines) {
+    SwingUtilities.invokeAndWait(() -> made.set(new ZXSpectrumDesktopApp(new MachinesOnTheDesk() {
       @Override
-      public MachineFrame openFor(File file) {
-        opened.set(file);
-        return null;
+      public MachinesOnTheDesk.MachineMaker building() {
+        return machines;
       }
-    }));
+
+      @Override
+      public Optional<MachineFrame> openFor(File file) {
+        opened.set(file);
+        return Optional.empty();
+      }
+    })));
     return made.get();
   }
 
@@ -287,7 +292,7 @@ class TheDeskKeepsTheChosenGameTest {
     ZXSpectrumDesktopApp desk = desk((file, machine, like) -> null, opened);
     Speccy speccy = Speccy.create();
     speccy.init();
-    SwingUtilities.invokeAndWait(() -> desk.createNewEmulator(startedOn(speccy, disk.resolve("exolon.tap")), zip.toString()));
+    SwingUtilities.invokeAndWait(() -> AWindowNothingOpensYetTest.machines(desk).createNewEmulator(startedOn(speccy, disk.resolve("exolon.tap")), zip.toString()));
     assertEquals("exolon.tap", opened.get().getName());
   }
 
@@ -327,7 +332,7 @@ class TheDeskKeepsTheChosenGameTest {
     ZXSpectrumDesktopApp desk = desk((file, machine, like) -> null, opened);
     Speccy speccy = Speccy.create();
     speccy.init();
-    SwingUtilities.invokeAndWait(() -> desk.createNewEmulator(new SpeccyEmulatorCore(speccy), zip.toString()));
+    SwingUtilities.invokeAndWait(() -> AWindowNothingOpensYetTest.machines(desk).createNewEmulator(new SpeccyEmulatorCore(speccy), zip.toString()));
   }
 
   @Test
@@ -335,7 +340,7 @@ class TheDeskKeepsTheChosenGameTest {
     Path snapshot = Files.write(disk.resolve("exolon.z80"), new byte[] {1});
     Speccy speccy = Speccy.create();
     speccy.init();
-    for (OOSpectrumLauncher.Machines machines : List.<OOSpectrumLauncher.Machines>of(
+    for (MachinesOnTheDesk.MachineMaker machines : List.<MachinesOnTheDesk.MachineMaker>of(
         (file, machine, like) -> startedOn(speccy, snapshot),
         (file, machine, like) -> {
           throw new IllegalStateException("no machine");
@@ -357,10 +362,10 @@ class TheDeskKeepsTheChosenGameTest {
         when(chooser.getSelectedFile()).thenReturn(chosen);
         when(chooser.getCurrentDirectory()).thenReturn(disk.toFile());
       })) {
-        ZXSpectrumDesktopApp desk = new ZXSpectrumDesktopApp(session -> null, (game, machine, like) -> null);
+        ZXSpectrumDesktopApp desk = AWindowNothingOpensYetTest.deskWith((game, machine, like) -> null);
         Speccy speccy = Speccy.create();
         speccy.init();
-        desk.createNewEmulator(new SpeccyEmulatorCore(speccy));
+        AWindowNothingOpensYetTest.machines(desk).createNewEmulator(new SpeccyEmulatorCore(speccy));
         JMenuItem save = Arrays.stream(desk.menus().getMenu(0).getMenuComponents()).filter(JMenuItem.class::isInstance)
             .map(JMenuItem.class::cast).filter(item -> item.getText().equals("Save State...")).findFirst().orElseThrow();
         said.clear();
@@ -385,18 +390,32 @@ class TheDeskKeepsTheChosenGameTest {
       speccy.init();
       bare = () -> new SpeccyEmulatorCore(speccy);
       AtomicReference<ZXSpectrumDesktopApp> made = new AtomicReference<>();
-      OOSpectrumLauncher.Machines building = (game, machine, like) -> {
+      MachinesOnTheDesk.MachineMaker building = (game, machine, like) -> {
         given.add(game == null ? "bare" : game.fileHandedTo(file -> file.getFileName().toString()));
         machines.add(String.valueOf(machine));
         return new SpeccyEmulatorCore(speccy);
       };
-      SwingUtilities.invokeAndWait(() -> made.set(new ZXSpectrumDesktopApp(session -> {
-        restored.incrementAndGet();
-        return new SpeccyEmulatorCore(speccy);
-      }, building) {
+      MachinesOnTheDesk.MachineMaker restoring = new MachinesOnTheDesk.MachineMaker() {
         @Override
-        public MachineFrame openFor(File file) {
-          return null;
+        public MachineCore of(TheGame game, String machine, Consumer<Speccy> like) {
+          return building.of(game, machine, like);
+        }
+
+        @Override
+        public Optional<MachineCore> restored(String session) {
+          restored.incrementAndGet();
+          return Optional.of(new SpeccyEmulatorCore(speccy));
+        }
+      };
+      SwingUtilities.invokeAndWait(() -> made.set(new ZXSpectrumDesktopApp(new MachinesOnTheDesk() {
+        @Override
+        public MachinesOnTheDesk.MachineMaker building() {
+          return restoring;
+        }
+
+        @Override
+        public Optional<MachineFrame> openFor(File file) {
+          return Optional.empty();
         }
 
         @Override
@@ -405,7 +424,7 @@ class TheDeskKeepsTheChosenGameTest {
           windows.add(window);
           return window;
         }
-      }));
+      })));
       desk = made.get();
       SwingUtilities.invokeAndWait(() -> {
         desk.configuration().getSnapshotHistory().clear();
@@ -445,7 +464,7 @@ class TheDeskKeepsTheChosenGameTest {
     SwingUtilities.invokeAndWait(() -> {
       Desk desk = noting.desk;
       assertEquals(Optional.of(zip.toString()), desk.gameOn(noting.windows.getLast()).map(TheGame::origin));
-      assertEquals(Optional.empty(), desk.gameOn(noting.desk.createNewEmulator(noting.bare.get())));
+      assertEquals(Optional.empty(), desk.gameOn(AWindowNothingOpensYetTest.machines(noting.desk).createNewEmulator(noting.bare.get())));
     });
   }
 
@@ -600,8 +619,9 @@ class TheDeskKeepsTheChosenGameTest {
     Object equipment = plugged("equipment", Set.of(playing));
     try {
       SwingUtilities.invokeAndWait(() -> {
-        EmulatorInternalFrame machine = noting.desk.createNewEmulator(noting.bare.get());
-        noting.desk.show(playing);
+        EmulatorInternalFrame machine = AWindowNothingOpensYetTest.machines(noting.desk).createNewEmulator(noting.bare.get());
+        AWindowNothingOpensYetTest.machines(noting.desk).equipment().another(playing.name()).orElseThrow()
+            .attachTo(machine);
         noting.desk.keep(machine);
       });
     } finally {
@@ -810,11 +830,11 @@ class TheDeskKeepsTheChosenGameTest {
           }
 
           @Override
-          public void open(TheGame game, File file, String from, String entry) {
+          public void open(TheGame game, File file, String from) {
             handed.set(game.fileHandedTo(real -> real.getFileName().toString()));
             played.set(game);
-            origin.set(entry == null ? from : from + "#" + entry);
-            Opens.super.open(game, file, from, entry);
+            origin.set(game.part().map(entry -> from + "#" + entry).orElse(from));
+            Opens.super.open(game, file, from);
           }
 
           @Override
@@ -980,10 +1000,15 @@ class TheDeskKeepsTheChosenGameTest {
     CompletableFuture<Boolean> playing = new CompletableFuture<>();
     AtomicReference<ZXSpectrumDesktopApp> made = new AtomicReference<>();
     AtomicReference<EmulatorInternalFrame> window = new AtomicReference<>();
-    SwingUtilities.invokeAndWait(() -> made.set(new ZXSpectrumDesktopApp(session -> null, (game, machine, like) -> {
-      core.setFilename(game.fileHandedTo(Path::toString));
-      return core;
-    }) {
+    SwingUtilities.invokeAndWait(() -> made.set(new ZXSpectrumDesktopApp(new MachinesOnTheDesk() {
+      @Override
+      public MachinesOnTheDesk.MachineMaker building() {
+        return (game, machine, like) -> {
+          core.setFilename(game.fileHandedTo(Path::toString));
+          return core;
+        };
+      }
+
       @Override
       public EmulatorInternalFrame createNewEmulator(MachineCore built, String path) {
         EmulatorInternalFrame frame = super.createNewEmulator(built, path);
@@ -991,7 +1016,7 @@ class TheDeskKeepsTheChosenGameTest {
         playing.complete(true);
         return frame;
       }
-    }));
+    })));
     SwingUtilities.invokeLater(() -> asked.accept(made.get()));
     playing.get(20, TimeUnit.SECONDS);
     keeping(made.get(), () -> made.get().keep(window.get()));
@@ -1220,7 +1245,7 @@ class TheDeskKeepsTheChosenGameTest {
     kindsBeside.setAccessible(true);
     ZXSpectrumDesktopApp desk = desk((file, machine, like) -> null, new AtomicReference<>());
     Function<String, Object> beside = origin -> {
-      Opening opening = new Opening(() -> desk, Shelf.create().of(origin), Optional.empty(), () -> { });
+      Opening opening = new Opening(() -> AWindowNothingOpensYetTest.machines(desk), Shelf.create().of(origin), Optional.empty(), () -> { });
       try {
         return kindsBeside.invoke(opening);
       } catch (ReflectiveOperationException broken) {

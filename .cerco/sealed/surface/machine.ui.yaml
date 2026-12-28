@@ -1,6 +1,111 @@
 # What a person signed of this module's surface; cerco:approve grows it.
 module: "machine/ui"
 types:
+  "com.fpetrola.oozx.speccy.devices.AboutAGame":
+    kind: interface
+    members:
+      - "howMany(TheGame.InTheCatalogue): int"
+      - "page(TheGame.InTheCatalogue, Optional<TheGame>): JComponent"
+      - "what(): String"
+  "com.fpetrola.oozx.speccy.devices.Desk":
+    kind: interface
+    members:
+      - "<T> decided(String, java.util.concurrent.Callable<T>, java.util.function.Consumer<T>): void"
+      - "<T> unlessDeclined(javax.swing.SwingWorker<?,?>, java.util.concurrent.Callable<T>): T"
+      - "area(): javax.swing.JDesktopPane"
+      - "bringBack(Session, List<WindowState>): List<WindowState>"
+      - "choose(String): File"
+      - "choosePart(String, List<String>): String"
+      - "chooseRecording(): Optional<TheGame>"
+      - "chooseStateToLoad(): Optional<String>"
+      - "chooseStateToSave(): Optional<String>"
+      - "component(): javax.swing.JComponent"
+      - "configuration(): com.fpetrola.oozx.speccy.config.OOZxConfiguration"
+      - "coreOf(java.awt.Component): com.fpetrola.oozx.speccy.peripherals.EmulatorCore"
+      - "discards(java.awt.Component, java.util.Collection<String>): boolean"
+      - "emulator(): com.fpetrola.oozx.speccy.peripherals.Emulator"
+      - "gameOn(MachineWindow): java.util.Optional<TheGame>"
+      - "isRunBy(Desk): void"
+      - "keep(MachineWindow): void"
+      - "keep(Session, List<JInternalFrame>, File): List<WindowState>"
+      - "keepRecording(String, String, String): void"
+      - "machineFrom(File): java.util.Optional<? extends MachineWindow>"
+      - "machines(): java.util.List<String>"
+      - "more(Class<?>, String): Optional<javax.swing.JButton>"
+      - "offering(String, javax.swing.KeyStroke, int, Runnable): dev.plugdesk.desk.Action"
+      - "offering(String, javax.swing.KeyStroke, javax.swing.Icon, Runnable): dev.plugdesk.desk.Action"
+      - "open(String): void"
+      - "open(TheGame, Runnable): void"
+      - "openSaved(com.fpetrola.oozx.speccy.config.OOZxConfiguration.SnapshotHistoryEntry): void"
+      - "place(javax.swing.JInternalFrame): void"
+      - "rememberScreen(String, String): void"
+      - "sayItDidNotComeBack(WindowState, String): void"
+      - "theOne(): Desk"
+      - "window(String): Optional<JInternalFrame>"
+  "com.fpetrola.oozx.speccy.devices.DeskEquipment":
+    kind: interface
+    members:
+      - "name(): String"
+  "com.fpetrola.oozx.speccy.devices.DraggedGame":
+    kind: interface
+    members:
+      - "doubleClicked(): void"
+      - "offer(Starts): void"
+  "com.fpetrola.oozx.speccy.devices.DraggedGame.Starts":
+    kind: interface
+    members:
+      - "offered(String, List<TheGame>, List<TheGame>): void"
+  "com.fpetrola.oozx.speccy.devices.Explains":
+    kind: interface
+  "com.fpetrola.oozx.speccy.devices.Look":
+    kind: interface
+  "com.fpetrola.oozx.speccy.devices.Session":
+    kind: interface
+    members:
+      - "bringBack(java.util.Map<String,String>): java.util.Optional<javax.swing.JInternalFrame>"
+      - "extension(): String"
+      - "keep(javax.swing.JInternalFrame): java.util.Map<String,String>"
+  "com.fpetrola.oozx.speccy.devices.WhatGameThisIs":
+    kind: interface
+    members:
+      - "gameIn(TheGame): Optional<TheGame.InTheCatalogue>"
+      - "screenOf(TheGame.InTheCatalogue): Optional<String>"
+      - "show(TheGame): void"
+  "com.fpetrola.oozx.speccy.peripherals.Emulator":
+    kind: interface
+    members:
+      - "answers(): List<Class<?>>"
+      - "asksThePerson(): void"
+      - "closing(): void"
+      - "coreOf(Component): Optional<? extends EmulatorCore>"
+      - "defaults(OOZxConfiguration): EmulatorCore"
+      - "lostOnLeaving(List<JInternalFrame>): List<String>"
+      - "machineBack(File): Optional<JInternalFrame>"
+      - "machineBeingUsed(): Optional<? extends MachineWindow>"
+      - "machineFrom(File): Optional<? extends MachineWindow>"
+      - "machines(): List<String>"
+      - "menus(Offered): List<Action>"
+      - "nameOf(JComponent): Optional<String>"
+      - "offeredKinds(): List<Class<?>>"
+      - "open(TheGame, Runnable): void"
+      - "openChosen(TheGame): void"
+      - "openSaved(OOZxConfiguration.SnapshotHistoryEntry): void"
+      - "plugged(): void"
+      - "reopen(OOZxConfiguration.WindowState): Optional<? extends JInternalFrame>"
+      - "screenChanged(String, String): void"
+      - "start(): void"
+      - "starts(File): boolean"
+      - "use(String): void"
+      - "window(String): Optional<? extends JInternalFrame>"
+      - "writtenMachine(JInternalFrame, File): Optional<String>"
+  "com.fpetrola.oozx.speccy.peripherals.EmulatorCore":
+    kind: interface
+    members:
+      - "deviceSettings(): java.util.List<Settings.Configurable>"
+      - "getKeyListener(): KeyListener"
+      - "getPanel(): JComponent"
+      - "ownSettings(): Settings.Configurable"
+      - "screen(): java.util.Optional<com.fpetrola.oozx.speccy.screen.ScreenSettings>"
   "com.fpetrola.oozx.speccy.screen.Knob.Controls":
     kind: interface
     members:
@@ -29,4 +134,8 @@ types:
   "com.fpetrola.oozx.speccy.windows.MachineWindow":
     kind: interface
     members:
+      - "frame(): java.util.Optional<javax.swing.JInternalFrame>"
+      - "game(): java.util.Optional<com.fpetrola.oozx.games.TheGame>"
+      - "keep(): void"
+      - "keys(): java.awt.event.KeyListener"
       - "picture(): javax.swing.JComponent"

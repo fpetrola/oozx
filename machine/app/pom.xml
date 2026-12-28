@@ -28,18 +28,6 @@
     </properties>
 
     <dependencies>
-        <!-- Guardar y abrir el estado de una maquina: la app lo usa directo. -->
-        <dependency>
-            <groupId>com.github.fpetrola.oozx</groupId>
-            <artifactId>media-snapshot</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <!-- El teclado de la PC llega a la Spectrum por aca: sin esto no se puede tipear. -->
-        <dependency>
-            <groupId>com.github.fpetrola.oozx</groupId>
-            <artifactId>host-input</artifactId>
-            <version>${project.version}</version>
-        </dependency>
         <dependency>
             <groupId>com.github.fpetrola.crystal-plugins</groupId>
             <artifactId>framework-swing</artifactId>
@@ -52,31 +40,16 @@
             <artifactId>plugdesk-standard</artifactId>
             <version>0.1.10</version>
         </dependency>
+        <!-- The machines, needed to run and never to compile: the desk asks for them by the Emulator role. -->
         <dependency>
             <groupId>com.github.fpetrola.oozx</groupId>
-            <artifactId>core</artifactId>
-            <version>0.1.7</version>
+            <artifactId>spectrum-machine</artifactId>
+            <version>${project.version}</version>
+            <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>com.github.fpetrola.oozx</groupId>
             <artifactId>ui</artifactId>
-            <version>0.1.7</version>
-        </dependency>
-        <!-- The peripherals this build offers. Nothing here names one; they arrive by service file. -->
-        <!--
-          The shapes a board's window is made of, and the interfaces the desktop plugs one into:
-          the contract stays here, because a plugin has to be able to name it.
-        -->
-        <dependency>
-            <groupId>com.github.fpetrola.oozx</groupId>
-            <artifactId>devices-kit</artifactId>
-            <version>0.1.7</version>
-        </dependency>
-        <!-- The ATA and MMC code six of the boards share, for the same reason the kit is here. -->
-        <!-- The fast core, which arrives the same way and makes itself on the first run. -->
-        <dependency>
-            <groupId>com.github.fpetrola.oozx</groupId>
-            <artifactId>generated-core</artifactId>
             <version>0.1.7</version>
         </dependency>
         <!-- The Slow tag, which lives in the most upstream module so every module shares it. -->

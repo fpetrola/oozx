@@ -17,18 +17,25 @@
 
 package com.fpetrola.oozx.speccy.desktop;
 
+import com.fpetrola.oozx.Speccy;
 import com.fpetrola.oozx.speccy.devices.EmulatorWindow;
 import com.fpetrola.oozx.speccy.devices.MachineTool;
 import org.junit.jupiter.api.Test;
 
+import javax.swing.AbstractButton;
+import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 import javax.swing.event.InternalFrameAdapter;
 import javax.swing.event.InternalFrameEvent;
+import java.awt.Component;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mockStatic;
 
 /** A tool keeping something of a machine is told it goes while there is still something to keep. */
@@ -71,10 +78,67 @@ class TheToolsAreToldTheMachineGoesTest {
     });
   }
 
+  /** Swing's caches keep the panels of a closed window, so they must not lead to what the tools put in them. */
+  @Test
+  void aClosedMachineIsLetGoThoughItsPanelsAreKept() throws Exception {
+    List<Object> kept = new ArrayList<>();
+    List<WeakReference<Speccy>> machines = new ArrayList<>();
+    SwingUtilities.invokeAndWait(() -> {
+      ZXSpectrumDesktopApp desk = AWindowNothingOpensYetTest.deskWith((game, machine, like) -> null);
+      MachineTool holding = holdingTheMachine();
+      try (var theOne = mockStatic(WhatIsPluggedIn.class)) {
+        theOne.when(WhatIsPluggedIn::theOne).thenReturn(new WhatIsPluggedIn(Set.of(), Set.of(), Set.of(), Set.of(holding)));
+        EmulatorInternalFrame window = AWindowNothingOpensYetTest.machines(desk)
+            .createNewEmulator(new Starting().of(null, null, null));
+        machines.add(new WeakReference<>(window.machine()));
+        for (Component part : window.getContentPane().getComponents()) kept.add(part);
+        kept.add(window.getContentPane());
+        window.dispose();
+      }
+    });
+    for (int tries = 0; tries < 100 && machines.getFirst().get() != null; tries++) {
+      SwingUtilities.invokeAndWait(() -> { });
+      System.gc();
+      Thread.sleep(50);
+    }
+    assertNull(machines.getFirst().get(), "held by one of " + kept);
+  }
+
+  private static MachineTool holdingTheMachine() {
+    return new MachineTool() {
+      public javax.swing.Icon icon() {
+        return null;
+      }
+
+      public String tooltip() {
+        return "Holding";
+      }
+
+      public void use(EmulatorWindow window) {
+      }
+
+      @Override
+      public AbstractButton button(EmulatorWindow window) {
+        Speccy held = window.machine();
+        JButton button = new JButton();
+        button.addActionListener(pressed -> held.reset());
+        return button;
+      }
+
+      @Override
+      public JComponent status(EmulatorWindow window) {
+        Speccy held = window.machine();
+        JButton status = new JButton();
+        status.addActionListener(pressed -> held.reset());
+        return status;
+      }
+    };
+  }
+
   private void onTheDesk(java.util.function.BiConsumer<ZXSpectrumDesktopApp, EmulatorInternalFrame> asked) throws Exception {
     SwingUtilities.invokeAndWait(() -> {
-      ZXSpectrumDesktopApp desk = new ZXSpectrumDesktopApp(session -> null, (game, machine, like) -> null);
-      EmulatorInternalFrame machine = desk.createNewEmulator(new AWindowNothingOpensYetTest.StandIn() {
+      ZXSpectrumDesktopApp desk = AWindowNothingOpensYetTest.deskWith((game, machine, like) -> null);
+      EmulatorInternalFrame machine = AWindowNothingOpensYetTest.machines(desk).createNewEmulator(new AWindowNothingOpensYetTest.StandIn() {
         @Override
         public void finishEmulation() {
           happened.add("emulation finished");
@@ -87,7 +151,7 @@ class TheToolsAreToldTheMachineGoesTest {
           happened.add("clipped window told");
         }
       });
-      WhatIsPluggedIn plugged = new WhatIsPluggedIn(Set.of(), Set.of(), Set.of(), Set.of(), Set.of(), Set.of(tool));
+      WhatIsPluggedIn plugged = new WhatIsPluggedIn(Set.of(), Set.of(), Set.of(), Set.of(tool));
       try (var theOne = mockStatic(WhatIsPluggedIn.class)) {
         theOne.when(WhatIsPluggedIn::theOne).thenReturn(plugged);
         asked.accept(desk, machine);

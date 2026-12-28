@@ -3,7 +3,7 @@
 1	emulator/src/main/java/com/fpetrola/z80/instructions/impl/BIT.java|com.fpetrola.z80.instructions.impl.BIT.execute()|if-chain
 1	emulator/src/main/java/com/fpetrola/z80/registers/flag/AluOperation.java|com.fpetrola.z80.registers.flag.AluOperation.AluOperation()|if-chain
 1	emulator/src/main/java/com/fpetrola/z80/registers/flag/CachedTableAluOperation.java|com.fpetrola.z80.registers.flag.CachedTableAluOperation.initializeTable(AluOperation)|if-chain
-1	machine/app/src/main/java/com/fpetrola/oozx/speccy/peripherals/SpeccyEmulatorCore.java|com.fpetrola.oozx.speccy.peripherals.SpeccyEmulatorCore.setGeneralOption(String, Object)|if-chain
 1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/LocalLibretroCore.java|com.fpetrola.oozx.speccy.bridge.LocalLibretroCore.retro_get_register_data(String)|if-chain
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/display/Display.java|com.fpetrola.oozx.speccy.modules.display.Display.plotUpToTheBeam()|if-chain
 1	machine/games/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|com.fpetrola.oozx.speccy.media.DownloadAndUnzip.scoreOf(String)|if-chain
+1	machine/spectrum/src/main/java/com/fpetrola/oozx/speccy/peripherals/SpeccyEmulatorCore.java|com.fpetrola.oozx.speccy.peripherals.SpeccyEmulatorCore.setGeneralOption(String, Object)|if-chain

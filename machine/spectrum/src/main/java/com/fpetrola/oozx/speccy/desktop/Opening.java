@@ -19,7 +19,10 @@ package com.fpetrola.oozx.speccy.desktop;
 
 import com.fpetrola.oozx.games.Shelf;
 import com.fpetrola.oozx.games.TheGame;
+import com.fpetrola.oozx.speccy.devices.Desk;
+import com.fpetrola.oozx.speccy.devices.MachineDesk;
 import com.fpetrola.oozx.speccy.devices.MachineFrame;
+import com.fpetrola.oozx.speccy.peripherals.Emulator;
 import com.fpetrola.oozx.speccy.media.Download;
 import com.fpetrola.oozx.speccy.media.DownloadAndUnzip;
 import com.fpetrola.oozx.speccy.peripherals.MachineCore;
@@ -27,41 +30,67 @@ import dev.plugdesk.app.Releases;
 import dev.plugdesk.desk.WhatIsMissing;
 import dev.plugdesk.desk.Widgets;
 
+import javax.swing.JInternalFrame;
 import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
+import java.awt.Component;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CancellationException;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
 /** One game on its way to a machine: which it is, where it goes, and what to do about what is missing for it. */
 class Opening extends SwingWorker<Runnable, Void> {
-  /** What openings, and the places they go to, ask of the place.desk(). */
-  interface Host extends OOSpectrumLauncher.Machines {
-    Place.Waiting waiting();
+  /** The machines of a desk, as what puts one on it has them. */
+  interface Host extends Emulator {
+    Desk onDesk();
 
-    boolean playedByAPlayer(TheGame game);
+    MachinesOnTheDesk.MachineMaker building();
 
-    /** Runs the making and answers the machine it put on the place.desk(), if it did. */
+    Clipping equipment();
+
+    @Override
+    Optional<EmulatorInternalFrame> machineBeingUsed();
+
+    Optional<EmulatorInternalFrame> machine(Component window);
+
+    /** Runs the making and answers the machine it put on the desk, if it did. */
     Optional<EmulatorInternalFrame> made(Runnable making);
-
-    void reuseFirst(MachineFrame window);
 
     void started(MachineCore core, TheGame game, Optional<String> called, Optional<TheGame.InTheCatalogue> who);
 
-    default <T> T unlessDeclined(SwingWorker<?, ?> worker, Callable<T> work) throws Exception {
-      try {
-        return work.call();
-      } catch (CancellationException declined) {
-        worker.cancel(false);
-        throw declined;
-      }
+    EmulatorInternalFrame createNewEmulator(MachineCore core, String filePath);
+
+    default EmulatorInternalFrame createNewEmulator(MachineCore core) {
+      return createNewEmulator(core, null);
     }
+
+    /** The window that plays that file, opened and given it; none where no kind of equipment does. */
+    default Optional<MachineFrame> openFor(File file) {
+      return equipment().openFor(file);
+    }
+  }
+
+  /** The equipment of a desk, clipped onto its machines. */
+  interface Clipping extends MachineDesk, Emulator {
+    boolean playedByAPlayer(TheGame game);
+
+    Optional<MachineFrame> openFor(File file);
+
+    /** A window of its equipment, asked for under its name as any of the desk's is. */
+    @Override
+    default Optional<? extends JInternalFrame> window(String name) {
+      return another(name);
+    }
+
+    /** That window is the one of its kind to be reused from now on. */
+    void reuseFirst(MachineFrame window);
+
+    /** A machine arrived, built on that file: it gets the window that asked for one, or the one its file opens. */
+    void joined(EmulatorInternalFrame machine, String path);
   }
 
   private final Place place;
@@ -98,7 +127,7 @@ class Opening extends SwingWorker<Runnable, Void> {
   /** The one way to a machine. */
   @Override
   protected Runnable doInBackground() throws Exception {
-    return place.desk().unlessDeclined(this, this::decide);
+    return place.machines().onDesk().unlessDeclined(this, this::decide);
   }
 
   @Override
@@ -118,7 +147,8 @@ class Opening extends SwingWorker<Runnable, Void> {
 
   private void failed(Exception e) {
     String said = titled().map(title -> "\"" + title + "\"").orElseGet(game::origin);
-    JOptionPane.showMessageDialog(place.desk(), "Could not load " + said + ".\n\n" + Widgets.reason(e), "Load failed",
+    JOptionPane.showMessageDialog(place.machines().onDesk().component(),
+        "Could not load " + said + ".\n\n" + Widgets.reason(e), "Load failed",
         JOptionPane.ERROR_MESSAGE);
     whenDone.run();
   }
@@ -127,8 +157,8 @@ class Opening extends SwingWorker<Runnable, Void> {
   private Runnable decide() {
     File file = game.fileHandedTo(Path::toFile).getAbsoluteFile();
     File first = game.offeredTo(step -> Optional.of(step.toFile())
-        .filter(one -> OOSpectrumLauncher.somethingOpens(one) || has.opening(one).isPresent())).orElse(file);
-    if (first.isFile() && !OOSpectrumLauncher.somethingOpens(first))
+        .filter(one -> has.whoStartsOn(one).isPresent() || has.opening(one).isPresent())).orElse(file);
+    if (first.isFile() && has.whoStartsOn(first).isEmpty())
       return has.opening(first).<Runnable>map(kind -> () -> played(first)).orElseGet(() -> nothingOpens(file));
     loading.tell(title(), LoadingCard.Stage.STARTING);
     return beside(file).orElseGet(() -> onAMachine());
@@ -136,7 +166,7 @@ class Opening extends SwingWorker<Runnable, Void> {
 
   private void played(File first) {
     place.taken(() -> {
-      if (!place.desk().playedByAPlayer(game))
+      if (!place.machines().equipment().playedByAPlayer(game))
         throw new IllegalStateException("The window that opens " + first.getName() + " does not play it.");
     });
     whenDone.run();
@@ -150,10 +180,11 @@ class Opening extends SwingWorker<Runnable, Void> {
       picture(found);
     });
     MachineCore core = game.machine().or(() -> who.flatMap(TheGame.InTheCatalogue::machine))
-        .map(model -> place.desk().of(game, model, place::likeness)).orElseGet(() -> place.desk().of(game, null, place::likeness));
+        .map(model -> place.machines().building().of(game, model, place::likeness))
+        .orElseGet(() -> place.machines().building().of(game, null, place::likeness));
     discard = core::finishEmulation;
     return () -> {
-      place.taken(() -> place.desk().started(core, game, who.map(TheGame.InTheCatalogue::title).or(() -> called), who));
+      place.taken(() -> place.machines().started(core, game, who.map(TheGame.InTheCatalogue::title).or(() -> called), who));
       whenDone.run();
     };
   }
@@ -170,18 +201,23 @@ class Opening extends SwingWorker<Runnable, Void> {
     UnaryOperator<String> stem = name -> name.replaceFirst("\\.[^.]*$", "").toLowerCase();
     return game.dataOf(name -> !name.equals(picked) && !name.equals(real)
             && (stem.apply(name).equals(stem.apply(picked)) || stem.apply(name).equals(stem.apply(real)))).stream()
-        .map(data -> OOSpectrumLauncher.kindOf(new File(data.name()))).distinct()
+        .map(data -> kindOf(new File(data.name()))).distinct()
         .filter(kind -> !picked.toLowerCase().endsWith("." + kind)).toList();
+  }
+
+  /** What a file is, as a release says what it opens: the end of its name. */
+  private static String kindOf(File file) {
+    return file.getName().replaceFirst("^.*\\.", "").toLowerCase();
   }
 
   /** What is missing is offered together with what was wanted: brought, the same game is opened. */
   private Optional<Runnable> beside(File file) {
     if (brought || !file.isFile()) return Optional.empty();
     List<Releases.Board> boards = WhatIsMissing.bringingBeside(kindsBeside());
-    Runnable offer = () -> WhatIsMissing.offer(place.desk(), boards,
+    Runnable offer = () -> WhatIsMissing.offer(place.machines().onDesk().component(), boards,
         "Beside " + DownloadAndUnzip.nameOf(game.origin()) + " there is more of the game than this build uses.",
         () -> {
-          place.desk().somethingWasPluggedIn();
+          place.machines().onDesk().changed();
           again(game, whenDone);
         }, () -> again(game, whenDone));
     return Optional.of(offer).filter(any -> !boards.isEmpty());
@@ -189,7 +225,7 @@ class Opening extends SwingWorker<Runnable, Void> {
 
   private Runnable nothingOpens(File file) {
     if (brought) return () -> {
-      JOptionPane.showMessageDialog(place.desk(), "Nothing in this build knows how to open " + file.getName()
+      JOptionPane.showMessageDialog(place.machines().onDesk().component(), "Nothing in this build knows how to open " + file.getName()
           + ".\n\nWhat was brought in did not change that.", "This build cannot do that", JOptionPane.WARNING_MESSAGE);
       whenDone.run();
     };
@@ -201,16 +237,16 @@ class Opening extends SwingWorker<Runnable, Void> {
   }
 
   private void bringWhatOpens(File file, List<String> beside) {
-    List<String> wanted = new ArrayList<>(List.of(OOSpectrumLauncher.kindOf(file)));
+    List<String> wanted = new ArrayList<>(List.of(kindOf(file)));
     wanted.addAll(WhatIsMissing.nobodyHereAnswers(beside));
-    WhatIsMissing.bringWhatIsNeeded(place.desk(), wanted, "Nothing in this build knows how to open " + file.getName() + ".",
+    WhatIsMissing.bringWhatIsNeeded(place.machines().onDesk().component(), wanted, "Nothing in this build knows how to open " + file.getName() + ".",
         this::openWithWhatWasBrought);
   }
 
   private void openWithWhatWasBrought() {
-    place.desk().somethingWasPluggedIn();
+    place.machines().onDesk().changed();
     place.taken(() -> {
-      if (!place.desk().playedByAPlayer(game)) again(recognisedAnew(), () -> { });
+      if (!place.machines().equipment().playedByAPlayer(game)) again(recognisedAnew(), () -> { });
     });
   }
 

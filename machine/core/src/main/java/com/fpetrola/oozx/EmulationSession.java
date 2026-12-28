@@ -43,7 +43,7 @@ public class EmulationSession {
   private final java.util.concurrent.CountDownLatch out = new java.util.concurrent.CountDownLatch(1);
   private volatile boolean looping;
 
-  /** Dicho por quien la va a correr en un bucle, antes de arrancarlo. */
+  /** Dicho por quien la corre en un bucle, al empezarlo. */
   public void looping() {
     looping = true;
   }

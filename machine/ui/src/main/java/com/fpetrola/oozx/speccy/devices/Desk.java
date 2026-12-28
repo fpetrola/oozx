@@ -69,7 +69,7 @@ public interface Desk extends dev.plugdesk.desk.Desk {
    *                 asked can stop saying it is working on it
    */
   default void open(TheGame game, Runnable whenDone) {
-    whenDone.run();
+    emulator().open(game, whenDone);
   }
 
   /**
@@ -81,11 +81,12 @@ public interface Desk extends dev.plugdesk.desk.Desk {
 
   /** Keeps what that machine runs to come back to: its game, or the recording driving it. */
   default void keep(MachineWindow machine) {
+    machine.keep();
   }
 
   /** The game opened on that machine, which may be long after it was opened; empty when the desk knows of none. */
   default java.util.Optional<TheGame> gameOn(MachineWindow machine) {
-    return java.util.Optional.empty();
+    return machine.game();
   }
 
   /** What runs the machines; none where nothing does. */
@@ -109,11 +110,64 @@ public interface Desk extends dev.plugdesk.desk.Desk {
 
   /** A kept entry of the history: its game, or the machine saved with it when its file is gone. */
   default void openSaved(com.fpetrola.oozx.speccy.config.OOZxConfiguration.SnapshotHistoryEntry entry) {
+    emulator().openSaved(entry);
   }
 
   /** La maquina detras de esa ventana, o null si no es la de una maquina. */
   default com.fpetrola.oozx.speccy.peripherals.EmulatorCore coreOf(java.awt.Component window) {
     return null;
+  }
+
+  /** An entry of its menus, for whoever offers one that no plugin brings. */
+  default dev.plugdesk.desk.Action offering(String path, javax.swing.KeyStroke key, int place, Runnable doing) {
+    return new dev.plugdesk.desk.Action() {
+      @Override
+      public String path() {
+        return path;
+      }
+
+      @Override
+      public java.util.List<javax.swing.KeyStroke> keys() {
+        return java.util.List.of(key);
+      }
+
+      @Override
+      public int place() {
+        return place;
+      }
+
+      @Override
+      public void run() {
+        doing.run();
+      }
+    };
+  }
+
+  /** The same, also a button on the bar, at the place an entry has when it says none. */
+  default dev.plugdesk.desk.Action offering(String path, javax.swing.KeyStroke key, javax.swing.Icon button,
+      Runnable doing) {
+    dev.plugdesk.desk.Action entry = offering(path, key, 100, doing);
+    return new dev.plugdesk.desk.Action() {
+      @Override
+      public String path() {
+        return entry.path();
+      }
+
+      @Override
+      public java.util.List<javax.swing.KeyStroke> keys() {
+        return entry.keys();
+      }
+
+      @Override
+      public javax.swing.Icon icon() {
+        return button;
+      }
+
+      @Override
+      public void run() {
+        entry.run();
+      }
+    };
   }
 
   /** Pone la ventana en el escritorio, adelante. */
@@ -144,20 +198,7 @@ public interface Desk extends dev.plugdesk.desk.Desk {
 
   /** A window with the machine of that file, opened as any file is; none where none came of it. */
   default java.util.Optional<? extends MachineWindow> machineFrom(File file) {
-    return java.util.Optional.empty();
-  }
-
-  /**
-   * The machine that window shows written in that file, by whoever runs machines: the file it is in now; empty
-   * when the window is no machine's.
-   */
-  default Optional<String> writtenMachine(Session session, JInternalFrame window, File file) {
-    return Optional.empty();
-  }
-
-  /** The window of the machine in that file, as it was; empty where nothing runs machines. */
-  default Optional<JInternalFrame> machineBack(Session session, File file) throws Exception {
-    return Optional.empty();
+    return emulator().machineFrom(file);
   }
 
   /**
@@ -182,7 +223,7 @@ public interface Desk extends dev.plugdesk.desk.Desk {
   private Optional<WindowState> keep(Session session, JInternalFrame window, File file) {
     try {
       java.awt.Rectangle place = window.getNormalBounds();
-      Optional<String> machine = writtenMachine(session, window, file);
+      Optional<String> machine = emulator().writtenMachine(window, file);
       WindowState state = new WindowState(machine.map(path -> "EMULATOR").orElse("WINDOW"), place.x, place.y, place.width, place.height);
       state.setMaximum(window.isMaximum());
       state.setIcon(window.isIcon());
@@ -204,7 +245,7 @@ public interface Desk extends dev.plugdesk.desk.Desk {
       JInternalFrame window = null;
       try {
         window = state.getFilePath() != null
-            ? machineBack(session, new File(state.getFilePath())).orElseThrow(() -> new IllegalStateException("nothing here runs machines"))
+            ? emulator().machineBack(new File(state.getFilePath())).orElseThrow(() -> new IllegalStateException("nothing here runs machines"))
             : session.bringBack(state.getInside()).orElseThrow(() -> new IllegalStateException("nothing here opens it"));
         if (state.getFilePath() == null) place(window);
         if (state.getWidth() > 0) window.setBounds(state.getX(), state.getY(), state.getWidth(), state.getHeight());
@@ -245,6 +286,50 @@ public interface Desk extends dev.plugdesk.desk.Desk {
 
   /** Un ajuste de pantalla que quedo elegido, para las maquinas que se abran despues. */
   default void rememberScreen(String setting, String value) {
+  }
+
+  /** The desk itself, for a dialog to be over. */
+  default javax.swing.JComponent component() {
+    return new javax.swing.JPanel();
+  }
+
+  /** Where its windows are, free to be put and ordered. */
+  default javax.swing.JDesktopPane area() {
+    return new javax.swing.JDesktopPane();
+  }
+
+  /** The file a state is saved to, as the person picks it; empty when they give up. */
+  default Optional<String> chooseStateToSave() {
+    return Optional.empty();
+  }
+
+  default Optional<String> chooseStateToLoad() {
+    return Optional.empty();
+  }
+
+  /** Asks for a recording: the game of it, none if none was picked. */
+  default Optional<TheGame> chooseRecording() throws java.io.IOException {
+    return Optional.empty();
+  }
+
+  /** A button listing what plugins not here would bring of that role; empty when there is nothing. */
+  default Optional<javax.swing.JButton> more(Class<?> role, String tooltip) {
+    return Optional.empty();
+  }
+
+  /** Decides off the event thread, as it may fetch, unpack and ask, and then acts on it on that thread. */
+  default <T> void decided(String whenItFails, java.util.concurrent.Callable<T> decide,
+                           java.util.function.Consumer<T> then) {
+  }
+
+  /** What that work answers; work the person declined cancels the worker doing it. */
+  default <T> T unlessDeclined(javax.swing.SwingWorker<?, ?> worker, java.util.concurrent.Callable<T> work) throws Exception {
+    try {
+      return work.call();
+    } catch (java.util.concurrent.CancellationException declined) {
+      worker.cancel(false);
+      throw declined;
+    }
   }
 
   static Desk theOne() {

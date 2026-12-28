@@ -1,41 +1,6 @@
 # What a person signed of this module's surface; cerco:approve grows it.
 module: "machine/core"
 types:
-  "com.fpetrola.oozx.EmulatorControl":
-    kind: interface
-    members:
-      - "addEmulatorListener(EmulatorListener): void"
-      - "finishEmulation(): void"
-      - "getCurrentModel(): String"
-      - "getEmulationSpeed(): double"
-      - "getFilename(): String"
-      - "getMachineModels(): java.util.List<String>"
-      - "getProcessor(): String"
-      - "getProcessors(): java.util.List<String>"
-      - "getRomSet(): String"
-      - "getRomSets(): java.util.List<String>"
-      - "getVolume(): int"
-      - "isMuted(): boolean"
-      - "isPaused(): boolean"
-      - "isTurboMode(): boolean"
-      - "loadState(String): void"
-      - "notifySpeed(float): void"
-      - "pauseEmulation(): void"
-      - "resetEmulation(): void"
-      - "saveState(String): void"
-      - "setAudioOption(String, Object): void"
-      - "setFilename(String): void"
-      - "setGeneralOption(String, Object): void"
-      - "setMachineModel(String): void"
-      - "setProcessor(String): void"
-      - "setRomSet(String): void"
-  "com.fpetrola.oozx.EmulatorListener":
-    kind: interface
-    members:
-      - "onEmulationSpeedChanged(double): void"
-      - "onModelChanged(String): void"
-      - "onPauseStateChanged(boolean): void"
-      - "onTurboModeChanged(boolean): void"
   "com.fpetrola.oozx.Extension":
     kind: interface
     members:
@@ -45,6 +10,10 @@ types:
     members:
       - "becomeLike(Speccy): void"
       - "takeSpeedOf(Speccy): void"
+  "com.fpetrola.oozx.RunsOnItsThread":
+    kind: interface
+    members:
+      - "later(Runnable): void"
   "com.fpetrola.oozx.config.RomFiles.Consent":
     kind: interface
     members:

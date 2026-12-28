@@ -17,12 +17,19 @@
 
 package com.fpetrola.oozx.speccy.desktop;
 
-import com.fpetrola.oozx.speccy.devices.DeskEquipment;
+import com.fpetrola.oozx.speccy.devices.EmulatorWindow;
+import dev.plugdesk.desk.Action;
+import javax.swing.AbstractButton;
+import javax.swing.JComponent;
+import javax.swing.JMenuItem;
+import java.util.function.Consumer;
+import java.util.Objects;
+import java.util.function.Supplier;
+import com.fpetrola.oozx.speccy.devices.Desk;
 import com.fpetrola.oozx.speccy.devices.Equipment;
 import com.fpetrola.oozx.speccy.devices.MachineTool;
 import com.fpetrola.oozx.speccy.devices.WhatGameThisIs;
 import com.fpetrola.oozx.speccy.machine.StartsAMachineOn;
-import com.fpetrola.oozx.speccy.screen.ScreenEffect;
 import com.google.inject.Inject;
 
 import java.util.Comparator;
@@ -31,14 +38,14 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Lo que hay para enchufar, recibido y no buscado.
+ * Lo que hay para enchufar a las maquinas, recibido y no buscado.
  * <p>
  * Cada uno de estos conjuntos es una vista viva: lo que llega aparece ahi sin que nadie vuelva a
  * preguntar, y lo que se saca deja de estar. Antes el escritorio le pedia cada lista a quien
  * carga los plugins y se guardaba una copia, asi que tenia que acordarse de volver a pedirla
  * cada vez que la carpeta cambiaba - y cuando se olvidaba, el menu mentia.
  */
-public class WhatIsPluggedIn implements ToldAMachineGoes {
+public class WhatIsPluggedIn implements ToolsOnAMachine {
 
   /**
    * El unico del programa, armado una vez. Un segundo injector daria un segundo de cada cosa, y
@@ -55,19 +62,14 @@ public class WhatIsPluggedIn implements ToldAMachineGoes {
   }
 
   private final Set<Equipment> equipment;
-  private final Set<DeskEquipment> deskWindows;
-  private final Set<ScreenEffect> effects;
   private final Set<StartsAMachineOn> starters;
   private final Set<WhatGameThisIs> aboutGames;
   private final Set<MachineTool> tools;
 
   @Inject
-  WhatIsPluggedIn(Set<Equipment> equipment, Set<DeskEquipment> deskWindows,
-      Set<ScreenEffect> effects, Set<StartsAMachineOn> starters,
+  WhatIsPluggedIn(Set<Equipment> equipment, Set<StartsAMachineOn> starters,
       Set<WhatGameThisIs> aboutGames, Set<MachineTool> tools) {
     this.equipment = equipment;
-    this.deskWindows = deskWindows;
-    this.effects = effects;
     this.starters = starters;
     this.aboutGames = aboutGames;
     this.tools = tools;
@@ -80,7 +82,35 @@ public class WhatIsPluggedIn implements ToldAMachineGoes {
   }
 
   @Override
-  public void closed(com.fpetrola.oozx.speccy.devices.EmulatorWindow window) {
+  public void buttons(EmulatorWindow window, Consumer<AbstractButton> into) {
+    tools().forEach(tool -> into.accept(tool.button(window)));
+  }
+
+  @Override
+  public void status(EmulatorWindow window, Consumer<JComponent> into) {
+    tools().stream().map(tool -> tool.status(window)).filter(Objects::nonNull).forEach(into);
+  }
+
+  @Override
+  public void menuItems(EmulatorWindow window, Consumer<JMenuItem> into) {
+    tools().stream().map(tool -> tool.menuItem(window)).filter(Objects::nonNull).forEach(into);
+  }
+
+  @Override
+  public List<Action> keys(Desk desk, Supplier<Optional<? extends EmulatorWindow>> front) {
+    return tools().stream().filter(tool -> tool.key() != null)
+        .map(tool -> desk.offering("Emulator/" + Action.step(tool.tooltip()), tool.key(), 200,
+            () -> front.get().ifPresent(tool::use))).toList();
+  }
+
+  @Override
+  public void use(String extension, Supplier<Optional<? extends EmulatorWindow>> front) {
+    tools().stream().filter(one -> one.getClass().getName().equals(extension)).findFirst()
+        .ifPresent(tool -> front.get().ifPresent(tool::use));
+  }
+
+  @Override
+  public void closed(EmulatorWindow window) {
     tools.forEach(tool -> tool.closed(window));
   }
 
@@ -90,8 +120,8 @@ public class WhatIsPluggedIn implements ToldAMachineGoes {
   }
 
   /** Quien sabe empezar una maquina sobre ese archivo, o nadie. */
-  public StartsAMachineOn whoStartsOn(java.io.File file) {
-    return starters.stream().filter(one -> one.handles(file)).findFirst().orElse(null);
+  public Optional<StartsAMachineOn> whoStartsOn(java.io.File file) {
+    return starters.stream().filter(one -> one.handles(file)).findFirst();
   }
 
   /** En el orden en que el menu las muestra, que es el unico orden que alguien espera. */
@@ -107,24 +137,21 @@ public class WhatIsPluggedIn implements ToldAMachineGoes {
   public Optional<Equipment> equipment(String name) {
     return equipment.stream().filter(kind -> kind.name().equals(name)).findFirst();
   }
-
-  public List<DeskEquipment> deskWindows() {
-    return List.copyOf(deskWindows);
-  }
-
-  public Optional<DeskEquipment> deskWindowNamed(String name) {
-    return deskWindows.stream().filter(kind -> kind.name().equals(name)).findFirst();
-  }
-
-  public Optional<DeskEquipment> deskWindowAt(String path) {
-    return deskWindows.stream().filter(kind -> kind.path().equals(path)).findFirst();
-  }
-
-  public List<ScreenEffect> effects() {
-    return List.copyOf(effects);
-  }
 }
 
 interface ToldAMachineGoes {
-  void closed(com.fpetrola.oozx.speccy.devices.EmulatorWindow window);
+  void closed(EmulatorWindow window);
+}
+
+/** Every tool of this build at once, as one machine window shows and uses them. */
+interface ToolsOnAMachine extends ToldAMachineGoes {
+  void buttons(EmulatorWindow window, Consumer<AbstractButton> into);
+
+  void status(EmulatorWindow window, Consumer<JComponent> into);
+
+  void menuItems(EmulatorWindow window, Consumer<JMenuItem> into);
+
+  List<Action> keys(Desk desk, Supplier<Optional<? extends EmulatorWindow>> front);
+
+  void use(String extension, Supplier<Optional<? extends EmulatorWindow>> front);
 }

@@ -21,6 +21,7 @@ import com.fpetrola.oozx.speccy.modules.scheduler.Scheduler;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 
+import java.util.Optional;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
@@ -92,9 +93,8 @@ public class MachineLoop {
    * with no sign that anything had been asked for.
    */
   public void applyWhatWasDeferred() {
-    for (Runnable work = pending.poll(); work != null; work = pending.poll()) {
-      work.run();
-    }
+    // Only what was waiting when asked, so work that asks again is done in the next round and not forever in this one.
+    for (int waiting = pending.size(); waiting > 0; waiting--) Optional.ofNullable(pending.poll()).ifPresent(Runnable::run);
   }
 
   /** Ask for something to be done on the emulator's own thread, as soon as it is between instructions. */

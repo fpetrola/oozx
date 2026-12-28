@@ -18,12 +18,10 @@
 package com.fpetrola.oozx.speccy.devices;
 
 import dev.crystal.plugins.api.RoleInterface;
-import java.io.IOException;
 
 /**
- * Una ventana de maquina con lo que tiene alrededor, como un archivo, y de vuelta: lo que deja
- * cada maquina como estaba al cerrar el escritorio y volver a abrirlo. Y cada otra ventana del
- * escritorio, de la que el escritorio sabe solo donde esta.
+ * Lo que deja cada ventana del escritorio como estaba al cerrarlo y volver a abrirlo. De una ventana
+ * el escritorio sabe solo donde esta; la de una maquina es un archivo, y de eso sabe {@code MachineSession}.
  * <p>
  * El escritorio no sabe que hay en el archivo ni como se escribe: lo guarda donde guarda lo suyo,
  * y al volver lo abre como abre cualquier archivo. La maquina sale de ahi, y esto le devuelve a su
@@ -38,17 +36,6 @@ public interface Session {
   /** Como terminan los archivos que escribe. */
   String extension();
 
-  /** La maquina de esa ventana y lo que tiene alrededor. */
-  byte[] write(EmulatorWindow window) throws IOException;
-
-  /** What was written on that machine's media and would not come back from what {@link #write} writes. */
-  default java.util.List<String> loses(com.fpetrola.oozx.Speccy machine) {
-    return java.util.List.copyOf(machine.unsaved().values());
-  }
-
-  /** Sobre la maquina ya leida de ese archivo, lo que su ventana tenia alrededor. */
-  void bringBack(byte[] file, EmulatorWindow window);
-
   /** Que ventana es esa y lo que tiene adentro, por nombre; nada si no es de las que vuelven. */
   default java.util.Map<String, String> keep(javax.swing.JInternalFrame window) {
     return Desk.theOne().inside(window);
@@ -61,17 +48,5 @@ public interface Session {
   }
 
   /** Donde nada instalado escribe maquinas: las otras ventanas vuelven igual, por el nombre que les da el escritorio. */
-  Session WITHOUT_MACHINES = new Session() {
-    public String extension() {
-      return "none";
-    }
-
-    public byte[] write(EmulatorWindow window) throws IOException {
-      throw new IOException("nothing installed writes a machine down");
-    }
-
-    public void bringBack(byte[] file, EmulatorWindow window) {
-      throw new IllegalStateException("nothing installed reads a machine back");
-    }
-  };
+  Session WITHOUT_MACHINES = () -> "none";
 }

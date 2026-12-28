@@ -20,15 +20,12 @@ package com.fpetrola.oozx.speccy.peripherals;
 import com.fpetrola.oozx.Speccy;
 
 import java.util.Map;
-import java.util.Optional;
 
 /** A core with a machine behind it, as whoever runs machines has it. */
 public interface MachineCore extends EmulatorCore {
 
-  /** The machine this core drives; none for one that only stands for a test. */
-  default Optional<Speccy> machine() {
-    return Optional.empty();
-  }
+  /** The machine this core drives. */
+  Speccy machine();
 
   /** What was set on this machine's window while playing, set on the one that takes its place. */
   default void handOverTo(MachineCore next) {

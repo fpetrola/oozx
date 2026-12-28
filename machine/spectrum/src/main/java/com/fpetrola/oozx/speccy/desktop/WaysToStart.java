@@ -45,7 +45,7 @@ class WaysToStart implements DraggedGame.Starts, DropZones {
 
   private record Way(String name, boolean startsAMachine, boolean opensAWindow, boolean mayBeColoured) {
     private boolean answers(File named, WhatIsPluggedIn has) {
-      return (has.whoStartsOn(named) != null) == startsAMachine && has.opening(named).isPresent() == opensAWindow;
+      return has.whoStartsOn(named).isPresent() == startsAMachine && has.opening(named).isPresent() == opensAWindow;
     }
 
     private boolean colours(TheGame file) {

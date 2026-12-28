@@ -82,7 +82,7 @@ class ADropOnAMachineTest {
   };
 
   private final WhatIsPluggedIn has = new WhatIsPluggedIn(Set.of(taking("Deck", ".tape"), taking("Player", ".rec")),
-      Set.of(), Set.of(), Set.of(toys), Set.of(), Set.of());
+      Set.of(toys), Set.of(), Set.of());
 
   @Test
   void theNameInsideAZipIsSaidByTheOneThatOpensZips() {

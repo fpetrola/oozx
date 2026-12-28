@@ -170,12 +170,12 @@ class DropOverlay extends Drawn implements DropZones {
   /** Shows the zones over a machine's picture while something is dragged over its window, and takes the drop. */
   static final class OverAMachine extends DropTargetAdapter implements Into {
     private final EmulatorInternalFrame machine;
-    private final ZXSpectrumDesktopApp desk;
+    private final Opening.Host machines;
     private Optional<DropOverlay> shown = Optional.empty();
 
-    OverAMachine(EmulatorInternalFrame machine, ZXSpectrumDesktopApp desk) {
+    OverAMachine(EmulatorInternalFrame machine, Opening.Host machines) {
       this.machine = machine;
-      this.desk = desk;
+      this.machines = machines;
       if (!GraphicsEnvironment.isHeadless()) machine.setDropTarget(new DropTarget(machine, this));
     }
 
@@ -215,7 +215,7 @@ class DropOverlay extends Drawn implements DropZones {
 
     private DropOverlay show(DraggedGame dragged) {
       machine.toFront();
-      WaysToStart ways = new WaysToStart(WhatIsPluggedIn.theOne(), new PlaceOfAMachine(desk, machine).staying());
+      WaysToStart ways = new WaysToStart(WhatIsPluggedIn.theOne(), new PlaceOfAMachine(machines, machine).staying());
       dragged.offer(ways);
       DropOverlay zones = new DropOverlay(ways);
       zones.setBounds(machine.pictureArea());
@@ -234,6 +234,7 @@ class DropOverlay extends Drawn implements DropZones {
     /** Several files at once are not a game to put here: the desk takes them as it takes any. */
     private boolean dropped(Transferable carried, Point at) {
       boolean taken = over(carried, at);
+      JComponent desk = machines.onDesk().component();
       try {
         return shown.map(one -> one.dropped(SwingUtilities.convertPoint(machine, at, one), one.getSize(), this))
             .filter(Boolean::booleanValue).orElseGet(() -> taken && Optional.ofNullable(desk.getTransferHandler())

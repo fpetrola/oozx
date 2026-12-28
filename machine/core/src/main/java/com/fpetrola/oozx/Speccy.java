@@ -46,7 +46,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 
 @Singleton
-public class Speccy implements Likeness, HoldsUnsaved {
+public class Speccy implements Likeness, HoldsUnsaved, RunsOnItsThread {
   public final SpectrumZ80Clock zxClock;
   public final EmulationSession session;
   public final Speed speed;
@@ -206,8 +206,26 @@ public class Speccy implements Likeness, HoldsUnsaved {
     loop.later(() -> timer.changeSpeed(emulationSpeed));
   }
 
+  @Override
+  public void later(Runnable work) {
+    loop.later(work);
+  }
+
   public boolean isAlive() {
     return session.isAlive();
+  }
+
+  /** Runs until it is finished, and lets go of it, on whatever thread runs this. */
+  @Override
+  public void run() {
+    session.looping();
+    while (isAlive()) {
+      loop.doOpcodes();
+      scheduler.runDue();
+    }
+    // On this thread, once the loop is out: nothing is still stepping what is let go of.
+    end();
+    session.outOfTheLoop();
   }
 
   /**

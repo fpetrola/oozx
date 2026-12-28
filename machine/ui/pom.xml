@@ -18,14 +18,20 @@
       mouse's pointer - needs the frame that clips onto a machine, and if that frame lived in the
       application then the application would depend on the peripheral that depends on it.
 
-      This module depends on NOTHING of the emulator, which is what keeps that true. If something
-      here ever needs to ask a machine a question, the answer is a listener, not a dependency.
+      This module depends on NOTHING of the emulator, which is what keeps that true: neither on core
+      nor on emulator, not even through another module. What the desk and its windows ask of whoever
+      runs machines is said here, and answered from above.
     -->
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
     <dependencies>
+        <dependency>
+            <groupId>com.github.fpetrola.oozx</groupId>
+            <artifactId>games</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>com.github.fpetrola.plugdesk</groupId>
             <artifactId>plugdesk-desk</artifactId>

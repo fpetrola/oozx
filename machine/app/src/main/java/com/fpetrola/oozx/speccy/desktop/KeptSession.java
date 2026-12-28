@@ -153,9 +153,7 @@ class KeptSession implements DeskSession {
 
   @Override
   public boolean mayLeave() {
-    Session session = session();
-    return desk.discards(desk, desk.backToFront().stream().map(desk::coreOf).filter(java.util.Objects::nonNull)
-        .flatMap(core -> core.machine().stream()).flatMap(machine -> session.loses(machine).stream()).toList());
+    return desk.discards(desk, desk.emulator().lostOnLeaving(desk.backToFront()));
   }
 
   private Session session() {

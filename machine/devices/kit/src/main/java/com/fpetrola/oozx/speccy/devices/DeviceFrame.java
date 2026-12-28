@@ -89,10 +89,9 @@ public abstract class DeviceFrame<P extends Peripheral & Pluggable> extends Mach
 
   @Override
   public boolean resetsOnPlugging(com.fpetrola.oozx.speccy.peripherals.MachineCore onto) {
-    return onto.machine().filter(into -> {
-      P wired = find(into);
-      return wired != null && !wired.isPluggedIn() && wired.fitsOn(into.machine.current) && wired.hasHardReset();
-    }).isPresent();
+    Speccy into = onto.machine();
+    P wired = find(into);
+    return wired != null && !wired.isPluggedIn() && wired.fitsOn(into.machine.current) && wired.hasHardReset();
   }
 
   @Override
@@ -108,7 +107,7 @@ public abstract class DeviceFrame<P extends Peripheral & Pluggable> extends Mach
       return;
     }
     boolean withItsRoms = !connected || into.roms.readyFor(wired);
-    into.loop.later(() -> {
+    into.later(() -> {
       wired.plugIn(connected);
       // A device that changes the machine's memory map - a ROM, RAM of its own - only arrives at
       // a reset, which is what the hardware needed too: you did not plug a Multiface into a

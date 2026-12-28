@@ -42,11 +42,16 @@ public class SpeccyEmulatorCore extends MockEmulatorCore implements MachineCore 
   private final Speccy speccy;
 
   @Override
-  public java.util.Optional<Speccy> machine() {
-    return java.util.Optional.of(speccy);
+  public Speccy machine() {
+    return speccy;
   }
 
   private final SpeccyScreen screen;
+
+  @Override
+  public java.util.Optional<com.fpetrola.oozx.speccy.screen.ScreenSettings> screen() {
+    return java.util.Optional.of(screen.getScreenSettings());
+  }
 
   private SpeccyEmulatorCore(Speccy speccy, SpeccyScreen screen) {
     super(screen);
@@ -160,7 +165,7 @@ public class SpeccyEmulatorCore extends MockEmulatorCore implements MachineCore 
 
   @Override
   public void handOverTo(MachineCore next) {
-    next.machine().ifPresent(other -> other.takeSpeedOf(speccy));
+    next.machine().takeSpeedOf(speccy);
     next.setGeneralOption("mute", isMuted());
     next.wear(screen.getScreenSettings().values(), screen.getZoom());
   }

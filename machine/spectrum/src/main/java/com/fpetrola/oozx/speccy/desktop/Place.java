@@ -36,10 +36,10 @@ interface Place {
     void leave();
   }
 
-  ZXSpectrumDesktopApp desk();
+  Opening.Host machines();
 
   default Waiting waiting() {
-    return desk().waiting();
+    return new LoadingCard(machines().onDesk().area());
   }
 
   /** What the machine being made takes of the one whose place it gets. */

@@ -1,57 +1,10 @@
 # What a person signed of this module's surface; cerco:approve grows it.
 module: "machine/devices/kit"
 types:
-  "com.fpetrola.oozx.speccy.devices.AboutAGame":
-    kind: interface
-    members:
-      - "howMany(TheGame.InTheCatalogue): int"
-      - "page(TheGame.InTheCatalogue, Optional<TheGame>): JComponent"
-      - "what(): String"
-  "com.fpetrola.oozx.speccy.devices.Desk":
-    kind: interface
-    members:
-      - "bringBack(Session, List<WindowState>): List<WindowState>"
-      - "choose(String): File"
-      - "choosePart(String, List<String>): String"
-      - "configuration(): com.fpetrola.oozx.speccy.config.OOZxConfiguration"
-      - "coreOf(java.awt.Component): com.fpetrola.oozx.speccy.peripherals.EmulatorCore"
-      - "discards(java.awt.Component, java.util.Collection<String>): boolean"
-      - "emulator(): com.fpetrola.oozx.speccy.peripherals.Emulator"
-      - "gameOn(MachineWindow): java.util.Optional<TheGame>"
-      - "isRunBy(Desk): void"
-      - "keep(MachineWindow): void"
-      - "keep(Session, List<JInternalFrame>, File): List<WindowState>"
-      - "keepRecording(String, String, String): void"
-      - "machineBack(Session, File): Optional<JInternalFrame>"
-      - "machineFrom(File): java.util.Optional<? extends MachineWindow>"
-      - "machines(): java.util.List<String>"
-      - "open(String): void"
-      - "open(TheGame, Runnable): void"
-      - "openSaved(com.fpetrola.oozx.speccy.config.OOZxConfiguration.SnapshotHistoryEntry): void"
-      - "place(javax.swing.JInternalFrame): void"
-      - "rememberScreen(String, String): void"
-      - "sayItDidNotComeBack(WindowState, String): void"
-      - "theOne(): Desk"
-      - "window(String): Optional<JInternalFrame>"
-      - "writtenMachine(Session, JInternalFrame, File): Optional<String>"
-  "com.fpetrola.oozx.speccy.devices.DeskEquipment":
-    kind: interface
-    members:
-      - "name(): String"
-  "com.fpetrola.oozx.speccy.devices.DraggedGame":
-    kind: interface
-    members:
-      - "doubleClicked(): void"
-      - "offer(Starts): void"
-  "com.fpetrola.oozx.speccy.devices.DraggedGame.Starts":
-    kind: interface
-    members:
-      - "offered(String, List<TheGame>, List<TheGame>): void"
   "com.fpetrola.oozx.speccy.devices.EmulatorWindow":
     kind: interface
     members:
       - "desk(): MachineDesk"
-      - "frame(): java.util.Optional<javax.swing.JInternalFrame>"
       - "machine(): Speccy"
       - "replaceWith(com.fpetrola.oozx.games.TheGame): void"
   "com.fpetrola.oozx.speccy.devices.Equipment":
@@ -61,23 +14,25 @@ types:
       - "open(): MachineFrame"
       - "opens(java.io.File): boolean"
       - "usedBy(com.fpetrola.oozx.Speccy): boolean"
-  "com.fpetrola.oozx.speccy.devices.Explains":
-    kind: interface
   "com.fpetrola.oozx.speccy.devices.LabelledRows":
     kind: interface
     members:
       - "row(String, JComponent): void"
-  "com.fpetrola.oozx.speccy.devices.Look":
-    kind: interface
   "com.fpetrola.oozx.speccy.devices.MachineDesk":
     kind: interface
     members:
       - "another(String): Optional<MachineFrame>"
       - "equipmentOn(EmulatorWindow): Map<MachineFrame,String>"
-      - "machine(java.awt.Component): Optional<? extends EmulatorWindow>"
       - "openMachineFor(File, MachineFrame): void"
       - "openRecording(MachineFrame): void"
       - "show(com.fpetrola.oozx.Speccy, String, MachineFrame): void"
+  "com.fpetrola.oozx.speccy.devices.MachineSession":
+    kind: interface
+    members:
+      - "bringBack(byte[], EmulatorWindow): void"
+      - "installed(): MachineSession"
+      - "loses(Speccy): List<String>"
+      - "write(EmulatorWindow): byte[]"
   "com.fpetrola.oozx.speccy.devices.MachineTool":
     kind: interface
     members:
@@ -103,42 +58,14 @@ types:
       - "entryInside(): String"
       - "label(): String"
       - "open(File): void"
-      - "open(TheGame, File, String, String): void"
+      - "open(TheGame, File, String): void"
   "com.fpetrola.oozx.speccy.devices.ResetsOnPlugging":
     kind: interface
     members:
       - "resetsOnPlugging(MachineCore): boolean"
-  "com.fpetrola.oozx.speccy.devices.Session":
-    kind: interface
-    members:
-      - "bringBack(byte[], EmulatorWindow): void"
-      - "bringBack(java.util.Map<String,String>): java.util.Optional<javax.swing.JInternalFrame>"
-      - "extension(): String"
-      - "keep(javax.swing.JInternalFrame): java.util.Map<String,String>"
-      - "loses(com.fpetrola.oozx.Speccy): java.util.List<String>"
-      - "write(EmulatorWindow): byte[]"
-  "com.fpetrola.oozx.speccy.devices.WhatGameThisIs":
-    kind: interface
-    members:
-      - "gameIn(TheGame): Optional<TheGame.InTheCatalogue>"
-      - "screenOf(TheGame.InTheCatalogue): Optional<String>"
-      - "show(TheGame): void"
-  "com.fpetrola.oozx.speccy.peripherals.Emulator":
-    kind: interface
-    members:
-      - "defaults(OOZxConfiguration): EmulatorCore"
-      - "machines(): List<String>"
-      - "newMachines(Offered, Consumer<String>): List<Action>"
-  "com.fpetrola.oozx.speccy.peripherals.EmulatorCore":
-    kind: interface
-    members:
-      - "deviceSettings(): java.util.List<Settings.Configurable>"
-      - "getKeyListener(): KeyListener"
-      - "getPanel(): JComponent"
-      - "ownSettings(): Settings.Configurable"
   "com.fpetrola.oozx.speccy.peripherals.MachineCore":
     kind: interface
     members:
       - "handOverTo(MachineCore): void"
-      - "machine(): Optional<Speccy>"
+      - "machine(): Speccy"
       - "wear(Map<String,String>, double): void"

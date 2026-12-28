@@ -58,7 +58,7 @@ import com.fpetrola.oozx.speccy.peripherals.MachineCore;
 import com.fpetrola.oozx.speccy.peripherals.MockEmulatorCore;
 import com.fpetrola.oozx.speccy.peripherals.Peripheral;
 import com.fpetrola.oozx.speccy.peripherals.HoldsUnsaved;
-import com.fpetrola.oozx.speccy.devices.Session;
+import com.fpetrola.oozx.speccy.devices.MachineSession;
 import com.fpetrola.oozx.speccy.devices.WhatGameThisIs;
 import static org.mockito.ArgumentMatchers.any;
 import com.fpetrola.oozx.speccy.peripherals.Pluggable;
@@ -155,7 +155,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     }
 
     public void closed(EmulatorWindow window) {
-      happened.add("closed with " + desk.equipmentOn(window).size() + " clipped on");
+      happened.add("closed with " + machines().equipment().equipmentOn(window).size() + " clipped on");
     }
   };
 
@@ -164,7 +164,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     Set<Equipment> kinds = Set.of(kind("Plain", Toy::new), kind("Full", Player::new), kind("Board", Resetting::new),
         kind("Deck", this::deck, ".z80"),
         kind("Replay", Recorder::new, ".toyrec"));
-    WhatIsPluggedIn plugged = new WhatIsPluggedIn(kinds, Set.of(), Set.of(), Set.of(toys), Set.of(), Set.of(recording));
+    WhatIsPluggedIn plugged = new WhatIsPluggedIn(kinds, Set.of(toys), Set.of(), Set.of(recording));
     onScreen(() -> {
       messages = mockStatic(JOptionPane.class, asked -> {
         if (asked.getMethod().getName().equals("showMessageDialog")) said.add(String.valueOf(asked.<Object>getArgument(1)));
@@ -178,8 +178,16 @@ public class AGameOpenedInPlaceOfAMachineTest {
     });
   }
 
+  private MachineFrame another(String name) {
+    return machines().equipment().another(name).orElseThrow();
+  }
+
+  private MachinesOnTheDesk machines() {
+    return AWindowNothingOpensYetTest.machines(desk);
+  }
+
   private ZXSpectrumDesktopApp newDesk() {
-    return new ZXSpectrumDesktopApp(session -> null, (game, machine, like) -> {
+    return AWindowNothingOpensYetTest.deskWith((game, machine, like) -> {
       if (game != null) opened.add(game.origin());
       Speccy probe = mock(Speccy.class);
       if (like != null) like.accept(probe);
@@ -208,7 +216,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     onScreen(() -> {
       old.setBounds(40, 50, 500, 400);
       for (String name : List.of("Plain", "Full", "Board")) {
-        MachineFrame window = desk.another(name).orElseThrow();
+        MachineFrame window = another(name);
         window.attachTo(old, Dock.LEFT);
         clipped.add(window);
       }
@@ -251,7 +259,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     EmulatorInternalFrame old = machine(new Running());
     List<MachineFrame> clipped = new ArrayList<>();
     onScreen(() -> {
-      clipped.add(desk.another("Deck").orElseThrow());
+      clipped.add(another("Deck"));
       if (tape != null) ((Deck) clipped.getFirst()).open(new File(tape));
       clipped.getFirst().setSize(333, 222);
       clipped.getFirst().attachTo(old, Dock.LEFT);
@@ -259,7 +267,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     next = Running::new;
     replace(old, old::isClosed);
     onScreen(() -> {
-      Map<MachineFrame, String> on = desk.equipmentOn(theOnlyMachine());
+      Map<MachineFrame, String> on = machines().equipment().equipmentOn(theOnlyMachine());
       assertEquals(List.of("Deck"), List.copyOf(on.values()));
       MachineFrame now = on.keySet().iterator().next();
       assertEquals(Dock.LEFT, now.dockedTo());
@@ -274,7 +282,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     File tape = Files.write(disk.resolve("snapshot.z80"), new byte[] {1}).toFile();
     List<MachineFrame> clipped = new ArrayList<>();
     onScreen(() -> {
-      clipped.add(desk.another("Deck").orElseThrow());
+      clipped.add(another("Deck"));
       ((Deck) clipped.getFirst()).play(tape);
     });
     waitFor(() -> clipped.getFirst().getMachineWindow() != null);
@@ -307,8 +315,8 @@ public class AGameOpenedInPlaceOfAMachineTest {
       })) {
         desk = newDesk();
       }
-      asking.add((Deck) desk.another("Deck").orElseThrow());
-      desk.openRecording(asking.getFirst());
+      asking.add((Deck) another("Deck"));
+      machines().equipment().openRecording(asking.getFirst());
     });
     waitFor(() -> asking.getFirst().tape != null);
     assertEquals(recording, asking.getFirst().tape);
@@ -321,7 +329,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     List<MachineFrame> clipped = new ArrayList<>();
     onScreen(() -> {
       old.setBounds(40, 50, 500, 400);
-      clipped.add(desk.another("Plain").orElseThrow());
+      clipped.add(another("Plain"));
       clipped.getFirst().attachTo(old, Dock.LEFT);
       other.toFront();
     });
@@ -334,7 +342,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
           .filter(EmulatorInternalFrame.class::isInstance).map(EmulatorInternalFrame.class::cast).findFirst().orElseThrow();
       assertEquals(new Rectangle(40, 50, 500, 400), now.getBounds(), "the player goes to it, not it to the player");
       assertEquals(now, clipped.getFirst().getMachineWindow());
-      assertEquals(List.of("Plain", "Replay"), desk.equipmentOn(now).values().stream().sorted().toList());
+      assertEquals(List.of("Plain", "Replay"), machines().equipment().equipmentOn(now).values().stream().sorted().toList());
     });
   }
 
@@ -369,7 +377,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
       opened.add(file.getPath());
       setMachineWindow(null);
       if (own != null) own.dispose();
-      desk.show(real().machine().orElseThrow(), "Recording", this);
+      machines().equipment().show(real().machine(), "Recording", this);
       own = getMachineWindow();
     }
 
@@ -422,14 +430,14 @@ public class AGameOpenedInPlaceOfAMachineTest {
   void aLoadingMachineHandsOverTheSpeedThePersonChoseAndTakesOneWithoutSlowingDown() {
     SpeccyEmulatorCore before = loadingAt(200), after = loadingAt(Speed.REAL_TIME);
     before.handOverTo(after);
-    Speccy next = after.machine().orElseThrow();
+    Speccy next = after.machine();
     next.loop.applyWhatWasDeferred();
     assertEquals(Speed.UNLIMITED, next.speed.emulation);
     Hurried deck = next.speed;
     deck.hurried(false);
     assertEquals(200, next.speed.emulation);
     Likeness made = next;
-    made.takeSpeedOf(loadingAt(50).machine().orElseThrow());
+    made.takeSpeedOf(loadingAt(50).machine());
     next.loop.applyWhatWasDeferred();
     assertEquals(50, next.speed.emulation);
   }
@@ -450,7 +458,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     EmulatorInternalFrame old = machine(before);
     List<MachineFrame> clipped = new ArrayList<>();
     onScreen(() -> {
-      clipped.add(desk.another("Plain").orElseThrow());
+      clipped.add(another("Plain"));
       clipped.getFirst().attachTo(old, Dock.LEFT);
     });
     next = () -> {
@@ -470,7 +478,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     next = Running::new;
     EmulatorInternalFrame old = machine(before);
     replace(old, old::isClosed);
-    assertEquals(List.of(before.machine().orElseThrow()), likes);
+    assertEquals(List.of(before.machine()), likes);
     File other = Files.write(disk.resolve("third.z80"), new byte[] {1}).toFile();
     onScreen(() -> desk.loadInNewEmulator(other.getPath()));
     for (int waited = 0; waited < 400 && desk.backToFront().size() < 2; waited++) Thread.sleep(50);
@@ -552,7 +560,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
       });
       waitFor(old::isClosed);
     }
-    assertEquals(List.of(before.machine().orElseThrow()), likes);
+    assertEquals(List.of(before.machine()), likes);
     onScreen(() -> theOnlyMachine());
   }
 
@@ -633,8 +641,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     File game = file("other.z80");
     next = Running::new;
     onScreen(() -> {
-      pluggedIn.when(WhatIsPluggedIn::theOne).thenReturn(new WhatIsPluggedIn(Set.of(), Set.of(), Set.of(), Set.of(toys),
-          Set.of(slow), Set.of()));
+      pluggedIn.when(WhatIsPluggedIn::theOne).thenReturn(new WhatIsPluggedIn(Set.of(), Set.of(toys), Set.of(slow), Set.of()));
       desk = newDesk();
       desk.open(Shelf.create().of(game.getPath()), () -> { });
     });
@@ -680,7 +687,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     EmulatorInternalFrame old = machine(new Running());
     File game = Files.write(disk.resolve("other.z80"), new byte[] {1}).toFile();
     onScreen(() -> {
-      for (String name : List.of("Plain", "Full", "Board")) desk.another(name).orElseThrow().attachTo(old, Dock.LEFT);
+      for (String name : List.of("Plain", "Full", "Board")) another(name).attachTo(old, Dock.LEFT);
       DropOverlay.OverAMachine over = overTheMiddleOf(old);
       List<DropOverlay> shown = shownOn(old);
       assertEquals(1, shown.size());
@@ -713,7 +720,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
       next = Running::new;
       EmulatorInternalFrame old = machine(new Running());
       onScreen(() -> {
-        DropOverlay.OverAMachine over = new DropOverlay.OverAMachine(old, desk);
+        DropOverlay.OverAMachine over = new DropOverlay.OverAMachine(old, machines());
         sized(old, 0);
         old.setSize(500, 180);
         layOut(old);
@@ -739,7 +746,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     File game = file("other.z80");
     Transferable card = card(game, () -> { });
     onScreen(() -> {
-      DropOverlay.OverAMachine over = new DropOverlay.OverAMachine(old, desk);
+      DropOverlay.OverAMachine over = new DropOverlay.OverAMachine(old, machines());
       sized(old, 0);
       javax.swing.JInternalFrame browser = browserOver(old);
       Point hidden = new Point(100, middleOf(old).y), seen = new Point(400, middleOf(old).y);
@@ -763,7 +770,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     EmulatorInternalFrame old = machine(new Running());
     File game = file("other.z80");
     onScreen(() -> {
-      DropOverlay.OverAMachine over = new DropOverlay.OverAMachine(old, desk);
+      DropOverlay.OverAMachine over = new DropOverlay.OverAMachine(old, machines());
       sized(old, 0);
       browserOver(old);
       theDeskTakesFiles();
@@ -799,7 +806,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
 
   private DropOverlay.OverAMachine overTheMiddleOf(EmulatorInternalFrame machine) {
     sized(machine, 0);
-    DropOverlay.OverAMachine over = new DropOverlay.OverAMachine(machine, desk);
+    DropOverlay.OverAMachine over = new DropOverlay.OverAMachine(machine, machines());
     over(over, card(disk.resolve("other.z80").toFile(), () -> { }), middleOf(machine));
     return over;
   }
@@ -868,7 +875,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
   }
 
   private void startToy(Speccy like) {
-    new OOSpectrumLauncher().new Starting(made -> {
+    new Starting(made -> {
       made.session.finish();
       return mock(MachineCore.class);
     }).of(Shelf.create().of(disk.resolve("a.toy").toString()), null, made -> {
@@ -1014,7 +1021,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     waitFor(old::isClosed);
     let.countDown();
     waitFor(() -> late.finished);
-    onScreen(() -> assertEquals(newer, theOnlyMachine().emulatorCore));
+    onScreen(() -> assertEquals(newer, theOnlyMachine().core().orElseThrow()));
   }
 
   @Test
@@ -1063,7 +1070,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     next = () -> broken;
     EmulatorInternalFrame old = machine(new Running());
     onScreen(() -> {
-      MachineFrame deck = desk.another("Deck").orElseThrow();
+      MachineFrame deck = another("Deck");
       deck.attachTo(old, Dock.LEFT);
       ((Deck) deck).jammed = true;
     });
@@ -1071,7 +1078,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     onScreen(() -> {
       assertEquals(old, theOnlyMachine());
       assertFalse(old.isClosed());
-      assertEquals(List.of("Deck"), List.copyOf(desk.equipmentOn(old).values()));
+      assertEquals(List.of("Deck"), List.copyOf(machines().equipment().equipmentOn(old).values()));
     });
     assertTrue(broken.finished);
   }
@@ -1109,7 +1116,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     });
     onScreen(() -> {
       sized(old, 0);
-      DropOverlay.OverAMachine over = new DropOverlay.OverAMachine(old, desk);
+      DropOverlay.OverAMachine over = new DropOverlay.OverAMachine(old, machines());
       over(over, card, middleOf(old));
       broken.set(true);
       DropOverlay zones = shownOn(old).getFirst();
@@ -1126,7 +1133,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
     onScreen(() -> {
       sized(old, 0);
       theDeskTakesFiles();
-      DropOverlay.OverAMachine over = new DropOverlay.OverAMachine(old, desk);
+      DropOverlay.OverAMachine over = new DropOverlay.OverAMachine(old, machines());
       Point toolBar = SwingUtilities.convertPoint(old.picture(), 10, -5, old);
       assertTrue(over(over, files(game), toolBar));
       assertTrue(dropped(over, files(game), toolBar));
@@ -1226,7 +1233,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
       answer = DISCARD;
       onScreen(() -> old.replaceWith(Shelf.create().of(game.getPath())));
       loading.await(20, TimeUnit.SECONDS);
-      board(old.emulatorCore.machine().orElseThrow(), ToyBoard.class).unsaved = List.of("disk 1: game.dsk", "disk 2: save.dsk");
+      board(old.core().orElseThrow().machine(), ToyBoard.class).unsaved = List.of("disk 1: game.dsk", "disk 2: save.dsk");
       answer = CANCEL;
       let.countDown();
       waitFor(() -> late.finished);
@@ -1276,9 +1283,9 @@ public class AGameOpenedInPlaceOfAMachineTest {
     try (MockedStatic<Plugins> plugins = withToyBoards()) {
       machineWithUnsaved("disk 1: game.dsk");
       onScreen(() -> {
-        Session carrying = mock(Session.class);
+        MachineSession carrying = mock(MachineSession.class);
         try (MockedStatic<Plugins> here = mockStatic(Plugins.class, CALLS_REAL_METHODS)) {
-          here.when(() -> Plugins.found(Session.class)).thenReturn(List.of(carrying));
+          here.when(() -> Plugins.found(MachineSession.class)).thenReturn(List.of(carrying));
           assertTrue(new KeptSession(desk).mayLeave());
           assertEquals(List.of(), asked);
           when(carrying.loses(any())).thenReturn(List.of("disk.hdf"));
@@ -1301,7 +1308,7 @@ public class AGameOpenedInPlaceOfAMachineTest {
 
   private EmulatorInternalFrame machine(MachineCore core) throws Exception {
     List<EmulatorInternalFrame> made = new ArrayList<>();
-    onScreen(() -> made.add(desk.createNewEmulator(core)));
+    onScreen(() -> made.add(machines().createNewEmulator(core)));
     return made.getFirst();
   }
 
@@ -1370,7 +1377,13 @@ public class AGameOpenedInPlaceOfAMachineTest {
   }
 
   private static class Running extends MockEmulatorCore implements MachineCore {
+    private final Speccy speccy = Speccy.create();
     private String filename;
+
+    @Override
+    public Speccy machine() {
+      return speccy;
+    }
 
     @Override
     public String getFilename() {

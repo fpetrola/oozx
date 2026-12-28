@@ -31,10 +31,10 @@ public interface Opens {
   void open(File file);
 
   /**
-   * The same, with the game it is of; the file is the one of the game this player was found to open, {@code from} the
-   * address it came from, when it was fetched, and {@code entry} which file inside it this turned out to be.
+   * The same, with the game it is of; the file is the one of the game this player was found to open, and {@code from}
+   * the address it came from, when it was fetched.
    */
-  default void open(TheGame game, File recognised, String from, String entry) {
+  default void open(TheGame game, File recognised, String from) {
     open(recognised);
   }
 

@@ -19,6 +19,7 @@ package model.tests.plugins;
 
 import dev.plugdesk.app.Plugins;
 import com.fpetrola.oozx.speccy.desktop.WhatIsPluggedIn;
+import com.fpetrola.oozx.speccy.devices.DeskEquipment;
 import com.google.inject.Guice;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,10 +30,13 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Collection;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -86,21 +90,27 @@ class WhatTheDeskIsGivenTest {
    */
   @Test
   void whatComesAndGoesIsThereWithoutAskingAgain() {
-    WhatIsPluggedIn has = Guice.createInjector(Plugins.asModule()).getInstance(WhatIsPluggedIn.class);
+    Collection<DeskEquipment> has = Plugins.live(DeskEquipment.class);
+    WhatIsPluggedIn plugged = Guice.createInjector(Plugins.asModule()).getInstance(WhatIsPluggedIn.class);
+    int tools = plugged.tools().size();
     org.junit.jupiter.api.Assumptions.assumeTrue(named(has).contains(GAMES),
         "hace falta que el jar traiga tool-games adentro");
 
     assertTrue(Plugins.managing().remove("tool-games").now().contains("tool-games"), "nada lo esta usando todavia");
     assertFalse(named(has).contains(GAMES), "se fue del escritorio");
+    assertNull(plugged.aboutGames(), "y de lo que el escritorio tiene para las maquinas");
+    assertTrue(plugged.tools().size() < tools);
 
     Plugins.add("tool-games");
     assertTrue(named(has).contains(GAMES), "el mismo objeto de antes, sin volver a pedir nada");
+    assertNotNull(plugged.aboutGames());
+    assertEquals(tools, plugged.tools().size());
   }
 
   private static final String GAMES = "Game Browser";
 
-  private static List<String> named(WhatIsPluggedIn has) {
-    return has.deskWindows().stream().map(one -> one.name()).toList();
+  private static List<String> named(Collection<DeskEquipment> has) {
+    return has.stream().map(one -> one.name()).toList();
   }
 
 }

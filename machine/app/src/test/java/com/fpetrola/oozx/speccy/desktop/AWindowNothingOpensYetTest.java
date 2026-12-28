@@ -3,6 +3,7 @@ package com.fpetrola.oozx.speccy.desktop;
 import com.fpetrola.oozx.games.Shelf;
 import com.fpetrola.oozx.speccy.config.OOZxConfiguration.WindowState;
 import com.fpetrola.oozx.speccy.devices.EmulatorWindow;
+import com.fpetrola.oozx.speccy.devices.MachineSession;
 import com.fpetrola.oozx.speccy.devices.Session;
 import com.fpetrola.oozx.speccy.peripherals.MachineCore;
 import com.fpetrola.oozx.speccy.peripherals.MockEmulatorCore;
@@ -120,8 +121,9 @@ class AWindowNothingOpensYetTest {
       desk.keepTheSession();
       assertTrue(Files.exists(machine), "nothing plugged in keeps machines");
       assertEquals(List.of(machine.toString()), machinesKept());
-
-      desk.createNewEmulator(new StandIn());
+    });
+    withTheToy(() -> {
+      machines(desk).createNewEmulator(new StandIn());
       JInternalFrame another = desk.backToFront().getLast();
       assertSame(another, ((EmulatorWindow) another).frame().orElseThrow(), "what is put back where it was");
       List<WindowState> kept = desk.keep(toy, desk.backToFront(), machine.getParent().toFile());
@@ -137,7 +139,7 @@ class AWindowNothingOpensYetTest {
     WindowState broken = desk.configuration().getOpenWindows().getLast();
     WindowState gone = new WindowState("EMULATOR", 0, 0, 0, 0);
     gone.setFilePath(machine.resolveSibling("7.toy").toString());
-    SwingUtilities.invokeAndWait(() -> {
+    withTheToy(() -> {
       assertEquals(List.of(broken), desk.bringBack(toy, List.of(broken, gone, new WindowState("EMULATOR", 0, 0, 0, 0))));
       assertEquals(List.of(), desk.backToFront());
     });
@@ -149,7 +151,7 @@ class AWindowNothingOpensYetTest {
     WindowState broken = desk.configuration().getOpenWindows().getLast();
     List<String> said = new ArrayList<>();
     TellsThePerson.Listening listening = said::add;
-    SwingUtilities.invokeAndWait(() -> {
+    withTheToy(() -> {
       TellsThePerson.thatMayHaveChanged();
       TellsThePerson.listens(listening);
       desk.bringBack(toy, List.of(broken, broken));
@@ -314,7 +316,7 @@ class AWindowNothingOpensYetTest {
   @Test
   void aMachineNothingOpensIsRefusedWithoutADialog() throws Exception {
     Path file = Files.createTempFile("kept", ".nothing");
-    var starting = new OOSpectrumLauncher().new Starting(speccy -> null);
+    var starting = new Starting(speccy -> null);
     assertThrows(IllegalStateException.class, () -> starting.of(Shelf.create().of(file.toString()), null, made -> { }));
   }
 
@@ -395,12 +397,13 @@ class AWindowNothingOpensYetTest {
     SwingUtilities.invokeAndWait(() -> {
       try (var plugins = mockStatic(Plugins.class, CALLS_REAL_METHODS)) {
         plugins.when(() -> Plugins.found(Session.class)).thenReturn(List.of(toy));
+        plugins.when(() -> Plugins.found(MachineSession.class)).thenReturn(List.of(toy));
         doing.run();
       }
     });
   }
 
-  private final Session toy = new Session() {
+  private final MachineSession toy = new MachineSession() {
     public String extension() {
       return "toy";
     }
@@ -463,10 +466,10 @@ class AWindowNothingOpensYetTest {
   }
 
   private ZXSpectrumDesktopApp theDesk() {
-    return new ZXSpectrumDesktopApp(session -> null, (game, machine, like) -> {
+    return new ZXSpectrumDesktopApp(madeBy((game, machine, like) -> {
       if (game != null) like.accept(null);
       return new StandIn();
-    }) {
+    })) {
       @Override
       public java.util.Optional<JInternalFrame> window(String name) {
         meanwhile.run();
@@ -483,9 +486,34 @@ class AWindowNothingOpensYetTest {
     };
   }
 
+  static MachinesOnTheDesk machines(ZXSpectrumDesktopApp desk) {
+    return (MachinesOnTheDesk) desk.emulator();
+  }
+
+  /** The real desk with machines made as told. */
+  static ZXSpectrumDesktopApp deskWith(MachinesOnTheDesk.MachineMaker building) {
+    return new ZXSpectrumDesktopApp(madeBy(building));
+  }
+
+  static MachinesOnTheDesk madeBy(MachinesOnTheDesk.MachineMaker building) {
+    return new MachinesOnTheDesk() {
+      @Override
+      public MachinesOnTheDesk.MachineMaker building() {
+        return building;
+      }
+    };
+  }
+
   static class StandIn extends MockEmulatorCore implements MachineCore {
+    private final com.fpetrola.oozx.Speccy speccy = com.fpetrola.oozx.Speccy.create();
+
     StandIn() {
       super(new JPanel());
+    }
+
+    @Override
+    public com.fpetrola.oozx.Speccy machine() {
+      return speccy;
     }
   }
 }

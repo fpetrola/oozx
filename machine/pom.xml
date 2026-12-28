@@ -40,6 +40,7 @@
         <module>devices</module>
         <module>machines/ula</module>
         <module>machines</module>
+        <module>spectrum</module>
         <module>app</module>
     </modules>
 

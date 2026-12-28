@@ -17,16 +17,12 @@
 
 package com.fpetrola.oozx.speccy.devices;
 
-import javax.swing.JInternalFrame;
 import java.io.File;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
 import java.util.Map;
 import java.util.Optional;
 
-/** The desk as whoever runs machines has it: what takes the machine itself or the equipment clipped onto it. */
-public interface MachineDesk extends Desk {
+/** What a window clipped onto a machine asks of whoever runs machines: what takes the machine itself or the equipment on it. */
+public interface MachineDesk {
 
   /**
    * Builds a computer for this file and clips the window that asked onto it.
@@ -62,56 +58,5 @@ public interface MachineDesk extends Desk {
   /** A new window of the equipment offered under that name, on the desk and clipped onto nothing; none where none is. */
   default Optional<MachineFrame> another(String name) {
     return Optional.empty();
-  }
-
-  /** The machine that window shows, when it is a machine's window of this desk. */
-  default Optional<? extends EmulatorWindow> machine(java.awt.Component window) {
-    return Optional.empty();
-  }
-
-  @Override
-  default Optional<EmulatorWindow> machineFrom(File file) {
-    return Optional.empty();
-  }
-
-  @Override
-  default Optional<String> writtenMachine(Session session, JInternalFrame window, File file) {
-    return machine(window).map(shown -> writtenIn(file, session, shown, window));
-  }
-
-  @Override
-  default Optional<JInternalFrame> machineBack(Session session, File file) throws Exception {
-    EmulatorWindow machine = machineFrom(file).orElseThrow();
-    JInternalFrame window = machine.frame().orElseThrow();
-    try {
-      session.bringBack(Files.readAllBytes(file.toPath()), machine);
-    } catch (Exception | LinkageError cannot) {
-      window.dispose();
-      throw cannot;
-    }
-    window.putClientProperty("written in", file.getPath());
-    return Optional.of(window);
-  }
-
-  /** The file that machine is in now: that one, or the one it was last in when it cannot be written, if it ever was. */
-  private static String writtenIn(File file, Session session, EmulatorWindow machine, JInternalFrame window) {
-    try {
-      write(file, session, machine);
-      window.putClientProperty("written in", file.getPath());
-    } catch (RuntimeException | LinkageError cannot) {
-      if (window.getClientProperty("written in") == null) throw cannot;
-      System.err.println("Error guardando la ventana " + window.getTitle() + ", que queda como estaba: " + cannot);
-    }
-    return window.getClientProperty("written in").toString();
-  }
-
-  private static void write(File file, Session session, EmulatorWindow machine) {
-    try {
-      byte[] bytes = session.write(machine);
-      file.getParentFile().mkdirs();
-      Files.write(file.toPath(), bytes);
-    } catch (IOException cannot) {
-      throw new UncheckedIOException(cannot);
-    }
   }
 }

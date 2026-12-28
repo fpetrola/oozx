@@ -31,4 +31,24 @@ public interface MachineWindow {
    * what an emulator core is, and does not have to: it needs the component and nothing else.
    */
   javax.swing.JComponent picture();
+
+  /** The desk's window it is, when it is one, for putting it where it was. */
+  default java.util.Optional<javax.swing.JInternalFrame> frame() {
+    return java.util.Optional.empty();
+  }
+
+  /** What is typed on it goes here. */
+  default java.awt.event.KeyListener keys() {
+    return new java.awt.event.KeyAdapter() {
+    };
+  }
+
+  /** The game opened on it, which may be long after it was opened. */
+  default java.util.Optional<com.fpetrola.oozx.games.TheGame> game() {
+    return java.util.Optional.empty();
+  }
+
+  /** Keeps what it runs to come back to: its game, or the recording driving it. */
+  default void keep() {
+  }
 }

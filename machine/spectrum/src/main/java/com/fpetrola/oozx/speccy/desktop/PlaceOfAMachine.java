@@ -33,17 +33,17 @@ import java.util.Optional;
 
 /** The place of a machine on the desk: how it sat and ran, what is clipped onto it, and closing it once another is there. */
 class PlaceOfAMachine implements Place {
-  private final ZXSpectrumDesktopApp desk;
+  private final Opening.Host machines;
   private final EmulatorInternalFrame old;
-  private final MachineCore running;
+  private final Optional<MachineCore> running;
   private boolean givenUp;
   private Waiting card;
   private final Collection<String> accepted = new ArrayList<>();
 
-  PlaceOfAMachine(ZXSpectrumDesktopApp desk, EmulatorInternalFrame old) {
-    this.desk = desk;
+  PlaceOfAMachine(Opening.Host machines, EmulatorInternalFrame old) {
+    this.machines = machines;
     this.old = old;
-    this.running = old.emulatorCore;
+    this.running = old.core();
   }
 
   private record Clipped(Dock dock, boolean compact, int expandedHeight, Dimension size) {
@@ -55,8 +55,8 @@ class PlaceOfAMachine implements Place {
   }
 
   @Override
-  public ZXSpectrumDesktopApp desk() {
-    return desk;
+  public Opening.Host machines() {
+    return machines;
   }
 
   @Override
@@ -67,12 +67,12 @@ class PlaceOfAMachine implements Place {
 
   @Override
   public void likeness(Speccy made) {
-    running.machine().ifPresent(made::becomeLike);
+    running.map(MachineCore::machine).ifPresent(made::becomeLike);
   }
 
   @Override
   public Collection<String> staying() {
-    return moving(running).values();
+    return moving(running.orElseThrow()).values();
   }
 
   @Override
@@ -89,9 +89,9 @@ class PlaceOfAMachine implements Place {
   }
 
   private boolean discarded() {
-    List<String> news = new ArrayList<>(old.machine() == null ? List.of() : old.machine().unsaved().values());
+    List<String> news = new ArrayList<>(old.machine().unsaved().values());
     news.removeAll(accepted);
-    if (!desk.discards(old, news)) return false;
+    if (!machines.onDesk().discards(old, news)) return false;
     accepted.addAll(news);
     return true;
   }
@@ -101,19 +101,19 @@ class PlaceOfAMachine implements Place {
   public void taken(Runnable making) {
     if (givenUp()) return;
     Map<String, Clipped> clipped = new HashMap<>();
-    desk.equipmentOn(old).forEach((window, kind) -> {
+    machines.equipment().equipmentOn(old).forEach((window, kind) -> {
       clipped.put(kind, new Clipped(window.dockedTo(), window.isCompact(), window.expandedHeight(), window.getSize()));
-      desk.reuseFirst(window);
+      machines.equipment().reuseFirst(window);
     });
-    desk.made(making).ifPresent(next -> handOver(next, clipped));
+    machines.made(making).ifPresent(next -> handOver(next, clipped));
   }
 
   private void handOver(EmulatorInternalFrame next, Map<String, Clipped> clipped) {
     if (old.isClosed()) return;
-    desk.equipmentOn(next).forEach((window, kind) -> Optional.ofNullable(clipped.get(kind)).ifPresent(was -> was.dress(window, next)));
+    machines.equipment().equipmentOn(next).forEach((window, kind) -> Optional.ofNullable(clipped.get(kind)).ifPresent(was -> was.dress(window, next)));
     old.closed(old);
-    MachineCore onto = next.emulatorCore;
-    running.handOverTo(onto);
+    MachineCore onto = next.core().orElseThrow();
+    running.orElseThrow().handOverTo(onto);
     sitAs(next);
     moving(onto).keySet().forEach(window -> window.attachTo(next, window.dockedTo()));
     old.dispose();
@@ -131,7 +131,7 @@ class PlaceOfAMachine implements Place {
   }
 
   private Map<MachineFrame, String> moving(MachineCore onto) {
-    Map<MachineFrame, String> moving = desk.equipmentOn(old);
+    Map<MachineFrame, String> moving = machines.equipment().equipmentOn(old);
     moving.keySet().removeIf(window -> window.player().filter(opened -> !opened.empty()).isPresent() || window.resetsOnPlugging(onto));
     return moving;
   }

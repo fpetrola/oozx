@@ -30,11 +30,6 @@ public interface EmulatorWindow extends MachineWindow {
     };
   }
 
-  /** The desk's window it is, when it is one, for putting it where it was. */
-  default java.util.Optional<javax.swing.JInternalFrame> frame() {
-    return java.util.Optional.empty();
-  }
-
   /** The game opens as any does; once it is on a machine, that one takes the place of this. */
   default void replaceWith(com.fpetrola.oozx.games.TheGame game) {
   }

@@ -18,6 +18,7 @@
 package com.fpetrola.oozx.speccy.devices;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.fpetrola.oozx.Speccy;
 import com.fpetrola.oozx.games.Shelf;
@@ -81,7 +82,7 @@ class TheOldAndTheNewWaysAnswerTest {
       }
     };
     File recording = new File("exolon.rzx");
-    player.open(game(), recording, null, null);
+    player.open(game(), recording, null);
     assertEquals(List.of(recording), opened);
   }
 
@@ -99,5 +100,11 @@ class TheOldAndTheNewWaysAnswerTest {
       }
     };
     assertEquals(Optional.empty(), starter.machineFor(game()));
+  }
+
+  @Test
+  void withNothingInstalledToKeepMachinesNoneIsWritten() {
+    assertEquals(MachineSession.NONE, MachineSession.installed());
+    assertThrows(IOException.class, () -> MachineSession.installed().write(null));
   }
 }

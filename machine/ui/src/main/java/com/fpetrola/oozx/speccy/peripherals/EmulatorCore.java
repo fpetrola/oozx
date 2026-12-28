@@ -29,6 +29,10 @@ public interface EmulatorCore extends EmulatorControl {
 
   JComponent getPanel();
 
+  default java.util.Optional<com.fpetrola.oozx.speccy.screen.ScreenSettings> screen() {
+    return java.util.Optional.empty();
+  }
+
   /**
    * The devices that said they have settings, with somewhere to read and write them. A machine
    * answers with its own devices; what stands for the defaults answers with the file.

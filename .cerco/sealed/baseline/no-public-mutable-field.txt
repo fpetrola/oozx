@@ -21,7 +21,6 @@
 1	emulator/src/main/java/com/fpetrola/z80/opcodes/references/MemoryPlusRegister8BitReference.java|com.fpetrola.z80.opcodes.references.MemoryPlusRegister8BitReference.value
 1	emulator/src/main/java/com/fpetrola/z80/registers/flag/AluOperationBase.java|com.fpetrola.z80.registers.flag.AluOperationBase.F
 1	emulator/src/main/java/com/fpetrola/z80/tstates/Event.java|com.fpetrola.z80.tstates.Event.description
-1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|com.fpetrola.oozx.speccy.desktop.EmulatorInternalFrame.emulatorCore
 1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/BridgeCommand.java|com.fpetrola.oozx.speccy.bridge.BridgeCommand.data
 1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/BridgeCommand.java|com.fpetrola.oozx.speccy.bridge.BridgeCommand.type
 1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/BridgeResponse.java|com.fpetrola.oozx.speccy.bridge.BridgeResponse.commands
