@@ -29,6 +29,7 @@ import com.fpetrola.oozx.speccy.peripherals.Peripheral;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -318,7 +319,7 @@ public final class RomFiles implements Roms {
 
   private static byte[] bytesOf(File file) {
     try {
-      return file.isFile() ? org.apache.commons.io.FileUtils.readFileToByteArray(file) : null;
+      return file.isFile() ? Files.readAllBytes(file.toPath()) : null;
     } catch (IOException cannot) {
       throw new RomNotLoadedException("ROM '" + file + "' cannot be read: " + cannot, file.getName());
     }
@@ -351,7 +352,7 @@ public final class RomFiles implements Roms {
     }
     mustBe(filename, image, source.sha256);
     try {
-      org.apache.commons.io.FileUtils.writeByteArrayToFile(kept(filename), image);
+      Files.write(Files.createDirectories(kept(filename).getParentFile().toPath()).resolve(kept(filename).getName()), image);
     } catch (IOException couldNotKeepIt) {
       // Not being able to keep it costs a download next time and nothing else.
     }

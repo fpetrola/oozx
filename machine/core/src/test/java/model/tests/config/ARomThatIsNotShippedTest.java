@@ -232,7 +232,8 @@ class ARomThatIsNotShippedTest {
     for (int at = 0; at < whole.length; at++) whole[at] = (byte) (at * 11);
     byte[] third = java.util.Arrays.copyOfRange(whole, 2 * LENGTH, 3 * LENGTH);
     java.io.File image = new java.io.File(RomFiles.kept("published-together.rom").getParentFile(), "together.rom");
-    org.apache.commons.io.FileUtils.writeByteArrayToFile(image, whole);
+    Files.createDirectories(image.getParentFile().toPath());
+    Files.write(image.toPath(), whole);
 
     RomFiles.Source source = new RomFiles.Source();
     source.url = image.toURI().toString();
@@ -279,7 +280,8 @@ class ARomThatIsNotShippedTest {
    */
   @Test
   void aKeptCopyThatIsNoLongerWhatThisBuildExpectsIsFetchedAgain() throws Exception {
-    org.apache.commons.io.FileUtils.writeByteArrayToFile(RomFiles.kept(NAME), new byte[LENGTH]);
+    Files.createDirectories(RomFiles.kept(NAME).getParentFile().toPath());
+    Files.write(RomFiles.kept(NAME).toPath(), new byte[LENGTH]);
     publishedAs(shaOfTheFile());
 
     assertEquals(List.of(NAME), roms.missingFor(asking), "the one on disk is not the one this build expects");

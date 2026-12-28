@@ -8,6 +8,10 @@
     </parent>
 
     <artifactId>host-sound</artifactId>
+
+    <properties>
+        <plugin.partOf>oozx-emulator</plugin.partOf>
+    </properties>
     <packaging>jar</packaging>
 
     <name>Sound devices beside the mixer: the DAC that Covox and SpecDrum are, and the line input a cassette player speaks into</name>

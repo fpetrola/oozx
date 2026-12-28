@@ -8,6 +8,10 @@
     </parent>
 
     <artifactId>host-input</artifactId>
+
+    <properties>
+        <plugin.partOf>oozx-emulator</plugin.partOf>
+    </properties>
     <packaging>jar</packaging>
 
     <name>Input: the keyboard being typed on, its layouts, and the joysticks that go through keys</name>

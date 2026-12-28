@@ -30,12 +30,12 @@
 
     <artifactId>emulator</artifactId>
 
+    <properties>
+        <plugin.partOf>oozx-emulator</plugin.partOf>
+    </properties>
+
     <dependencies>
         <!-- compile -->
-        <dependency>
-            <groupId>colt</groupId>
-            <artifactId>colt</artifactId>
-        </dependency>
         <dependency>
             <groupId>jakarta.inject</groupId>
             <artifactId>jakarta.inject-api</artifactId>

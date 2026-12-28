@@ -31,14 +31,14 @@
         <dependency>
             <groupId>com.github.fpetrola.crystal-plugins</groupId>
             <artifactId>framework-swing</artifactId>
-            <version>0.1.7</version>
+            <version>0.1.9</version>
         </dependency>
         <!-- What most applications want on their desk - looks, the window menu, suggestions, the bar of buttons, help,
              docks - each a plugin of plugdesk's, installed the first time like this build's own and removable. -->
         <dependency>
             <groupId>com.github.fpetrola.plugdesk</groupId>
             <artifactId>plugdesk-standard</artifactId>
-            <version>0.1.10</version>
+            <version>0.1.11</version>
         </dependency>
         <!-- The machines, needed to run and never to compile: the desk asks for them by the Emulator role. -->
         <dependency>
@@ -90,15 +90,6 @@
             <groupId>io.github.stanio</groupId>
             <artifactId>xbrz-core</artifactId>
             <version>1.8.2</version>
-        </dependency>
-        <dependency>
-            <groupId>net.java.dev.jna</groupId>
-            <artifactId>jna</artifactId>
-            <version>5.14.0</version>
-        </dependency>
-        <dependency>
-            <groupId>com.google.code.gson</groupId>
-            <artifactId>gson</artifactId>
         </dependency>
     </dependencies>
 
@@ -164,6 +155,25 @@
                                  repositorio de plugins. -->
                             <shadedArtifactAttached>true</shadedArtifactAttached>
                             <shadedClassifierName>all</shadedClassifierName>
+                            <!-- The machine travels as the plugin oozx-emulator, which carries these; here they are only
+                                 needed to run from the class path. -->
+                            <artifactSet>
+                                <excludes>
+                                    <exclude>com.github.fpetrola.oozx:emulator</exclude>
+                                    <exclude>com.github.fpetrola.oozx:core</exclude>
+                                    <exclude>com.github.fpetrola.oozx:generated-core</exclude>
+                                    <exclude>com.github.fpetrola.oozx:machines</exclude>
+                                    <exclude>com.github.fpetrola.oozx:device-ula</exclude>
+                                    <exclude>com.github.fpetrola.oozx:media-snapshot</exclude>
+                                    <exclude>com.github.fpetrola.oozx:host-input</exclude>
+                                    <exclude>com.github.fpetrola.oozx:host-sound</exclude>
+                                    <exclude>com.github.fpetrola.oozx:devices-kit</exclude>
+                                    <exclude>com.github.fpetrola.oozx:spectrum-machine</exclude>
+                                    <exclude>org.apache.commons:commons-lang3</exclude>
+                                    <exclude>it.unimi.dsi:fastutil</exclude>
+                                    <exclude>com.github.javaparser:javaparser-core</exclude>
+                                </excludes>
+                            </artifactSet>
                             <filters>
                                 <filter>
                                     <artifact>*:*</artifact>

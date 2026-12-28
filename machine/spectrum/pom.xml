@@ -13,6 +13,7 @@
 
     <!-- The machines on the desk. The desk finds them by the Emulator role, and only needs them to run. -->
     <properties>
+        <plugin.partOf>oozx-emulator</plugin.partOf>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 

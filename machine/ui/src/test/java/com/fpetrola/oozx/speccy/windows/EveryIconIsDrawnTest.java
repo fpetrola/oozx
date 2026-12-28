@@ -7,21 +7,30 @@ import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Every SVG the windows of the emulator and of the devices ship is drawn by the desk's renderer, and draws something. */
+/** Every icon asked for is found by the desk, which looks beside the application's classes only, and draws something. */
 class EveryIconIsDrawnTest {
 
   @Test
   void everySvgOfTheWindowsDrawsSomething() throws Exception {
-    assertEquals(List.of(), blank(Path.of("../../ui/src/main/resources/icons")));
+    assertEquals(List.of(), blank(Path.of("src/main/resources/icons")));
   }
 
   @Test
-  void everySvgOfTheKitDrawsSomething() throws Exception {
-    assertEquals(List.of(), blank(Path.of("src/main/resources/icons")));
+  void everyIconAskedForIsTheApplications() throws Exception {
+    Pattern named = Pattern.compile("\"([\\w-]+\\.svg)\"");
+    Set<String> asked = new TreeSet<>(List.of("cartridge.svg", "floppy.svg", "rom.svg")); // by device plugins only
+    try (Stream<Path> files = Files.walk(Path.of("../.."))) {
+      for (Path source : files.filter(f -> f.toString().contains("/src/main/java/") && f.toString().endsWith(".java")).toList())
+        named.matcher(Files.readString(source)).results().forEach(found -> asked.add(found.group(1)));
+    }
+    assertEquals(List.of(), asked.stream().filter(name -> Widgets.class.getResource("/icons/" + name) == null).toList());
   }
 
   /** The icons of that folder that come out with nothing painted. */

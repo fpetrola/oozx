@@ -35,7 +35,7 @@
         <dependency>
             <groupId>com.github.fpetrola.plugdesk</groupId>
             <artifactId>plugdesk-desk</artifactId>
-            <version>0.1.10</version>
+            <version>0.1.11</version>
         </dependency>
         <!--
           xBRZ, the pixel-art scaler, as a Java port by Stanio of Zenju's original.
