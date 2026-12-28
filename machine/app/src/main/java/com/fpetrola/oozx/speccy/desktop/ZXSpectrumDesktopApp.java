@@ -51,10 +51,21 @@ import java.io.File;
 import java.util.function.Function;
 import java.nio.file.Files;
 
-class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow, ToldAMachineGoes {
+interface ShowsAPicture {
+  /** Where the picture is, on the layers of the window; nowhere once it is closed. */
+  Rectangle pictureArea();
+}
+
+class EmulatorInternalFrame extends JInternalFrame implements EmulatorWindow, ToldAMachineGoes, ShowsAPicture {
   @Override
   public JComponent picture() {
     return emulatorCore.getPanel();
+  }
+
+  @Override
+  public Rectangle pictureArea() {
+    if (isClosed()) return new Rectangle();
+    return SwingUtilities.convertRectangle(picture().getParent(), picture().getBounds(), getLayeredPane());
   }
 
   @Override
@@ -909,23 +920,9 @@ public class ZXSpectrumDesktopApp extends JPanel implements MachineDesk, Opening
     open(Shelf.create().of(path), () -> { });
   }
 
-  /** Says to wait while work runs off the event thread; not modal, so the application stays usable. */
   @Override
-  public JDialog showLoading(String message) {
-    JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "Loading");
-    JPanel panel = new JPanel(new BorderLayout(8, 8));
-    panel.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
-    panel.add(new JLabel(message), BorderLayout.NORTH);
-
-    JProgressBar progress = new JProgressBar();
-    progress.setIndeterminate(true);
-    panel.add(progress, BorderLayout.CENTER);
-
-    dialog.setContentPane(panel);
-    dialog.pack();
-    dialog.setLocationRelativeTo(this);
-    dialog.setVisible(true);
-    return dialog;
+  public Place.Waiting waiting() {
+    return new LoadingCard(desktop);
   }
 
   /** Whoever opens this kind of file, opened but not yet given it. */

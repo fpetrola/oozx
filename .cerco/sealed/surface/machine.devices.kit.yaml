@@ -121,6 +121,7 @@ types:
     kind: interface
     members:
       - "gameIn(TheGame): Optional<TheGame.InTheCatalogue>"
+      - "screenOf(TheGame.InTheCatalogue): Optional<String>"
       - "show(TheGame): void"
   "com.fpetrola.oozx.speccy.peripherals.Emulator":
     kind: interface

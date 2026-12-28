@@ -59,6 +59,7 @@ import com.fpetrola.oozx.speccy.peripherals.MockEmulatorCore;
 import com.fpetrola.oozx.speccy.peripherals.Peripheral;
 import com.fpetrola.oozx.speccy.peripherals.HoldsUnsaved;
 import com.fpetrola.oozx.speccy.devices.Session;
+import com.fpetrola.oozx.speccy.devices.WhatGameThisIs;
 import static org.mockito.ArgumentMatchers.any;
 import com.fpetrola.oozx.speccy.peripherals.Pluggable;
 import com.fpetrola.oozx.speccy.peripherals.SpeccyEmulatorCore;
@@ -555,6 +556,101 @@ public class AGameOpenedInPlaceOfAMachineTest {
     onScreen(() -> theOnlyMachine());
   }
 
+  private static long cardsIn(Container where) {
+    return Stream.of(where.getComponents()).mapToLong(part -> part instanceof LoadingCard ? 1
+        : part instanceof Container inside ? cardsIn(inside) : 0).sum();
+  }
+
+  @Test
+  void aCardCoversThePictureBeingReplacedUntilTheNewMachineIsThere() throws Exception {
+    CountDownLatch made = new CountDownLatch(1);
+    next = () -> {
+      awaited(made);
+      return new Running();
+    };
+    EmulatorInternalFrame old = machine(new Running());
+    File game = file("other.z80");
+    onScreen(() -> {
+      sized(old, 0);
+      old.replaceWith(Shelf.create().of(game.getPath()));
+      assertEquals(1, cardsIn(old));
+      assertEquals(old.pictureArea(),
+          old.getLayeredPane().getComponentsInLayer(javax.swing.JLayeredPane.PALETTE_LAYER)[0].getBounds());
+    });
+    made.countDown();
+    waitFor(old::isClosed);
+    onScreen(() -> assertEquals(0, cardsIn(desk)));
+  }
+
+  @Test
+  void anotherGameForTheSameMachineTakesTheCardOfTheOneBefore() throws Exception {
+    CountDownLatch made = new CountDownLatch(1);
+    next = () -> {
+      awaited(made);
+      return new Running();
+    };
+    EmulatorInternalFrame old = machine(new Running());
+    File game = file("other.z80");
+    onScreen(() -> {
+      old.replaceWith(Shelf.create().of(game.getPath()));
+      old.replaceWith(Shelf.create().of(game.getPath()));
+      assertEquals(1, cardsIn(old));
+    });
+    made.countDown();
+    waitFor(old::isClosed);
+  }
+
+  @Test
+  void theCardGoesWhenTheGameCannotBeLoadedAndWhenItIsCancelled() throws Exception {
+    next = () -> {
+      throw new IllegalStateException("no machine");
+    };
+    File game = file("other.z80");
+    onScreen(() -> desk.open(Shelf.create().of(game.getPath()), () -> { }));
+    waitFor(() -> !said.isEmpty());
+    onScreen(() -> assertEquals(0, cardsIn(desk)));
+
+    next = () -> {
+      throw new java.util.concurrent.CancellationException();
+    };
+    AtomicBoolean told = new AtomicBoolean();
+    onScreen(() -> desk.open(Shelf.create().of(game.getPath()), () -> told.set(true)));
+    waitFor(told::get);
+    onScreen(() -> assertEquals(0, cardsIn(desk)));
+  }
+
+  @Test
+  void theMachineDoesNotWaitForThePictureOfItsGame() throws Exception {
+    CountDownLatch never = new CountDownLatch(1);
+    CountDownLatch asked = new CountDownLatch(1);
+    WhatGameThisIs slow = mock(WhatGameThisIs.class);
+    when(slow.gameIn(any())).thenReturn(java.util.Optional.of(TheGame.InTheCatalogue.of("7", "A game", java.util.Optional.empty())));
+    when(slow.screenOf(any())).thenAnswer(call -> {
+      asked.countDown();
+      awaited(never);
+      return java.util.Optional.empty();
+    });
+    File game = file("other.z80");
+    next = Running::new;
+    onScreen(() -> {
+      pluggedIn.when(WhatIsPluggedIn::theOne).thenReturn(new WhatIsPluggedIn(Set.of(), Set.of(), Set.of(), Set.of(toys),
+          Set.of(slow), Set.of()));
+      desk = newDesk();
+      desk.open(Shelf.create().of(game.getPath()), () -> { });
+    });
+    waitFor(() -> desk.backToFront().size() == 1);
+    assertTrue(asked.await(5, TimeUnit.SECONDS));
+    never.countDown();
+  }
+
+  private static void awaited(CountDownLatch latch) {
+    try {
+      latch.await(10, TimeUnit.SECONDS);
+    } catch (InterruptedException interrupted) {
+      throw new IllegalStateException(interrupted);
+    }
+  }
+
   private static void waitFor(BooleanSupplier done) throws Exception {
     for (int waited = 0; waited < 200 && !done.getAsBoolean(); waited++) Thread.sleep(50);
     onScreen(() -> assertTrue(done.getAsBoolean()));
@@ -986,9 +1082,10 @@ public class AGameOpenedInPlaceOfAMachineTest {
     EmulatorInternalFrame old = machine(new Running());
     replace(old, old::isClosed);
     File game = file("another.z80");
-    int loadings = dialogs.constructed().size();
-    onScreen(() -> old.replaceWith(Shelf.create().of(game.getPath())));
-    assertEquals(loadings, dialogs.constructed().size());
+    onScreen(() -> {
+      old.replaceWith(Shelf.create().of(game.getPath()));
+      assertEquals(0, cardsIn(old));
+    });
   }
 
   @Test
@@ -1106,12 +1203,11 @@ public class AGameOpenedInPlaceOfAMachineTest {
       next = Running::new;
       EmulatorInternalFrame old = machineWithUnsaved("disk 1: game.dsk");
       File game = file("kept.z80");
-      int loadings = dialogs.constructed().size();
       onScreen(() -> {
         answer = CANCEL;
         old.replaceWith(Shelf.create().of(game.getPath()));
         assertEquals(1, asked.size());
-        assertEquals(loadings, dialogs.constructed().size(), "nothing started");
+        assertEquals(0, cardsIn(old), "nothing started");
         assertEquals(old, theOnlyMachine());
       });
       answer = DISCARD;

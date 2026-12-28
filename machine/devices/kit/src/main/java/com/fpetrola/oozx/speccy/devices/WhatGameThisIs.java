@@ -40,6 +40,11 @@ public interface WhatGameThisIs {
    */
   Optional<TheGame.InTheCatalogue> gameIn(TheGame game);
 
+  /** La direccion de una imagen de su pantalla, o nada. Se pide fuera del hilo de la ventana: puede tardar. */
+  default Optional<String> screenOf(TheGame.InTheCatalogue game) {
+    return Optional.empty();
+  }
+
   /** Muestra lo que se sabe de ese juego, buscandolo por lo que traiga: su id, su nombre o su archivo. */
   void show(TheGame game);
 }

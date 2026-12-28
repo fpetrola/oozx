@@ -28,14 +28,13 @@ import java.awt.*;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
 import java.awt.dnd.*;
-import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
 /** What a drag shows over a machine's picture. */
-class DropOverlay extends JComponent implements DropZones {
+class DropOverlay extends Drawn implements DropZones {
   private static final Skin PLAIN = new Skin("Panel.background", "Panel.background", "Label.disabledForeground", "Label.foreground"),
       PREFERRED = new Skin("Panel.background", "List.selectionBackground", "List.selectionBackground", "Label.foreground"),
       UNDER = new Skin("List.selectionBackground", "List.selectionBackground", "Label.foreground", "List.selectionForeground");
@@ -81,21 +80,7 @@ class DropOverlay extends JComponent implements DropZones {
   }
 
   @Override
-  protected void paintComponent(Graphics graphics) {
-    double scale = Optional.ofNullable(getGraphicsConfiguration())
-        .map(screen -> screen.getDefaultTransform().getScaleX()).orElse(1.0);
-    BufferedImage drawn = new BufferedImage((int) Math.ceil(getWidth() * scale), (int) Math.ceil(getHeight() * scale),
-        BufferedImage.TYPE_INT_ARGB);
-    Graphics2D pen = drawn.createGraphics();
-    pen.scale(scale, scale);
-    render(pen, getSize());
-    pen.dispose();
-    graphics.drawImage(drawn, 0, 0, getWidth(), getHeight(), null);
-  }
-
-  private void render(Graphics2D pen, Dimension size) {
-    pen.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-    pen.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+  public void render(Graphics2D pen, Dimension size) {
     pen.setColor(seeThrough(UIManager.getColor("Panel.background"), 190));
     pen.fillRect(0, 0, size.width, size.height);
     zones.chart(size, new Painter(pen));
@@ -117,16 +102,16 @@ class DropOverlay extends JComponent implements DropZones {
       Rectangle text = new Rectangle(area);
       if (marks.contains(Mark.COLOURED)) text.grow(-mark(pen, area), 0);
       pen.setFont(big);
-      write(pen, way, text, top + nameHigh / 2.0);
+      written(pen, way, text, top + nameHigh / 2.0);
       pen.setFont(small);
-      write(pen, DownloadAndUnzip.nameOf(file.origin()), text, top + nameHigh + fileHigh / 2.0);
+      written(pen, DownloadAndUnzip.nameOf(file.origin()), text, top + nameHigh + fileHigh / 2.0);
     }
 
     @Override
     public void strip(Rectangle area) {
       skin(area, false).paint(pen, area);
       pen.setFont(font(Font.PLAIN, 13));
-      write(pen, ANOTHER, area, area.getCenterY());
+      written(pen, ANOTHER, area, area.getCenterY());
     }
 
     @Override
@@ -135,7 +120,7 @@ class DropOverlay extends JComponent implements DropZones {
       pen.fill(area);
       pen.setColor(UIManager.getColor("Label.foreground"));
       pen.setFont(font(Font.PLAIN, 12));
-      write(pen, staying, area, area.getCenterY());
+      written(pen, staying, area, area.getCenterY());
     }
   }
 
@@ -147,7 +132,7 @@ class DropOverlay extends JComponent implements DropZones {
     badge.setLocation(area.x + area.width - badge.width - 8, area.y + (area.height - badge.height) / 2);
     Color before = pen.getColor();
     pen.drawRoundRect(badge.x, badge.y, badge.width, badge.height, 8, 8);
-    write(pen, MARK, badge, badge.getCenterY());
+    written(pen, MARK, badge, badge.getCenterY());
     pen.setColor(before);
     return badge.width + 12;
   }
@@ -163,16 +148,6 @@ class DropOverlay extends JComponent implements DropZones {
 
   private static Font font(int style, int size) {
     return UIManager.getFont("Label.font").deriveFont(style, (float) size);
-  }
-
-  /** Centred in the area at that height, elided in the middle when it does not fit. */
-  private static void write(Graphics2D pen, String text, Rectangle area, double middle) {
-    FontMetrics metrics = pen.getFontMetrics();
-    String shown = text;
-    for (int kept = text.length() - 1; metrics.stringWidth(shown) > area.width - 2 * GAP && kept > 1; kept--)
-      shown = text.substring(0, (kept + 1) / 2) + "…" + text.substring(text.length() - kept / 2);
-    pen.drawString(shown, (float) (area.getCenterX() - metrics.stringWidth(shown) / 2.0),
-        (float) (middle + (metrics.getAscent() - metrics.getDescent()) / 2.0));
   }
 
   /** The card being dragged, or a card of the one file a file manager drags; nothing for anything else. */
@@ -243,8 +218,7 @@ class DropOverlay extends JComponent implements DropZones {
       WaysToStart ways = new WaysToStart(WhatIsPluggedIn.theOne(), new PlaceOfAMachine(desk, machine).staying());
       dragged.offer(ways);
       DropOverlay zones = new DropOverlay(ways);
-      JComponent picture = machine.picture();
-      zones.setBounds(SwingUtilities.convertRectangle(picture.getParent(), picture.getBounds(), machine.getLayeredPane()));
+      zones.setBounds(machine.pictureArea());
       machine.getLayeredPane().add(zones, JLayeredPane.DRAG_LAYER);
       return zones;
     }

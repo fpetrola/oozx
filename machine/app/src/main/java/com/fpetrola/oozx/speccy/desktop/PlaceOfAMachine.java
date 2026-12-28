@@ -37,6 +37,7 @@ class PlaceOfAMachine implements Place {
   private final EmulatorInternalFrame old;
   private final MachineCore running;
   private boolean givenUp;
+  private Waiting card;
   private final Collection<String> accepted = new ArrayList<>();
 
   PlaceOfAMachine(ZXSpectrumDesktopApp desk, EmulatorInternalFrame old) {
@@ -59,6 +60,12 @@ class PlaceOfAMachine implements Place {
   }
 
   @Override
+  public Waiting waiting() {
+    card = new LoadingCard(old.getLayeredPane(), old::pictureArea);
+    return card;
+  }
+
+  @Override
   public void likeness(Speccy made) {
     running.machine().ifPresent(made::becomeLike);
   }
@@ -71,6 +78,7 @@ class PlaceOfAMachine implements Place {
   @Override
   public void giveUp() {
     givenUp = true;
+    card.leave();
   }
 
   /** Also when what is unsaved here, from before or written while the next one was coming, is to be kept. */

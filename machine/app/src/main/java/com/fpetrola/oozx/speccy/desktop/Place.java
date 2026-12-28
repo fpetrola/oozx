@@ -21,10 +21,26 @@ import com.fpetrola.oozx.Speccy;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.Callable;
 
 /** Where on a desk the next machine goes: anywhere free, or the place of one that is there. */
 interface Place {
+  /** What is seen here while the machine is coming. */
+  interface Waiting {
+    void tell(String title, LoadingCard.Stage stage);
+
+    /** The picture at the address answered, brought apart: whoever waits does not wait for it. */
+    void fetch(Callable<Optional<String>> address);
+
+    void leave();
+  }
+
   ZXSpectrumDesktopApp desk();
+
+  default Waiting waiting() {
+    return desk().waiting();
+  }
 
   /** What the machine being made takes of the one whose place it gets. */
   default void likeness(Speccy made) {

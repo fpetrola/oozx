@@ -27,7 +27,6 @@ import dev.plugdesk.app.Releases;
 import dev.plugdesk.desk.WhatIsMissing;
 import dev.plugdesk.desk.Widgets;
 
-import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
 import java.io.File;
@@ -44,7 +43,7 @@ import java.util.function.UnaryOperator;
 class Opening extends SwingWorker<Runnable, Void> {
   /** What openings, and the places they go to, ask of the place.desk(). */
   interface Host extends OOSpectrumLauncher.Machines {
-    JDialog showLoading(String message);
+    Place.Waiting waiting();
 
     boolean playedByAPlayer(TheGame game);
 
@@ -70,7 +69,7 @@ class Opening extends SwingWorker<Runnable, Void> {
   private final Optional<String> called;
   private final Runnable whenDone;
   private final WhatIsPluggedIn has = WhatIsPluggedIn.theOne();
-  private final JDialog loading;
+  private final Place.Waiting loading;
   private boolean brought;
   private Runnable discard = () -> { };
 
@@ -79,8 +78,21 @@ class Opening extends SwingWorker<Runnable, Void> {
     this.game = game;
     this.called = called;
     this.whenDone = whenDone;
-    String doing = Download.of(game.origin()).onThisDisk().isEmpty() ? "Fetching " : "Loading ";
-    this.loading = place.desk().showLoading(doing + DownloadAndUnzip.nameOf(game.origin()) + "...");
+    this.loading = place.waiting();
+    loading.tell(title(), game.isHere() ? LoadingCard.Stage.LOADING : LoadingCard.Stage.DOWNLOADING);
+    game.inTheCatalogue().ifPresent(this::picture);
+  }
+
+  private Optional<String> titled() {
+    return called.or(() -> game.inTheCatalogue().map(TheGame.InTheCatalogue::title));
+  }
+
+  private String title() {
+    return titled().orElseGet(() -> Download.of(game.origin()).nameInside().replaceFirst("\\.[^.]*$", ""));
+  }
+
+  private void picture(TheGame.InTheCatalogue who) {
+    loading.fetch(() -> Optional.ofNullable(has.aboutGames()).flatMap(knows -> knows.screenOf(who)));
   }
 
   /** The one way to a machine. */
@@ -91,7 +103,7 @@ class Opening extends SwingWorker<Runnable, Void> {
 
   @Override
   protected void done() {
-    loading.dispose();
+    loading.leave();
     if (place.givenUp()) {
       discard.run();
       whenDone.run();
@@ -105,8 +117,7 @@ class Opening extends SwingWorker<Runnable, Void> {
   }
 
   private void failed(Exception e) {
-    String said = called.or(() -> game.inTheCatalogue().map(TheGame.InTheCatalogue::title))
-        .map(title -> "\"" + title + "\"").orElseGet(game::origin);
+    String said = titled().map(title -> "\"" + title + "\"").orElseGet(game::origin);
     JOptionPane.showMessageDialog(place.desk(), "Could not load " + said + ".\n\n" + Widgets.reason(e), "Load failed",
         JOptionPane.ERROR_MESSAGE);
     whenDone.run();
@@ -119,6 +130,7 @@ class Opening extends SwingWorker<Runnable, Void> {
         .filter(one -> OOSpectrumLauncher.somethingOpens(one) || has.opening(one).isPresent())).orElse(file);
     if (first.isFile() && !OOSpectrumLauncher.somethingOpens(first))
       return has.opening(first).<Runnable>map(kind -> () -> played(first)).orElseGet(() -> nothingOpens(file));
+    loading.tell(title(), LoadingCard.Stage.STARTING);
     return beside(file).orElseGet(() -> onAMachine());
   }
 
@@ -133,6 +145,10 @@ class Opening extends SwingWorker<Runnable, Void> {
   private Runnable onAMachine() {
     Optional<TheGame.InTheCatalogue> who = game.inTheCatalogue()
         .or(() -> Optional.ofNullable(has.aboutGames()).flatMap(knows -> knows.gameIn(game)));
+    if (game.inTheCatalogue().isEmpty()) who.ifPresent(found -> {
+      loading.tell(called.orElseGet(found::title), LoadingCard.Stage.STARTING);
+      picture(found);
+    });
     MachineCore core = game.machine().or(() -> who.flatMap(TheGame.InTheCatalogue::machine))
         .map(model -> place.desk().of(game, model, place::likeness)).orElseGet(() -> place.desk().of(game, null, place::likeness));
     discard = core::finishEmulation;
