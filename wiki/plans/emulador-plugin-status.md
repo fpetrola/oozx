@@ -3,9 +3,9 @@
 Plan: `wiki/plans/emulador-plugin-plan.md`.
 
 - **Current Phase**: Implementation
-- **Plan Phases**: 1 de 7
-- **Last Action**: pasos 1 a 3 de la fase 1 aprobados; la propuesta de cerco está sin firmar, va al unir
-- **Next Action**: Fernando decide el paso 4 (dividir `Desk` por lado)
+- **Plan Phases**: 5 de 7 hechas (0 a 4)
+- **Last Action**: fase 3 firmada, commiteada e instalada (2026-12-28)
+- **Next Action**: Fernando decide si empieza el diseño de la fase 5
 
 ## Tabla de estado
 
