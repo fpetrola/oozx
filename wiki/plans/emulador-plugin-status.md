@@ -4,8 +4,8 @@ Plan: `wiki/plans/emulador-plugin-plan.md`.
 
 - **Current Phase**: Implementation
 - **Plan Phases**: 6 de 7 hechas (0 a 5)
-- **Last Action**: fase 5 commiteada (2026-12-28)
-- **Next Action**: fase 6, cuando Fernando lo diga
+- **Last Action**: 0.2.0 de oozx publicada e instalada (2026-12-29)
+- **Next Action**: publicar los plugins 0.2.0 (falta que JitPack recompile la etiqueta 0.2.0 de oozx); después, la fase 6 cuando Fernando lo diga
 
 ## Tabla de estado
 
