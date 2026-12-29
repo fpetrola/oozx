@@ -1,3 +1,0 @@
-# cerco baseline v1 flag-driven-from-outside: count, key
-1	emulator/src/main/java/com/fpetrola/z80/cpu/OOZ80.java|com.fpetrola.z80.cpu.OOZ80.interruption()|getState().setINTLine(false)
-1	emulator/src/main/java/com/fpetrola/z80/cpu/OOZ80.java|com.fpetrola.z80.cpu.OOZ80.interruption()|getState().setINTLine(true)

@@ -1,3 +1,0 @@
-# cerco baseline v1 method-nesting: ceiling, key
-6	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/OOSpectrumConnector.java|com.fpetrola.oozx.speccy.bridge.OOSpectrumConnector.queueDriving(DefaultCommandHandler, LibretroCore)
-4	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/display/Display.java|com.fpetrola.oozx.speccy.modules.display.Display.dirtyEveryFlashingCell()

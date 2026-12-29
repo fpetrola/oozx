@@ -1,38 +1,10 @@
 # cerco baseline v1 no-null-return: count, key
-1	emulator/src/main/java/com/fpetrola/z80/base/InstructionVisitor.java|com.fpetrola.z80.base.InstructionVisitor.getResult()|return null
-1	emulator/src/main/java/com/fpetrola/z80/cpu/OOZ80.java|com.fpetrola.z80.cpu.OOZ80.execute(int)|return null
-1	emulator/src/main/java/com/fpetrola/z80/instructions/cache/InstructionCache.java|com.fpetrola.z80.instructions.cache.InstructionCache.getCacheEntryAt(int)|return null
-3	emulator/src/main/java/com/fpetrola/z80/opcodes/decoder/table/UnprefixedTableOpCodeGenerator.java|com.fpetrola.z80.opcodes.decoder.table.UnprefixedTableOpCodeGenerator.getOpcode()|return null
-1	emulator/src/main/java/com/fpetrola/z80/registers/RegisterBank.java|com.fpetrola.z80.registers.RegisterBank.get(RegisterName)|return null
-1	emulator/src/main/java/com/fpetrola/z80/spy/ComplexInstructionSpy.java|com.fpetrola.z80.spy.ComplexInstructionSpy.getFetchedAt(int)|return null
-1	emulator/src/main/java/com/fpetrola/z80/spy/ComplexInstructionSpy.java|com.fpetrola.z80.spy.ComplexInstructionSpy.getLastExecutionPoint()|return null
-1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|com.fpetrola.oozx.speccy.desktop.ZXSpectrumDesktopApp.choose(String)|return null
-1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/DefaultCommandHandler.java|com.fpetrola.oozx.speccy.bridge.DefaultCommandHandler.pollCommand()|return null
-1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/EmulatorCommand.java|com.fpetrola.oozx.speccy.bridge.EmulatorCommand.execute(LibretroCore)|return null
-1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/If1Page.java|com.fpetrola.oozx.speccy.bridge.If1Page.execute(LibretroCore)|return null
-1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/LocalLibretroCore.java|com.fpetrola.oozx.speccy.bridge.LocalLibretroCore.retro_get_memory_map_read(int)|return null
-1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/LocalLibretroCore.java|com.fpetrola.oozx.speccy.bridge.LocalLibretroCore.retro_tstates_history()|return null
-1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/SetMachineModel.java|com.fpetrola.oozx.speccy.bridge.SetMachineModel.execute(LibretroCore)|return null
-1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/SetRegisterValue.java|com.fpetrola.oozx.speccy.bridge.SetRegisterValue.execute(LibretroCore)|return null
-1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/TStatesHistoryInit.java|com.fpetrola.oozx.speccy.bridge.TStatesHistoryInit.execute(LibretroCore)|return null
-1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/WriteMemoryCommand.java|com.fpetrola.oozx.speccy.bridge.WriteMemoryCommand.execute(LibretroCore)|return null
-1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/WritePortCommand.java|com.fpetrola.oozx.speccy.bridge.WritePortCommand.execute(LibretroCore)|return null
-1	machine/core/src/main/java/com/fpetrola/oozx/config/RomFiles.java|com.fpetrola.oozx.config.RomFiles.chosenSet(Object)|return null
-1	machine/core/src/main/java/com/fpetrola/oozx/config/RomFiles.java|com.fpetrola.oozx.config.RomFiles.fetched(String)|return null
-1	machine/core/src/main/java/com/fpetrola/oozx/config/RomFiles.java|com.fpetrola.oozx.config.RomFiles.packaged(String)|return null
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/machine/SpectrumMachine.java|com.fpetrola.oozx.speccy.machine.SpectrumMachine.snapshotModel()|return null
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/machine/StartsAMachineOn.java|com.fpetrola.oozx.speccy.machine.StartsAMachineOn.Going.wrong()|return null
-1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/devices/MachineTool.java|com.fpetrola.oozx.speccy.devices.MachineTool.key()|return null
-1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/devices/MachineTool.java|com.fpetrola.oozx.speccy.devices.MachineTool.menuItem(EmulatorWindow)|return null
-1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/devices/MachineTool.java|com.fpetrola.oozx.speccy.devices.MachineTool.status(EmulatorWindow)|return null
-1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/devices/Opens.java|com.fpetrola.oozx.speccy.devices.Opens.cameFrom()|return null
-1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/devices/Opens.java|com.fpetrola.oozx.speccy.devices.Opens.entryInside()|return null
-1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/devices/Opens.java|com.fpetrola.oozx.speccy.devices.Opens.label()|return null
-2	machine/games/src/main/java/com/fpetrola/oozx/plugins/BesideTheGame.java|com.fpetrola.oozx.plugins.BesideTheGame.whoWouldSay(String)|return null
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/devices/Desk.java|com.fpetrola.oozx.speccy.devices.Desk.choose(String)|return null
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/devices/Desk.java|com.fpetrola.oozx.speccy.devices.Desk.coreOf(java.awt.Component)|return null
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/devices/Desk.java|com.fpetrola.oozx.speccy.devices.Desk.nameOf(javax.swing.JComponent)|return null
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/peripherals/MockEmulatorCore.java|com.fpetrola.oozx.speccy.peripherals.MockEmulatorCore.getKeyListener()|return null
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenProfile.java|com.fpetrola.oozx.speccy.screen.ScreenProfile.matching(ScreenSettings, List)|return null
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/TvScreen.java|com.fpetrola.oozx.speccy.screen.TvScreen.directPixels(BufferedImage)|return null
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/TvScreen.java|com.fpetrola.oozx.speccy.screen.TvScreen.weightsFor(double)|return null
+1	app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|com.fpetrola.oozx.speccy.desktop.ZXSpectrumDesktopApp.choose(String)|return null
+2	games/src/main/java/com/fpetrola/oozx/plugins/BesideTheGame.java|com.fpetrola.oozx.plugins.BesideTheGame.whoWouldSay(String)|return null
+1	ui/src/main/java/com/fpetrola/oozx/speccy/devices/Desk.java|com.fpetrola.oozx.speccy.devices.Desk.choose(String)|return null
+1	ui/src/main/java/com/fpetrola/oozx/speccy/devices/Desk.java|com.fpetrola.oozx.speccy.devices.Desk.coreOf(java.awt.Component)|return null
+1	ui/src/main/java/com/fpetrola/oozx/speccy/devices/Desk.java|com.fpetrola.oozx.speccy.devices.Desk.nameOf(javax.swing.JComponent)|return null
+1	ui/src/main/java/com/fpetrola/oozx/speccy/peripherals/MockEmulatorCore.java|com.fpetrola.oozx.speccy.peripherals.MockEmulatorCore.getKeyListener()|return null
+1	ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenProfile.java|com.fpetrola.oozx.speccy.screen.ScreenProfile.matching(ScreenSettings, List)|return null
+1	ui/src/main/java/com/fpetrola/oozx/speccy/screen/TvScreen.java|com.fpetrola.oozx.speccy.screen.TvScreen.directPixels(BufferedImage)|return null
+1	ui/src/main/java/com/fpetrola/oozx/speccy/screen/TvScreen.java|com.fpetrola.oozx.speccy.screen.TvScreen.weightsFor(double)|return null

@@ -1,40 +1,6 @@
 # cerco baseline v1 no-cast: count, key
-1	emulator/src/main/java/com/fpetrola/z80/helpers/Helper.java|com.fpetrola.z80.helpers.Helper.createInstance(Class)|(S) constructor.newInstance()
-1	emulator/src/main/java/com/fpetrola/z80/instructions/cache/InstructionCloner.java|com.fpetrola.z80.instructions.cache.InstructionCloner.clone(OpcodeReference)|(OpcodeReference) opcodeReferenceCloner.getResult()
-1	emulator/src/main/java/com/fpetrola/z80/instructions/cache/InstructionCloner.java|com.fpetrola.z80.instructions.cache.InstructionCloner.clone(R)|(R) cloneable.clone()
-1	emulator/src/main/java/com/fpetrola/z80/instructions/cache/InstructionCloner.java|com.fpetrola.z80.instructions.cache.InstructionCloner.clone(R1)|(R1) opcodeReferenceCloner.getResult()
-1	emulator/src/main/java/com/fpetrola/z80/instructions/cache/InstructionCloner.java|com.fpetrola.z80.instructions.cache.InstructionCloner.clone(Register)|(Register) opcodeReferenceCloner.getResult()
-1	emulator/src/main/java/com/fpetrola/z80/instructions/cache/InstructionCloner.java|com.fpetrola.z80.instructions.cache.InstructionCloner.clone(S)|(S) condition1
-1	emulator/src/main/java/com/fpetrola/z80/instructions/cache/InstructionCloner.java|com.fpetrola.z80.instructions.cache.InstructionCloner.visitOut(Out)|(Out.OutPortOpcodeReference) tOut.getTarget()
-1	emulator/src/main/java/com/fpetrola/z80/instructions/factory/DefaultInstructionFactory.java|com.fpetrola.z80.instructions.factory.DefaultInstructionFactory.setState(State)|(RegisterPair) state.getRegister(BC)
-1	emulator/src/main/java/com/fpetrola/z80/instructions/factory/DefaultInstructionFactory.java|com.fpetrola.z80.instructions.factory.DefaultInstructionFactory.setState(State)|(RegisterPair) state.getRegister(HL)
-1	emulator/src/main/java/com/fpetrola/z80/minizx/emulation/AbstractMemory.java|com.fpetrola.z80.minizx.emulation.AbstractMemory.read(int, int)|(MemoryReadListener) l
-1	emulator/src/main/java/com/fpetrola/z80/minizx/emulation/AbstractMemory.java|com.fpetrola.z80.minizx.emulation.AbstractMemory.write(int, int)|(MemoryWriteListener) l
-1	emulator/src/main/java/com/fpetrola/z80/opcodes/decoder/table/TableOpCodeGenerator.java|com.fpetrola.z80.opcodes.decoder.table.TableOpCodeGenerator.replaceLowHigh(OpcodeReference, RegisterName, RegisterName)|(Register) source
-1	emulator/src/main/java/com/fpetrola/z80/opcodes/references/ExecutionPoint.java|com.fpetrola.z80.opcodes.references.ExecutionPoint.equals(Object)|(ExecutionPoint) o
-1	emulator/src/main/java/com/fpetrola/z80/registers/Composed16BitRegister.java|com.fpetrola.z80.registers.Composed16BitRegister.Composed16BitRegister(String, Register, Register)|(R) h
-1	emulator/src/main/java/com/fpetrola/z80/registers/Composed16BitRegister.java|com.fpetrola.z80.registers.Composed16BitRegister.Composed16BitRegister(String, Register, Register)|(R) l
-1	emulator/src/main/java/com/fpetrola/z80/registers/Composed16BitRegister.java|com.fpetrola.z80.registers.Composed16BitRegister.Composed16BitRegister(String, String)|(R) new Plain8BitRegister(h)
-1	emulator/src/main/java/com/fpetrola/z80/registers/Composed16BitRegister.java|com.fpetrola.z80.registers.Composed16BitRegister.Composed16BitRegister(String, String)|(R) new Plain8BitRegister(l)
-1	emulator/src/main/java/com/fpetrola/z80/registers/Composed16BitRegister.java|com.fpetrola.z80.registers.Composed16BitRegister.addRegisterWriteListener(RegisterWriteListener)|(ObservableRegister) getHigh()
-1	emulator/src/main/java/com/fpetrola/z80/registers/Composed16BitRegister.java|com.fpetrola.z80.registers.Composed16BitRegister.addRegisterWriteListener(RegisterWriteListener)|(ObservableRegister) getLow()
-1	emulator/src/main/java/com/fpetrola/z80/registers/Composed16BitRegister.java|com.fpetrola.z80.registers.Composed16BitRegister.setListening(boolean)|(ObservableRegister) getHigh()
-1	emulator/src/main/java/com/fpetrola/z80/registers/Composed16BitRegister.java|com.fpetrola.z80.registers.Composed16BitRegister.setListening(boolean)|(ObservableRegister) getLow()
-1	emulator/src/main/java/com/fpetrola/z80/registers/Composed16BitRegister.java|com.fpetrola.z80.registers.Composed16BitRegister.update8Bits(int, R)|(ObservableRegister) register
-1	emulator/src/main/java/com/fpetrola/z80/registers/DefaultRegisterBankFactory.java|com.fpetrola.z80.registers.DefaultRegisterBankFactory.compose(String, Register, Register)|(Plain8BitRegister) h
-1	emulator/src/main/java/com/fpetrola/z80/registers/DefaultRegisterBankFactory.java|com.fpetrola.z80.registers.DefaultRegisterBankFactory.compose(String, Register, Register)|(Plain8BitRegister) l
-1	emulator/src/main/java/com/fpetrola/z80/tstates/Event.java|com.fpetrola.z80.tstates.Event.equals(Object)|(Event) o
-1	emulator/src/main/java/com/fpetrola/z80/tstates/PhaseProcessor.java|com.fpetrola.z80.tstates.PhaseProcessor.visitLdOperation(LdOperation)|(TargetInstruction) ldOperation.getInstruction()
-1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/TStateUpdate.java|com.fpetrola.oozx.speccy.bridge.TStateUpdate.equals(Object)|(TStateUpdate) o
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/machine/Machine.java|com.fpetrola.oozx.speccy.modules.machine.Machine.model(Class)|type.cast(getMachineTypes().stream().filter(m -> m.getClass() == ty...
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/peripherals/PeripheralRegistry.java|com.fpetrola.oozx.speccy.peripherals.PeripheralRegistry.allThatAre(Class)|kind::cast
-1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/devices/DeviceFrame.java|com.fpetrola.oozx.speccy.devices.DeviceFrame.find(Speccy)|kind.cast(machine.peripheralRegistry.find(kind))
-1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/devices/InstructionListing.java|com.fpetrola.oozx.speccy.devices.InstructionListing.Coloured.getTableCellRendererComponent(JTable, Object, boolean, boolean, int, int)|(JLabel) super.getTableCellRendererComponent(table, value, isSelect...
-1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/peripherals/DefaultsCore.java|com.fpetrola.oozx.speccy.peripherals.DefaultsCore.setGeneralOption(String, Object)|(Boolean) value
-1	machine/media/snapshot/src/main/java/com/fpetrola/oozx/speccy/modules/snapshot/Snapshots.java|com.fpetrola.oozx.speccy.modules.snapshot.Snapshots.of(Speccy)|(Snapshots) speccy.peripheralRegistry.find(Snapshots.class)
-1	machine/spectrum/src/main/java/com/fpetrola/oozx/speccy/desktop/RomNotShippedDialog.java|com.fpetrola.oozx.speccy.desktop.RomNotShippedDialog.open(List)|(java.awt.Frame) null
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/peripherals/MockEmulatorCore.java|com.fpetrola.oozx.speccy.peripherals.MockEmulatorCore.setGeneralOption(String, Object)|(Boolean) value
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenContext.java|com.fpetrola.oozx.speccy.screen.ScreenContext.pixelsOf(BufferedImage)|(DataBufferInt) image.getRaster().getDataBuffer()
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenSettings.java|com.fpetrola.oozx.speccy.screen.ScreenSettings.settings()|(Boolean) value
-5	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenSettings.java|com.fpetrola.oozx.speccy.screen.ScreenSettings.settings()|(Number) value
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/windows/AttachedFrame.java|com.fpetrola.oozx.speccy.windows.AttachedFrame.SnapGlow.paintComponent(Graphics)|(Graphics2D) g.create()
+1	ui/src/main/java/com/fpetrola/oozx/speccy/peripherals/MockEmulatorCore.java|com.fpetrola.oozx.speccy.peripherals.MockEmulatorCore.setGeneralOption(String, Object)|(Boolean) value
+1	ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenContext.java|com.fpetrola.oozx.speccy.screen.ScreenContext.pixelsOf(BufferedImage)|(DataBufferInt) image.getRaster().getDataBuffer()
+1	ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenSettings.java|com.fpetrola.oozx.speccy.screen.ScreenSettings.settings()|(Boolean) value
+5	ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenSettings.java|com.fpetrola.oozx.speccy.screen.ScreenSettings.settings()|(Number) value
+1	ui/src/main/java/com/fpetrola/oozx/speccy/windows/AttachedFrame.java|com.fpetrola.oozx.speccy.windows.AttachedFrame.SnapGlow.paintComponent(Graphics)|(Graphics2D) g.create()

@@ -1,8 +1,0 @@
-# cerco baseline v1 named-by-text: count, key
-1	emulator/src/main/java/com/fpetrola/z80/cpu/MemptrUpdater.java|com.fpetrola.z80.cpu.MemptrUpdater.After.visitEx(Ex)|"SP"
-1	emulator/src/main/java/com/fpetrola/z80/opcodes/references/IndirectMemory16BitReference.java|com.fpetrola.z80.opcodes.references.IndirectMemory16BitReference.IndirectMemory16BitReference(ImmutableOpcodeReference, Memory)|"SP"
-1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/LocalLibretroCore.java|com.fpetrola.oozx.speccy.bridge.LocalLibretroCore.retro_get_register_data(String)|"tstates"
-1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/LocalLibretroCore.java|com.fpetrola.oozx.speccy.bridge.LocalLibretroCore.retro_set_register_data(String, int)|"tstates"
-1	machine/devices/kit/src/main/java/com/fpetrola/oozx/speccy/peripherals/DefaultsCore.java|com.fpetrola.oozx.speccy.peripherals.DefaultsCore.setGeneralOption(String, Object)|"turbo"
-1	machine/spectrum/src/main/java/com/fpetrola/oozx/speccy/peripherals/SpeccyEmulatorCore.java|com.fpetrola.oozx.speccy.peripherals.SpeccyEmulatorCore.setGeneralOption(String, Object)|"turbo"
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/peripherals/MockEmulatorCore.java|com.fpetrola.oozx.speccy.peripherals.MockEmulatorCore.setGeneralOption(String, Object)|"turbo"

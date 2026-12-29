@@ -1,14 +1,3 @@
 # cerco baseline v1 no-type-code: count, key
-1	emulator/src/main/java/com/fpetrola/z80/instructions/cache/InstructionCloner.java|com.fpetrola.z80.instructions.cache.InstructionCloner.clone(Instruction)|"clone not supported for: " + instruction.getClass()
-2	emulator/src/main/java/com/fpetrola/z80/opcodes/references/ExecutionPoint.java|com.fpetrola.z80.opcodes.references.ExecutionPoint.equals(Object)|getClass() != o.getClass()
-1	emulator/src/main/java/com/fpetrola/z80/registers/DefaultRegisterBankFactory.java|com.fpetrola.z80.registers.DefaultRegisterBankFactory.compose(String, Register, Register)|h.getClass() == Plain8BitRegister.class
-1	emulator/src/main/java/com/fpetrola/z80/registers/DefaultRegisterBankFactory.java|com.fpetrola.z80.registers.DefaultRegisterBankFactory.compose(String, Register, Register)|l.getClass() == Plain8BitRegister.class
-2	emulator/src/main/java/com/fpetrola/z80/tstates/Event.java|com.fpetrola.z80.tstates.Event.equals(Object)|getClass() != o.getClass()
-2	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/TStateUpdate.java|com.fpetrola.oozx.speccy.bridge.TStateUpdate.equals(Object)|getClass() != o.getClass()
-1	machine/core/src/main/java/com/fpetrola/oozx/config/RomFiles.java|com.fpetrola.oozx.config.RomFiles.keyOf(Object)|c = device.getClass()
-1	machine/core/src/main/java/com/fpetrola/oozx/config/RomsOfItsOwn.java|com.fpetrola.oozx.config.RomsOfItsOwn.open(String)|getClass().getResourceAsStream("/roms/" + rom)
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/machine/Machine.java|com.fpetrola.oozx.speccy.modules.machine.Machine.model(Class)|m.getClass() == type
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/peripherals/AbstractPeripheral.java|com.fpetrola.oozx.speccy.peripherals.AbstractPeripheral.fitsOn(SpectrumMachine)|machine.onBoard().contains(getClass())
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/peripherals/PeripheralRegistry.java|com.fpetrola.oozx.speccy.peripherals.PeripheralRegistry.update()|activateType(device.peripheral.getClass(), wanted)
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenContext.java|com.fpetrola.oozx.speccy.screen.ScreenContext.readablePixels(BufferedImage)|image.getType() == BufferedImage.TYPE_INT_ARGB
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenContext.java|com.fpetrola.oozx.speccy.screen.ScreenContext.readablePixels(BufferedImage)|image.getType() == BufferedImage.TYPE_INT_RGB
+1	ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenContext.java|com.fpetrola.oozx.speccy.screen.ScreenContext.readablePixels(BufferedImage)|image.getType() == BufferedImage.TYPE_INT_ARGB
+1	ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenContext.java|com.fpetrola.oozx.speccy.screen.ScreenContext.readablePixels(BufferedImage)|image.getType() == BufferedImage.TYPE_INT_RGB

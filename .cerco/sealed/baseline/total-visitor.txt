@@ -1,2 +1,0 @@
-# cerco baseline v1 total-visitor: count, key
-1	emulator/src/main/java/com/fpetrola/z80/base/InstructionVisitor.java|com.fpetrola.z80.base.InstructionVisitor

@@ -1,65 +1,14 @@
 # cerco baseline v1 no-instanceof: count, key
-1	emulator/src/main/java/com/fpetrola/z80/base/ToStringInstructionVisitor.java|com.fpetrola.z80.base.ToStringInstructionVisitor.visitingConditionalInstruction(ConditionalInstruction)|instanceof Ret
-1	emulator/src/main/java/com/fpetrola/z80/cpu/DefaultInstructionExecutor.java|com.fpetrola.z80.cpu.DefaultInstructionExecutor.execute(Instruction)|instanceof RepeatingInstruction
-1	emulator/src/main/java/com/fpetrola/z80/cpu/MemptrUpdater.java|com.fpetrola.z80.cpu.MemptrUpdater.After.throughBcDeOrNn(IndirectMemory8BitReference)|instanceof Memory16BitReference
-1	emulator/src/main/java/com/fpetrola/z80/cpu/MemptrUpdater.java|com.fpetrola.z80.cpu.MemptrUpdater.After.throughBcDeOrNn(IndirectMemory8BitReference)|instanceof Register
-1	emulator/src/main/java/com/fpetrola/z80/cpu/MemptrUpdater.java|com.fpetrola.z80.cpu.MemptrUpdater.After.visitEx(Ex)|instanceof IndirectMemory16BitReference
-1	emulator/src/main/java/com/fpetrola/z80/cpu/MemptrUpdater.java|com.fpetrola.z80.cpu.MemptrUpdater.After.visitEx(Ex)|instanceof Register
-1	emulator/src/main/java/com/fpetrola/z80/cpu/MemptrUpdater.java|com.fpetrola.z80.cpu.MemptrUpdater.After.visitOut(Out)|instanceof Memory8BitReference
-1	emulator/src/main/java/com/fpetrola/z80/cpu/MemptrUpdater.java|com.fpetrola.z80.cpu.MemptrUpdater.After.visitOut(Out)|instanceof Out.OutPortOpcodeReference
-1	emulator/src/main/java/com/fpetrola/z80/cpu/MemptrUpdater.java|com.fpetrola.z80.cpu.MemptrUpdater.After.visitOut(Out)|instanceof Register
-1	emulator/src/main/java/com/fpetrola/z80/cpu/MemptrUpdater.java|com.fpetrola.z80.cpu.MemptrUpdater.After.visitingConditionalInstruction(ConditionalInstruction)|instanceof Call
-1	emulator/src/main/java/com/fpetrola/z80/cpu/MemptrUpdater.java|com.fpetrola.z80.cpu.MemptrUpdater.After.visitingConditionalInstruction(ConditionalInstruction)|instanceof JP
-1	emulator/src/main/java/com/fpetrola/z80/cpu/MemptrUpdater.java|com.fpetrola.z80.cpu.MemptrUpdater.After.visitingConditionalInstruction(ConditionalInstruction)|instanceof Register
-2	emulator/src/main/java/com/fpetrola/z80/cpu/MemptrUpdater.java|com.fpetrola.z80.cpu.MemptrUpdater.After.visitingLd(Ld)|instanceof IndirectMemory16BitReference
-2	emulator/src/main/java/com/fpetrola/z80/cpu/MemptrUpdater.java|com.fpetrola.z80.cpu.MemptrUpdater.After.visitingLd(Ld)|instanceof IndirectMemory8BitReference
-1	emulator/src/main/java/com/fpetrola/z80/cpu/MemptrUpdater.java|com.fpetrola.z80.cpu.MemptrUpdater.Before.visitRepeatingInstruction(RepeatingInstruction)|instanceof Indr
-1	emulator/src/main/java/com/fpetrola/z80/cpu/MemptrUpdater.java|com.fpetrola.z80.cpu.MemptrUpdater.Before.visitRepeatingInstruction(RepeatingInstruction)|instanceof Inir
-1	emulator/src/main/java/com/fpetrola/z80/cpu/MemptrUpdater.java|com.fpetrola.z80.cpu.MemptrUpdater.Before.visitRepeatingInstruction(RepeatingInstruction)|instanceof Outdr
-1	emulator/src/main/java/com/fpetrola/z80/cpu/MemptrUpdater.java|com.fpetrola.z80.cpu.MemptrUpdater.Before.visitRepeatingInstruction(RepeatingInstruction)|instanceof Outir
-1	emulator/src/main/java/com/fpetrola/z80/cpu/MultiOpcodeFetcher.java|com.fpetrola.z80.cpu.MultiOpcodeFetcher.wrapInstructions(Instruction[], int, Register, FetchedInstructionWrapper[], int, boolean, Memory)|instanceof DefaultFetchNextOpcodeInstruction
-1	emulator/src/main/java/com/fpetrola/z80/cpu/MultiOpcodeFetcher.java|com.fpetrola.z80.cpu.MultiOpcodeFetcher.wrapInstructions(Instruction[], int, Register, FetchedInstructionWrapper[], int, boolean, Memory)|instanceof Ld
-1	emulator/src/main/java/com/fpetrola/z80/cpu/MultiOpcodeFetcher.java|com.fpetrola.z80.cpu.MultiOpcodeFetcher.wrapInstructions(Instruction[], int, Register, FetchedInstructionWrapper[], int, boolean, Memory)|instanceof Memory8BitReference
-1	emulator/src/main/java/com/fpetrola/z80/instructions/cache/InstructionCloner.java|com.fpetrola.z80.instructions.cache.InstructionCloner.clone(ConditionPredicate)|instanceof FlipFLopConditionFlag.FlipFlopPredicate
-1	emulator/src/main/java/com/fpetrola/z80/instructions/impl/BIT.java|com.fpetrola.z80.instructions.impl.BIT.execute()|instanceof IndirectMemory8BitReference
-1	emulator/src/main/java/com/fpetrola/z80/instructions/impl/BIT.java|com.fpetrola.z80.instructions.impl.BIT.execute()|instanceof MemoryPlusRegister8BitReference
-1	emulator/src/main/java/com/fpetrola/z80/instructions/impl/In.java|com.fpetrola.z80.instructions.impl.In.In(OpcodeReference, ImmutableOpcodeReference, ImmutableOpcodeReference, ImmutableOpcodeReference, Register, IO)|instanceof Register
-1	emulator/src/main/java/com/fpetrola/z80/instructions/impl/LdOperation.java|com.fpetrola.z80.instructions.impl.LdOperation.execute()|instanceof MemoryPlusRegister8BitReference
-1	emulator/src/main/java/com/fpetrola/z80/instructions/impl/LdOperation.java|com.fpetrola.z80.instructions.impl.LdOperation.execute()|instanceof TargetInstruction
-1	emulator/src/main/java/com/fpetrola/z80/instructions/impl/Out.java|com.fpetrola.z80.instructions.impl.Out.OutPortOpcodeReference.getRead()|instanceof Register
-1	emulator/src/main/java/com/fpetrola/z80/opcodes/decoder/table/IndexerRegisterTableOpCodeGenerator.java|com.fpetrola.z80.opcodes.decoder.table.IndexerRegisterTableOpCodeGenerator.isHL(ImmutableOpcodeReference)|instanceof MemoryPlusRegister8BitReference
-1	emulator/src/main/java/com/fpetrola/z80/opcodes/decoder/table/TableOpCodeGenerator.java|com.fpetrola.z80.opcodes.decoder.table.TableOpCodeGenerator.replaceLowHigh(OpcodeReference, RegisterName, RegisterName)|instanceof Register
-2	emulator/src/main/java/com/fpetrola/z80/opcodes/references/ExecutionPoint.java|com.fpetrola.z80.opcodes.references.ExecutionPoint.equals(Object)|getClass()==
-1	emulator/src/main/java/com/fpetrola/z80/opcodes/references/IndirectMemory16BitReference.java|com.fpetrola.z80.opcodes.references.IndirectMemory16BitReference.IndirectMemory16BitReference(ImmutableOpcodeReference, Memory)|instanceof Register
-2	emulator/src/main/java/com/fpetrola/z80/registers/DefaultRegisterBankFactory.java|com.fpetrola.z80.registers.DefaultRegisterBankFactory.compose(String, Register, Register)|getClass()==
-2	emulator/src/main/java/com/fpetrola/z80/tstates/Event.java|com.fpetrola.z80.tstates.Event.equals(Object)|getClass()==
-1	emulator/src/main/java/com/fpetrola/z80/tstates/PhaseProcessor.java|com.fpetrola.z80.tstates.PhaseProcessor.isImmediate(ImmutableOpcodeReference)|instanceof Memory8BitReference
-1	emulator/src/main/java/com/fpetrola/z80/tstates/PhaseProcessor.java|com.fpetrola.z80.tstates.PhaseProcessor.isIndexed(OpcodeReferenceBase)|instanceof MemoryPlusRegister8BitReference
-1	emulator/src/main/java/com/fpetrola/z80/tstates/PhaseProcessor.java|com.fpetrola.z80.tstates.PhaseProcessor.isIndirectHL(TargetInstruction)|instanceof IndirectMemory8BitReference
-1	emulator/src/main/java/com/fpetrola/z80/tstates/PhaseProcessor.java|com.fpetrola.z80.tstates.PhaseProcessor.isIndirectHL(TargetInstruction)|instanceof Register
-1	emulator/src/main/java/com/fpetrola/z80/tstates/PhaseProcessor.java|com.fpetrola.z80.tstates.PhaseProcessor.isLdSP(Ld)|instanceof Register
-1	emulator/src/main/java/com/fpetrola/z80/tstates/PhaseProcessor.java|com.fpetrola.z80.tstates.PhaseProcessor.visitEx(Ex)|instanceof IndirectMemory16BitReference
-1	emulator/src/main/java/com/fpetrola/z80/tstates/PhaseProcessor.java|com.fpetrola.z80.tstates.PhaseProcessor.visitingLd(Ld)|instanceof LdAI
-1	emulator/src/main/java/com/fpetrola/z80/tstates/PhaseProcessor.java|com.fpetrola.z80.tstates.PhaseProcessor.visitingLd(Ld)|instanceof LdAR
-1	emulator/src/main/java/com/fpetrola/z80/tstates/PhaseProcessor.java|com.fpetrola.z80.tstates.PhaseProcessor.visitingRet(Ret)|instanceof ConditionAlwaysTrue
-1	emulator/src/main/java/com/fpetrola/z80/tstates/PhaseProcessorBase.java|com.fpetrola.z80.tstates.PhaseProcessorBase.afterExecution(Instruction)|instanceof JumpInstruction
-1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|com.fpetrola.oozx.speccy.desktop.ZXSpectrumDesktopApp.somebodyIsWriting()|instanceof Dialog
-1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|com.fpetrola.oozx.speccy.desktop.ZXSpectrumDesktopApp.somebodyIsWriting()|instanceof JComboBox<?>
-1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|com.fpetrola.oozx.speccy.desktop.ZXSpectrumDesktopApp.somebodyIsWriting()|instanceof javax.swing.text.JTextComponent
-1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|com.fpetrola.oozx.speccy.desktop.ZXSpectrumDesktopApp.working(boolean)|instanceof javax.swing.RootPaneContainer
-1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/LocalLibretroCore.java|com.fpetrola.oozx.speccy.bridge.LocalLibretroCore.sourceOf(MemoryPart)|instanceof Ram
-1	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/LocalLibretroCore.java|com.fpetrola.oozx.speccy.bridge.LocalLibretroCore.sourceOf(MemoryPart)|instanceof Rom
-2	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/OOSpectrumConnector.java|com.fpetrola.oozx.speccy.bridge.OOSpectrumConnector.queueDriving(DefaultCommandHandler, LibretroCore)|instanceof ContinueExecutionCommand
-2	machine/bridge/src/main/java/com/fpetrola/oozx/speccy/bridge/TStateUpdate.java|com.fpetrola.oozx.speccy.bridge.TStateUpdate.equals(Object)|getClass()==
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/machine/Machine.java|com.fpetrola.oozx.speccy.modules.machine.Machine.model(Class)|getClass()==
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/memory/DecodedMemoryBus.java|com.fpetrola.oozx.speccy.modules.memory.DecodedMemoryBus.Covering.cover(MappedMemory, int)|instanceof Storage
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/peripherals/PeripheralRegistry.java|com.fpetrola.oozx.speccy.peripherals.PeripheralRegistry.activateType(Class, boolean)|instanceof Pluggable
-1	machine/games/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|com.fpetrola.oozx.speccy.media.DownloadAndUnzip.cannotReach(URL, IOException)|instanceof java.net.SocketTimeoutException
-1	machine/games/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|com.fpetrola.oozx.speccy.media.DownloadAndUnzip.cannotReach(URL, IOException)|instanceof java.net.UnknownHostException
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenContext.java|com.fpetrola.oozx.speccy.screen.ScreenContext.readablePixels(BufferedImage)|instanceof DataBufferInt
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/TvScreen.java|com.fpetrola.oozx.speccy.screen.TvScreen.directPixels(BufferedImage)|instanceof java.awt.image.DataBufferInt
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/windows/AttachedFrame.java|com.fpetrola.oozx.speccy.windows.AttachedFrame.machinesAround()|instanceof JInternalFrame
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/windows/AttachedFrame.java|com.fpetrola.oozx.speccy.windows.AttachedFrame.machinesAround()|instanceof MachineWindow
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/windows/AttachedFrame.java|com.fpetrola.oozx.speccy.windows.AttachedFrame.previewSnap()|instanceof JLayeredPane
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/windows/AttachedFrame.java|com.fpetrola.oozx.speccy.windows.AttachedFrame.sharing(JInternalFrame, Dock)|instanceof AttachedFrame
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/windows/KnobRows.java|com.fpetrola.oozx.speccy.windows.KnobRows.asDouble(Object)|instanceof Number
+1	app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|com.fpetrola.oozx.speccy.desktop.ZXSpectrumDesktopApp.somebodyIsWriting()|instanceof Dialog
+1	app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|com.fpetrola.oozx.speccy.desktop.ZXSpectrumDesktopApp.somebodyIsWriting()|instanceof JComboBox<?>
+1	app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|com.fpetrola.oozx.speccy.desktop.ZXSpectrumDesktopApp.somebodyIsWriting()|instanceof javax.swing.text.JTextComponent
+1	app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|com.fpetrola.oozx.speccy.desktop.ZXSpectrumDesktopApp.working(boolean)|instanceof javax.swing.RootPaneContainer
+1	games/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|com.fpetrola.oozx.speccy.media.DownloadAndUnzip.cannotReach(URL, IOException)|instanceof java.net.SocketTimeoutException
+1	games/src/main/java/com/fpetrola/oozx/speccy/media/DownloadAndUnzip.java|com.fpetrola.oozx.speccy.media.DownloadAndUnzip.cannotReach(URL, IOException)|instanceof java.net.UnknownHostException
+1	ui/src/main/java/com/fpetrola/oozx/speccy/screen/ScreenContext.java|com.fpetrola.oozx.speccy.screen.ScreenContext.readablePixels(BufferedImage)|instanceof DataBufferInt
+1	ui/src/main/java/com/fpetrola/oozx/speccy/screen/TvScreen.java|com.fpetrola.oozx.speccy.screen.TvScreen.directPixels(BufferedImage)|instanceof java.awt.image.DataBufferInt
+1	ui/src/main/java/com/fpetrola/oozx/speccy/windows/AttachedFrame.java|com.fpetrola.oozx.speccy.windows.AttachedFrame.machinesAround()|instanceof JInternalFrame
+1	ui/src/main/java/com/fpetrola/oozx/speccy/windows/AttachedFrame.java|com.fpetrola.oozx.speccy.windows.AttachedFrame.machinesAround()|instanceof MachineWindow
+1	ui/src/main/java/com/fpetrola/oozx/speccy/windows/AttachedFrame.java|com.fpetrola.oozx.speccy.windows.AttachedFrame.previewSnap()|instanceof JLayeredPane
+1	ui/src/main/java/com/fpetrola/oozx/speccy/windows/AttachedFrame.java|com.fpetrola.oozx.speccy.windows.AttachedFrame.sharing(JInternalFrame, Dock)|instanceof AttachedFrame
+1	ui/src/main/java/com/fpetrola/oozx/speccy/windows/KnobRows.java|com.fpetrola.oozx.speccy.windows.KnobRows.asDouble(Object)|instanceof Number

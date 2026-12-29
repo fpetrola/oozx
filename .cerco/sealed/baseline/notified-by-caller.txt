@@ -1,2 +1,0 @@
-# cerco baseline v1 notified-by-caller: count, key
-1	machine/spectrum/src/main/java/com/fpetrola/oozx/speccy/peripherals/SpeccyEmulatorCore.java|com.fpetrola.oozx.speccy.peripherals.SpeccyEmulatorCore.paused(boolean)|speccy.loop.setPaused(paused)

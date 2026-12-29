@@ -1,0 +1,145 @@
+# What a person signed of this module's surface; cerco:approve grows it.
+module: "games"
+types:
+  "com.fpetrola.oozx.EmulatorControl":
+    kind: interface
+    members:
+      - "addEmulatorListener(EmulatorListener): void"
+      - "finishEmulation(): void"
+      - "getCurrentModel(): String"
+      - "getEmulationSpeed(): double"
+      - "getFilename(): String"
+      - "getMachineModels(): java.util.List<String>"
+      - "getProcessor(): String"
+      - "getProcessors(): java.util.List<String>"
+      - "getRomSet(): String"
+      - "getRomSets(): java.util.List<String>"
+      - "getVolume(): int"
+      - "isMuted(): boolean"
+      - "isPaused(): boolean"
+      - "isTurboMode(): boolean"
+      - "notifySpeed(float): void"
+      - "pauseEmulation(): void"
+      - "resetEmulation(): void"
+      - "saveState(String): void"
+      - "setAudioOption(String, Object): void"
+      - "setFilename(String): void"
+      - "setGeneralOption(String, Object): void"
+      - "setMachineModel(String): void"
+      - "setProcessor(String): void"
+      - "setRomSet(String): void"
+  "com.fpetrola.oozx.EmulatorListener":
+    kind: interface
+    members:
+      - "onEmulationSpeedChanged(double): void"
+      - "onModelChanged(String): void"
+      - "onPauseStateChanged(boolean): void"
+      - "onTurboModeChanged(boolean): void"
+  "com.fpetrola.oozx.config.Settings.Described":
+    kind: interface
+    members:
+      - "choicesFor(String): List<?>"
+      - "isMedia(String): boolean"
+      - "name(): String"
+      - "properties(): List<String>"
+      - "saidAbout(String): String"
+      - "typeOf(String): Class<?>"
+  "com.fpetrola.oozx.config.Settings.Values":
+    kind: interface
+    members:
+      - "get(String): Object"
+      - "set(String, Object): void"
+  "com.fpetrola.oozx.games.Carrier":
+    kind: interface
+    members:
+      - "partsOf(Path): Map<String,byte[]>"
+      - "takenOutOf(Path): List<Path>"
+  "com.fpetrola.oozx.games.GameData":
+    kind: interface
+    members:
+      - "<T> fileHandedTo(Function<Path,T>): Optional<T>"
+      - "companions(): Set<String>"
+      - "content(): byte[]"
+      - "isHere(): boolean"
+      - "name(): String"
+      - "origin(): String"
+      - "with(String): Optional<byte[]>"
+  "com.fpetrola.oozx.games.GameDataSource":
+    kind: interface
+    members:
+      - "of(String, String): List<GameData>"
+  "com.fpetrola.oozx.games.KeepsGames":
+    kind: interface
+    members:
+      - "forget(KeptGame): void"
+      - "keep(KeptGame): boolean"
+      - "keep(TheGame, String): boolean"
+      - "keeps(KeptGame): boolean"
+      - "played(TheGame, String): void"
+  "com.fpetrola.oozx.games.KeptGame":
+    kind: interface
+    members:
+      - "on(Shelf, Function<List<String>,String>): TheGame"
+      - "onMachine(String): KeptGame"
+  "com.fpetrola.oozx.games.Shelf":
+    kind: interface
+    members:
+      - "create(): Shelf"
+      - "namesTellingApart(java.util.List<String>): java.util.List<String>"
+      - "of(String): TheGame"
+      - "of(String, java.util.function.Function<java.util.List<String>,String>): TheGame"
+      - "of(String, java.util.function.Function<java.util.List<String>,String>, TheGame.InTheCatalogue): TheGame"
+      - "partsOf(java.nio.file.Path): java.util.Map<String,byte[]>"
+  "com.fpetrola.oozx.games.SnapshotOnFile":
+    kind: interface
+    members:
+      - "carried(byte[]): java.util.Map<String,byte[]>"
+      - "label(): String"
+      - "ram(byte[]): java.util.Optional<byte[]>"
+      - "ramInSight(byte[]): java.util.Optional<byte[]>"
+      - "reads(File): boolean"
+  "com.fpetrola.oozx.games.TheGame":
+    kind: interface
+    members:
+      - "<T> fileHandedTo(Function<Path,T>): T"
+      - "<T> offeredTo(Function<Path,Optional<T>>): Optional<T>"
+      - "dataOf(Predicate<String>): List<GameData>"
+      - "dataOf(String): List<GameData>"
+      - "inTheCatalogue(): Optional<InTheCatalogue>"
+      - "isHere(): boolean"
+      - "isTheSameAs(TheGame): boolean"
+      - "keep(String, String, Map<String,byte[]>): void"
+      - "machine(): Optional<String>"
+      - "onMachine(String): TheGame"
+      - "origin(): String"
+      - "part(): Optional<String>"
+  "com.fpetrola.oozx.games.TheGame.InTheCatalogue":
+    kind: interface
+    members:
+      - "id(): String"
+      - "machine(): Optional<String>"
+      - "of(String, String, Optional<String>): InTheCatalogue"
+      - "title(): String"
+  "com.fpetrola.oozx.games.WhoTheGameIs":
+    kind: interface
+    members:
+      - "keyOf(Path): Optional<String>"
+  "com.fpetrola.oozx.plugins.BesideTheGame":
+    kind: interface
+    members:
+      - "isBeside(TheGame): boolean"
+      - "kindsBeside(java.io.File): java.util.List<String>"
+      - "what(): String"
+      - "whatIsBeside(String): String"
+  "com.fpetrola.oozx.plugins.TheSameGameElsewhere":
+    kind: interface
+    members:
+      - "with(TheGame, String): List<String>"
+  "com.fpetrola.oozx.speccy.media.Download":
+    kind: interface
+    members:
+      - "brought(): List<Path>"
+      - "isHere(): boolean"
+      - "nameInside(): String"
+      - "of(String): Download"
+      - "onThisDisk(): Optional<Path>"

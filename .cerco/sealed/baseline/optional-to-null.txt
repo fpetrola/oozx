@@ -1,8 +1,5 @@
 # cerco baseline v1 optional-to-null: count, key
-1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|com.fpetrola.oozx.speccy.desktop.ZXSpectrumDesktopApp.coreOf(java.awt.Component)|orElse(null)
-1	machine/app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|com.fpetrola.oozx.speccy.desktop.ZXSpectrumDesktopApp.nameOf(javax.swing.JComponent)|orElse(null)
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/peripherals/PeripheralRegistry.java|com.fpetrola.oozx.speccy.peripherals.PeripheralRegistry.anyThatIs(Class)|orElse(null)
-4	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|com.fpetrola.oozx.speccy.config.OOZxConfiguration.keep(TheGame, String)|orElse(null)
-3	machine/games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|com.fpetrola.oozx.speccy.config.OOZxConfiguration.played(TheGame, String)|orElse(null)
-1	machine/host/input/src/main/java/com/fpetrola/oozx/speccy/modules/joystick/Joystick.java|com.fpetrola.oozx.speccy.modules.joystick.Joystick.inUse()|orElse(null)
-1	machine/spectrum/src/main/java/com/fpetrola/oozx/speccy/desktop/WhatIsPluggedIn.java|com.fpetrola.oozx.speccy.desktop.WhatIsPluggedIn.aboutGames()|orElse(null)
+1	app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|com.fpetrola.oozx.speccy.desktop.ZXSpectrumDesktopApp.coreOf(java.awt.Component)|orElse(null)
+1	app/src/main/java/com/fpetrola/oozx/speccy/desktop/ZXSpectrumDesktopApp.java|com.fpetrola.oozx.speccy.desktop.ZXSpectrumDesktopApp.nameOf(javax.swing.JComponent)|orElse(null)
+4	games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|com.fpetrola.oozx.speccy.config.OOZxConfiguration.keep(TheGame, String)|orElse(null)
+3	games/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java|com.fpetrola.oozx.speccy.config.OOZxConfiguration.played(TheGame, String)|orElse(null)

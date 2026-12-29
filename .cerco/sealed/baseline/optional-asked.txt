@@ -1,2 +1,0 @@
-# cerco baseline v1 optional-asked: count, key
-1	machine/host/sound/src/main/java/com/fpetrola/oozx/speccy/modules/sound/JavaSoundDevice.java|com.fpetrola.oozx.speccy.modules.sound.JavaSoundDevice.open(LineOptions, int[], int[])|supported

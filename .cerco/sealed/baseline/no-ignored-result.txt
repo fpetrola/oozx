@@ -1,2 +1,0 @@
-# cerco baseline v1 no-ignored-result: count, key
-1	emulator/src/main/java/com/fpetrola/z80/registers/Register.java|com.fpetrola.z80.registers.Register.accept(InstructionVisitor)|instructionVisitor.visitRegister(this)

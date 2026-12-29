@@ -1,4 +1,0 @@
-# cerco baseline v1 no-utility-class: count, key
-1	emulator/src/main/java/com/fpetrola/z80/helpers/Helper.java|com.fpetrola.z80.helpers.Helper
-1	emulator/src/main/java/com/fpetrola/z80/minizx/emulation/Helper.java|com.fpetrola.z80.minizx.emulation.Helper
-1	emulator/src/main/java/com/fpetrola/z80/transformations/Base64Utils.java|com.fpetrola.z80.transformations.Base64Utils

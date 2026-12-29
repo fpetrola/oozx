@@ -4,7 +4,7 @@
     <parent>
         <groupId>com.github.fpetrola.oozx</groupId>
         <artifactId>oozx</artifactId>
-        <version>0.2.0</version>
+        <version>0.2.1</version>
     </parent>
 
     <artifactId>app</artifactId>
@@ -43,7 +43,7 @@
         <dependency>
             <groupId>com.github.fpetrola.oozx</groupId>
             <artifactId>ui</artifactId>
-            <version>0.2.0</version>
+            <version>0.2.1</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

@@ -1,2 +1,0 @@
-# cerco baseline v1 no-type-keyed-map: count, key
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/peripherals/PeripheralRegistry.java|com.fpetrola.oozx.speccy.peripherals.PeripheralRegistry|Map<Class<? extends Peripheral>, Registration>

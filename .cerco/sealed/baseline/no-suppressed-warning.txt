@@ -1,8 +1,0 @@
-# cerco baseline v1 no-suppressed-warning: count, key
-1	emulator/src/main/java/com/fpetrola/z80/cpu/MemptrUpdater.java|com.fpetrola.z80.cpu.MemptrUpdater|@SuppressWarnings("ALL")
-1	emulator/src/main/java/com/fpetrola/z80/instructions/factory/DefaultInstructionFactory.java|com.fpetrola.z80.instructions.factory.DefaultInstructionFactory|@SuppressWarnings("ALL")
-1	emulator/src/main/java/com/fpetrola/z80/minizx/emulation/MockedMemory.java|com.fpetrola.z80.minizx.emulation.MockedMemory|@SuppressWarnings("unchecked")
-1	emulator/src/main/java/com/fpetrola/z80/opcodes/decoder/table/TableBasedOpCodeDecoder.java|com.fpetrola.z80.opcodes.decoder.table.TableBasedOpCodeDecoder|@SuppressWarnings({ "unchecked", "rawtypes" })
-1	emulator/src/main/java/com/fpetrola/z80/opcodes/decoder/table/TableOpCodeGenerator.java|com.fpetrola.z80.opcodes.decoder.table.TableOpCodeGenerator|@SuppressWarnings("ALL")
-1	emulator/src/main/java/com/fpetrola/z80/registers/RegisterBank.java|com.fpetrola.z80.registers.RegisterBank|@SuppressWarnings("ALL")
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/memory/MemoryBus.java|com.fpetrola.oozx.speccy.modules.memory.MemoryBus|@SuppressWarnings("unchecked")

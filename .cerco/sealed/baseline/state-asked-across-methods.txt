@@ -1,3 +1,2 @@
 # cerco baseline v1 state-asked-across-methods: count, key
-1	emulator/src/main/java/com/fpetrola/z80/spy/ObservableRegister.java|com.fpetrola.z80.spy.ObservableRegister.listening
-1	machine/ui/src/main/java/com/fpetrola/oozx/speccy/windows/AttachedFrame.java|com.fpetrola.oozx.speccy.windows.AttachedFrame.compact
+1	ui/src/main/java/com/fpetrola/oozx/speccy/windows/AttachedFrame.java|com.fpetrola.oozx.speccy.windows.AttachedFrame.compact
