@@ -4,7 +4,7 @@
     <parent>
         <groupId>com.github.fpetrola.oozx</groupId>
         <artifactId>machine</artifactId>
-        <version>0.1.7</version>
+        <version>0.2.0</version>
     </parent>
 
     <artifactId>app</artifactId>
@@ -50,13 +50,13 @@
         <dependency>
             <groupId>com.github.fpetrola.oozx</groupId>
             <artifactId>ui</artifactId>
-            <version>0.1.7</version>
+            <version>0.2.0</version>
         </dependency>
         <!-- The Slow tag, which lives in the most upstream module so every module shares it. -->
         <dependency>
             <groupId>com.github.fpetrola.oozx</groupId>
             <artifactId>emulator</artifactId>
-            <version>0.1.7</version>
+            <version>0.2.0</version>
             <type>test-jar</type>
             <scope>test</scope>
         </dependency>
@@ -64,7 +64,7 @@
         <dependency>
             <groupId>com.github.fpetrola.oozx</groupId>
             <artifactId>core</artifactId>
-            <version>0.1.7</version>
+            <version>0.2.0</version>
             <type>test-jar</type>
             <scope>test</scope>
         </dependency>
