@@ -47,7 +47,8 @@ JDK 21 or newer and Maven.
 ```bash
 git clone https://github.com/fpetrola/oozx.git
 cd oozx
-mvn -DskipTests install
+mvn -DskipTests -Dcrystal.bundleGroupId= install
+mvn -DskipTests package -pl machine/app
 java -jar machine/app/target/app-<version>-all.jar
 ```
 

@@ -43,7 +43,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * produced by asking a real machine for every section it has and saving it. It is not read back;
  * what an emulator runs on is what its classes say and what somebody changed.
  * <p>
- * Rewrite it with {@code mvn test -pl machine/app -Doozx.generate=true -Dtest=ConfigurationDocumentTest}.
+ * Rewrite it with {@code mvn test -pl machine/spectrum -Doozx.generate=true -Dtest=ConfigurationDocumentTest}.
  */
 /**
  * doc/configuracion.json shows every setting this build has with what ships as its value. It is
@@ -81,7 +81,7 @@ class ConfigurationDocumentTest {
   @Test
   void theFileThatShowsTheConfigurationIsWhatTheClassesSay() throws Exception {
     assertEquals(Files.readString(REFERENCE), everything(),
-        "doc/configuracion.json is stale: run mvn test -pl machine/app -Doozx.generate=true -Dtest=ConfigurationDocumentTest");
+        "doc/configuracion.json is stale: run mvn test -pl machine/spectrum -Doozx.generate=true -Dtest=ConfigurationDocumentTest");
   }
 
   /** Lo que esta maquina es, que es lo que el modulo recibe en vez de ir a buscarlo. */

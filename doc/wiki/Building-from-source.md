@@ -5,7 +5,8 @@ JDK 21 or newer, and Maven. To use the emulator you need neither: [the jar is en
 ```bash
 git clone https://github.com/fpetrola/oozx.git
 cd oozx
-mvn -DskipTests install                # the whole tree
+mvn -DskipTests -Dcrystal.bundleGroupId= install   # the whole tree
+mvn -DskipTests package -pl machine/app             # the jar, with its plugins inside
 java -jar machine/app/target/app-<version>-all.jar
 ```
 

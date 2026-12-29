@@ -40,9 +40,9 @@
         <module>devices</module>
         <module>machines/ula</module>
         <module>machines</module>
+        <module>app</module>
         <module>spectrum</module>
         <module>emulator-plugin</module>
-        <module>app</module>
     </modules>
 
 </project>

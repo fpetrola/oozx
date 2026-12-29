@@ -24,7 +24,14 @@
             <artifactId>spectrum-machine</artifactId>
             <version>${project.version}</version>
         </dependency>
-        <!-- The application's libraries, which the modules above use too: declared provided so they are not carried. -->
+        <!-- The desk, to run it with its machines from an IDE, and its libraries, which the modules above use
+             too: declared provided so they are not carried. -->
+        <dependency>
+            <groupId>com.github.fpetrola.oozx</groupId>
+            <artifactId>app</artifactId>
+            <version>${project.version}</version>
+            <scope>provided</scope>
+        </dependency>
         <dependency>
             <groupId>com.github.fpetrola.plugdesk</groupId>
             <artifactId>plugdesk-desk</artifactId>
