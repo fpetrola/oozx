@@ -301,7 +301,8 @@ public class MachinesOnTheDesk implements Opening.Host {
   }
 
   private void loadState() {
-    desk.chooseStateToLoad().ifPresent(path -> load(machineBeingUsed().orElseGet(this::createBare), path));
+    desk.chooseStateToLoad().map(path -> Shelf.create().of(path)).ifPresent(game -> machineBeingUsed()
+        .ifPresentOrElse(machine -> machine.replaceWith(game), () -> open(game, () -> { })));
   }
 
   private void save(WindowOfAMachine machine, String path) {
@@ -309,15 +310,6 @@ public class MachinesOnTheDesk implements Opening.Host {
       machine.core().orElseThrow().saveState(path);
       return path;
     }, saved -> { });
-  }
-
-  private void load(EmulatorInternalFrame machine, String path) {
-    try {
-      machine.setSelected(true);
-    } catch (java.beans.PropertyVetoException refused) {
-      System.err.println("Loaded without coming to the front: " + refused.getMessage());
-    }
-    machine.core().orElseThrow().loadState(path);
   }
 
   /** A machine kept in the configuration itself, as they were before sessions were files. */

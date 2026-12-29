@@ -52,11 +52,6 @@ public class MockEmulatorCore implements EmulatorCore {
   public void saveState(String filePath) {
   }
 
-  @Override
-  public void loadState(String filePath) {
-    System.out.println("Mock: Loading state from " + filePath);
-  }
-
   /**
    * Become this machine. Asking for the one it was already asked for does nothing.
    * <p>

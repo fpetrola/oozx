@@ -450,9 +450,10 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
   }
 
   /** The game of what was chosen, brought and asked which of its parts when there is more than one. */
-  private TheGame chosen(String label, String where) {
+  private TheGame chosen(String label, String where) throws java.io.IOException {
     TheGame game = Shelf.create().of(where, parts -> choosePart(label, parts));
-    return game.fileHandedTo(brought -> game);
+    game.fileHandedTo(brought -> brought).toRealPath();
+    return game;
   }
 
   @Override
@@ -466,9 +467,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
     int answer = fileChooser.showOpenDialog(this);
     fileChooser.removeChoosableFileFilter(recordings);
     fileChooser.setFileFilter(previous);
-    if (answer != JFileChooser.APPROVE_OPTION) {
-      return Optional.empty();
-    }
+    if (answer != JFileChooser.APPROVE_OPTION) return Optional.empty();
     config.setLastOpenDirectory(fileChooser.getCurrentDirectory().getAbsolutePath());
     java.io.File selected = fileChooser.getSelectedFile();
     return Optional.of(chosen(selected.getName(), selected.getPath()));

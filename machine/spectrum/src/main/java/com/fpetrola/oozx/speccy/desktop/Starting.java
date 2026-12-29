@@ -74,12 +74,7 @@ class Starting implements MachinesOnTheDesk.MachineMaker {
 
   /** A machine with nothing loaded, the one asked for or else the usual, sitting at the BASIC prompt at real speed. */
   private Speccy createBareSpeccy(String chosenMachine) {
-    Speccy speccy = Speccy.create();
-    speccy.speed.emulation = Speed.REAL_TIME;
-    speccy.init();
-    becomeTheMachineItWants(speccy.machine, Optional.ofNullable(chosenMachine));
-    extracted(speccy);
-    return speccy;
+    return running(speccy -> becomeTheMachineItWants(speccy.machine, Optional.ofNullable(chosenMachine)));
   }
 
   /**
@@ -91,20 +86,15 @@ class Starting implements MachinesOnTheDesk.MachineMaker {
    */
   private Speccy createSpeccy(TheGame game, String chosenMachine, Consumer<Speccy> like) {
     File file = game.fileHandedTo(Path::toFile);
-    Speccy speccy = Speccy.create();
     Optional<StartsAMachineOn> opener = WhatIsPluggedIn.theOne().whoStartsOn(file);
 
-    speccy.speed.emulation = Speed.REAL_TIME;
-    speccy.init();
-    becomeTheMachineItWants(speccy.machine, Optional.ofNullable(chosenMachine)
-        .or(() -> opener.flatMap(starter -> starter.machineFor(game))));
-    if (opener.isEmpty()) nothingHereOpensThat(file);
-    like.accept(speccy);
-    opener.ifPresent(starter -> going = starter.start(speccy, game));
-
-    extracted(speccy);
-
-    return speccy;
+    return running(speccy -> {
+      becomeTheMachineItWants(speccy.machine, Optional.ofNullable(chosenMachine)
+          .or(() -> opener.flatMap(starter -> starter.machineFor(game))));
+      if (opener.isEmpty()) nothingHereOpensThat(file);
+      like.accept(speccy);
+      opener.ifPresent(starter -> going = starter.start(speccy, game));
+    });
   }
 
   /**
@@ -133,19 +123,24 @@ class Starting implements MachinesOnTheDesk.MachineMaker {
   }
 
   private Speccy createSpeccy2(String session) {
+    return running(speccy -> {
+      Snapshots.of(speccy).loadPacked(session);
+      speccy.timer.changeSpeed(100);
+    });
+  }
+
+  /** A new machine made into what is asked and set running; one that cannot be is let go of. */
+  private Speccy running(Consumer<Speccy> making) {
     Speccy speccy = Speccy.create();
     speccy.speed.emulation = Speed.REAL_TIME;
     speccy.init();
     try {
-      Snapshots.of(speccy).loadPacked(session);
-    } catch (RuntimeException cannot) {
+      making.accept(speccy);
+    } catch (RuntimeException | LinkageError cannot) {
       speccy.end();
       throw cannot;
     }
-    speccy.timer.changeSpeed(100);
-
     extracted(speccy);
-
     return speccy;
   }
 

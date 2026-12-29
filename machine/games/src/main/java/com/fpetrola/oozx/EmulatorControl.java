@@ -33,8 +33,6 @@ public interface EmulatorControl {
 
   void saveState(String filePath);
 
-  void loadState(String filePath);
-
   void setMachineModel(String model); // "48K", "128K"
 
   void setAudioOption(String option, Object value);

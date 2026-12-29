@@ -17,12 +17,14 @@
 
 package com.fpetrola.oozx.speccy.modules.z80;
 
+import com.fpetrola.oozx.EmulationSession;
 import com.fpetrola.oozx.speccy.modules.scheduler.Scheduler;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 
 import java.util.Optional;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.locks.LockSupport;
 
 /**
  * Running the machine: instructions until the next thing is due, whether it is stopped, and the
@@ -35,6 +37,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 public class MachineLoop {
   private final Scheduler scheduler;
   private final SpectrumZ80Clock zxClock;
+  private final EmulationSession session;
   private Cpu cpu;
 
   private volatile boolean paused;
@@ -48,9 +51,10 @@ public class MachineLoop {
   private final ConcurrentLinkedQueue<Runnable> pending = new ConcurrentLinkedQueue<>();
 
   @Inject
-  public MachineLoop(Scheduler scheduler, SpectrumZ80Clock zxClock) {
+  MachineLoop(Scheduler scheduler, SpectrumZ80Clock zxClock, EmulationSession session) {
     this.scheduler = scheduler;
     this.zxClock = zxClock;
+    this.session = session;
   }
 
   /**
@@ -71,7 +75,7 @@ public class MachineLoop {
 
   public void doOpcodes() {
     while (scheduler.nextIsAfter(zxClock.getTStates())) {
-      while (paused) Thread.onSpinWait();
+      while (paused && session.isAlive()) LockSupport.parkNanos(1_000_000);
       try {
         cpu.step();
       } catch (Exception e) {

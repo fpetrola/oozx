@@ -8,6 +8,7 @@ import com.fpetrola.oozx.speccy.modules.sound.SilentSoundDevice;
 import com.fpetrola.oozx.speccy.modules.sound.SoundCard;
 import com.fpetrola.oozx.speccy.modules.z80.SpectrumZ80Clock;
 import com.fpetrola.oozx.speccy.peripherals.SpeccyEmulatorCore;
+import java.lang.management.ManagementFactory;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -16,11 +17,15 @@ import org.junit.jupiter.api.Test;
  */
 class WhatTheToolsAskOfAMachineTest {
   private static SpeccyEmulatorCore machine() {
+    return new SpeccyEmulatorCore(speccy());
+  }
+
+  private static Speccy speccy() {
     Speccy speccy = Speccy.create(new SpectrumZ80Clock(),
         binder -> binder.bind(SoundCard.class).to(SilentSoundDevice.class));
     speccy.init();
     speccy.picture.active = false;
-    return new SpeccyEmulatorCore(speccy);
+    return speccy;
   }
 
   @Test
@@ -51,5 +56,20 @@ class WhatTheToolsAskOfAMachineTest {
     assertTrue(machine.isPaused());
     machine.setGeneralOption("pause", false);
     assertFalse(machine.isPaused());
+  }
+
+  @Test
+  void aPausedMachineRestsAndCanStillBeFinished() throws InterruptedException {
+    Speccy speccy = speccy();
+    SpeccyEmulatorCore machine = new SpeccyEmulatorCore(speccy);
+    machine.setGeneralOption("pause", true);
+    Thread running = Thread.ofPlatform().daemon().start(speccy);
+
+    Thread.sleep(1000);
+    assertTrue(ManagementFactory.getThreadMXBean().getThreadCpuTime(running.threadId()) < 500_000_000, "waiting costs a processor");
+
+    machine.finishEmulation();
+    running.join(2000);
+    assertFalse(running.isAlive(), "it goes on for as long as the program does");
   }
 }

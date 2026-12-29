@@ -15,15 +15,14 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package model.tests.timing;
+package com.fpetrola.oozx.speccy.modules.z80;
 
-import com.fpetrola.oozx.speccy.modules.z80.MachineLoop;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class WorkThatAsksToRunAgainTest {
-  private final MachineLoop loop = new MachineLoop(null, null);
+  private final MachineLoop loop = new MachineLoop(null, null, null);
   private int rounds;
 
   @Test

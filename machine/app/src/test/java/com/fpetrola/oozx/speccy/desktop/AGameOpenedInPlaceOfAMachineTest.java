@@ -28,6 +28,7 @@ import static org.mockito.Mockito.mockingDetails;
 import com.fpetrola.oozx.Likeness;
 import com.fpetrola.oozx.Likeness;
 import com.fpetrola.oozx.Speccy;
+import com.fpetrola.oozx.speccy.modules.sound.SoundCard;
 import com.fpetrola.oozx.speccy.modules.timer.Hurried;
 import com.fpetrola.oozx.speccy.modules.timer.Speed;
 import com.fpetrola.oozx.speccy.peripherals.Matching;
@@ -88,6 +89,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -105,6 +107,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.RETURNS_DEFAULTS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
@@ -128,12 +131,18 @@ public class AGameOpenedInPlaceOfAMachineTest {
   private final List<Deck> decks = new ArrayList<>();
   private final List<String> opened = new CopyOnWriteArrayList<>();
 
+  private final SoundCard unstarted = mock(SoundCard.class);
+
   private final StartsAMachineOn toys = new StartsAMachineOn() {
     public boolean handles(File file) {
       return file.getName().endsWith(".toy") || file.getName().endsWith(".z80");
     }
 
     public Going start(Speccy machine, TheGame game) {
+      if (game.origin().endsWith("broken.toy")) {
+        machine.sound.setCard(unstarted);
+        throw new IllegalStateException("broken");
+      }
       ToyBoard board = board(machine, ToyBoard.class);
       started.add("plugged " + board.isPluggedIn() + ", active " + machine.peripheralRegistry.isActive(ToyBoard.class)
           + ", hard resets " + board.hardResets + ", volume " + board.getVolume() + ", card " + board.getCard()
@@ -470,6 +479,74 @@ public class AGameOpenedInPlaceOfAMachineTest {
       assertEquals(old, clipped.getFirst().getMachineWindow());
       assertEquals(List.of(), happened);
     });
+  }
+
+  @Test
+  void aStateLoadedTakesThePlaceOfTheMachineBeingUsed() throws Exception {
+    File state = aDeskWhereTheStateChosenIs();
+    EmulatorInternalFrame old = machine(new Running());
+    Running after = new Running();
+    next = () -> after;
+
+    loadState();
+
+    waitFor(old::isClosed);
+    onScreen(() -> assertEquals(Optional.of(after), theOnlyMachine().core()));
+    assertEquals(List.of(state.getPath()), opened);
+  }
+
+  @Test
+  void aStateLoadedWithNoMachineStartsTheOneOfTheState() throws Exception {
+    File state = aDeskWhereTheStateChosenIs();
+    Running made = new Running();
+    next = () -> made;
+
+    loadState();
+
+    waitFor(() -> desk.backToFront().stream().anyMatch(EmulatorInternalFrame.class::isInstance));
+    onScreen(() -> assertEquals(Optional.of(made), theOnlyMachine().core()));
+    assertEquals(List.of(state.getPath()), opened);
+  }
+
+  private File aDeskWhereTheStateChosenIs() throws Exception {
+    File state = Files.write(disk.resolve("state.z80"), new byte[] {1}).toFile();
+    onScreen(() -> {
+      try (var choosers = mockConstruction(JFileChooser.class, (chooser, how) -> {
+        when(chooser.showOpenDialog(any())).thenReturn(JFileChooser.APPROVE_OPTION);
+        when(chooser.getSelectedFile()).thenReturn(state);
+        when(chooser.getCurrentDirectory()).thenReturn(disk.toFile());
+      })) {
+        desk = newDesk();
+      }
+    });
+    return state;
+  }
+
+  private void loadState() throws Exception {
+    onScreen(() -> Stream.of(desk.menus().getMenu(0).getMenuComponents()).filter(javax.swing.JMenuItem.class::isInstance)
+        .map(javax.swing.JMenuItem.class::cast)
+        .filter(item -> "Load State...".equals(item.getText())).findFirst().orElseThrow().doClick(0));
+  }
+
+  @Test
+  void aMachineThatCouldNotBeStartedLetsGoOfItsSound() throws Exception {
+    onScreen(() -> assertThrows(IllegalStateException.class, () -> new Starting(made -> mock(MachineCore.class))
+        .of(Shelf.create().of(disk.resolve("broken.toy").toString()), null, made -> { })));
+    verify(unstarted, atLeastOnce()).close();
+  }
+
+  @Test
+  void aFileThatIsNotThereIsSaidAndReachesNoMachineNorDeck() throws Exception {
+    EmulatorInternalFrame old = machine(new Running());
+    next = Running::new;
+    String gone = disk.resolve("gone.z80").toString();
+
+    onScreen(() -> desk.open(gone));
+
+    waitFor(() -> said.stream().anyMatch(message -> message.startsWith("Could not open gone.z80.")));
+    onScreen(() -> assertEquals(old, theOnlyMachine()));
+    assertEquals(List.of(), opened);
+    assertEquals(List.of(), decks);
   }
 
   @Test

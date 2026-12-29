@@ -42,14 +42,8 @@ class TheCardComesWithTheModuleTest {
   @Test
   void theCardReplacedIsLetGoOfAndTheSameOneAgainIsNot() {
     boolean[] open = {true};
-    SoundCard first = new SilentSoundDevice() {
-      @Override
-      public void close() {
-        open[0] = false;
-      }
-    };
-    Speccy speccy = Speccy.create(new com.fpetrola.oozx.speccy.modules.z80.SpectrumZ80Clock(),
-        binder -> binder.bind(SoundCard.class).toInstance(first));
+    SoundCard first = closing(open);
+    Speccy speccy = playingInto(first);
     open[0] = true;
 
     speccy.sound.setCard(first);
@@ -57,5 +51,32 @@ class TheCardComesWithTheModuleTest {
 
     speccy.sound.setCard(new SilentSoundDevice());
     assertFalse(open[0], "nobody else has the card to close it");
+  }
+
+  @Test
+  void aMachineThatEndsLetsGoOfItsCard() {
+    boolean[] open = {true};
+    Speccy speccy = playingInto(closing(open));
+    speccy.init();
+    open[0] = true;
+
+    speccy.session.finish();
+    speccy.run();
+
+    assertFalse(open[0], "its line and the threads of it stay for as long as the program does");
+  }
+
+  private static SoundCard closing(boolean[] open) {
+    return new SilentSoundDevice() {
+      @Override
+      public void close() {
+        open[0] = false;
+      }
+    };
+  }
+
+  private static Speccy playingInto(SoundCard card) {
+    return Speccy.create(new com.fpetrola.oozx.speccy.modules.z80.SpectrumZ80Clock(),
+        binder -> binder.bind(SoundCard.class).toInstance(card));
   }
 }

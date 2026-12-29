@@ -252,6 +252,7 @@ public class Speccy implements Likeness, HoldsUnsaved, RunsOnItsThread {
   /** What has to be let go of: everything else is dropped with this. */
   public void end() {
     timer.end();
+    sound.end();
     peripheralRegistry.end();
   }
 }

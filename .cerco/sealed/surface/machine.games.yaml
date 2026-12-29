@@ -18,7 +18,6 @@ types:
       - "isMuted(): boolean"
       - "isPaused(): boolean"
       - "isTurboMode(): boolean"
-      - "loadState(String): void"
       - "notifySpeed(float): void"
       - "pauseEmulation(): void"
       - "resetEmulation(): void"

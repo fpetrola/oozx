@@ -1387,7 +1387,6 @@
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/z80/Disassembly.java|Line.address/0
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/z80/Disassembly.java|Line.bytes/0
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/z80/Disassembly.java|Line.instruction/0
-1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/z80/MachineLoop.java|MachineLoop.MachineLoop(Scheduler, SpectrumZ80Clock)
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/z80/MachineLoop.java|MachineLoop.applyWhatWasDeferred/0
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/z80/MachineLoop.java|MachineLoop.doOpcodes/0
 1	machine/core/src/main/java/com/fpetrola/oozx/speccy/modules/z80/MachineLoop.java|MachineLoop.drive/1
