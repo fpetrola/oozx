@@ -17,7 +17,6 @@
 
 package com.fpetrola.oozx.speccy.desktop;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fpetrola.oozx.games.TheGame;
 import com.fpetrola.oozx.plugins.BesideTheGame;
 import com.fpetrola.oozx.speccy.config.OOZxConfiguration.SnapshotHistoryEntry;
@@ -28,7 +27,6 @@ import com.fpetrola.oozx.speccy.peripherals.Emulator;
 import dev.crystal.plugins.api.Offer;
 import dev.plugdesk.app.Configuration;
 import dev.plugdesk.app.Plugins;
-import dev.plugdesk.app.Section;
 import dev.plugdesk.desk.Look;
 import dev.plugdesk.desk.Offered;
 import dev.plugdesk.desk.WhatIsMissing;
@@ -48,38 +46,6 @@ import java.util.stream.Stream;
  * what was asked once it is in.
  */
 final class EmulatorOfTheDesk implements DeskEmulator {
-  /** What was unplugged for depending on the emulator, to be plugged in again with it. */
-  @Section("emulator")
-  public static class WentWithIt {
-    @JsonProperty
-    private List<String> plugins = new ArrayList<>();
-    private List<String> pluggedWithIt = List.of();
-
-    private void leaving(String emulator) {
-      pluggedWithIt = new ArrayList<>(Plugins.pluggedIn());
-      pluggedWithIt.remove(emulator);
-    }
-
-    private void rememberWhatWent() {
-      if (pluggedWithIt.isEmpty()) return;
-      pluggedWithIt.removeAll(Plugins.pluggedIn());
-      remember(pluggedWithIt);
-      pluggedWithIt = List.of();
-    }
-
-    private void remember(List<String> ids) {
-      plugins = ids;
-      Configuration.shared().save();
-    }
-
-    private void plugBackIn() {
-      if (plugins.isEmpty()) return;
-      List<String> left = plugins;
-      remember(List.of());
-      left.forEach(Plugins::add);
-    }
-  }
-
   private final ZXSpectrumDesktopApp desk;
   private final DeskSession kept;
   private final Runnable menusChanged;
@@ -131,7 +97,6 @@ final class EmulatorOfTheDesk implements DeskEmulator {
 
   @Override
   public void follow() {
-    if (isMissing()) wentWithIt().rememberWhatWent();
     Emulator found = installed.get();
     Emulator now = found == Emulator.NONE ? none : found;
     if (now == current && !kinds.isEmpty()) current.plugged();
@@ -147,7 +112,6 @@ final class EmulatorOfTheDesk implements DeskEmulator {
     WhatIsMissing.answering(Stream.concat(found.answers().stream(),
         Stream.of(Emulator.class, BesideTheGame.class, Session.class)).toList());
     found.start();
-    if (!isMissing()) wentWithIt().plugBackIn();
   }
 
   private void offerOne(Runnable asked) {
@@ -167,7 +131,6 @@ final class EmulatorOfTheDesk implements DeskEmulator {
   /** What is on the desk from that plugin is closed while its classes still load, and comes back with them. */
   private void takingOut(String going) {
     if (going.equals(plugin)) {
-      wentWithIt().leaving(going);
       Emulator leaving = current;
       kept.putAway(windows -> windows.keySet().stream()
           .filter(window -> leaving.coreOf(window).isPresent() || leaving.nameOf(window).isPresent())
@@ -179,11 +142,7 @@ final class EmulatorOfTheDesk implements DeskEmulator {
     }
     Set<String> theirs = Plugins.found(DeskEquipment.class).stream()
         .filter(kind -> going.equals(Plugins.whoBrought(kind))).map(DeskEquipment::name).collect(Collectors.toSet());
-    if (!theirs.isEmpty()) kept.putAway(windows -> windows.keySet().stream()
+    if (desk.backToFront().stream().map(desk::nameOf).anyMatch(name -> name != null && theirs.contains(name))) kept.putAway(windows -> windows.keySet().stream()
         .filter(window -> theirs.contains(desk.nameOf(window))).forEach(JInternalFrame::dispose));
-  }
-
-  private static WentWithIt wentWithIt() {
-    return Configuration.shared().of(WentWithIt.class);
   }
 }

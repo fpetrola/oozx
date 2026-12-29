@@ -205,7 +205,7 @@ class TheDeskIsMadeWithoutAWindowTest {
   }
 
   @Test
-  void anEmulatorThatGoesPutsItsMachinesAwayAndOneThatArrivesBringsThemAndWhatLeftWithIt() throws Exception {
+  void anEmulatorThatGoesPutsItsMachinesAwayAndOneThatArrivesBringsThem() throws Exception {
     Player player = new Player();
     AtomicReference<Emulator> installed = new AtomicReference<>(Emulator.NONE);
     AtomicReference<Function<Set<String>, Runnable>> held = new AtomicReference<>();
@@ -249,7 +249,7 @@ class TheDeskIsMadeWithoutAWindowTest {
       player.said.clear();
       installed.set(player);
       made.get().somethingWasPluggedIn();
-      assertEquals(List.of("tool-mappings"), added, "what left with it comes back with it");
+      assertEquals(List.of(), added, "what was taken out stays out");
       assertEquals("start", player.said.getFirst());
       assertTrue(player.said.getLast().startsWith("back "), player.said.toString());
       made.get().configuration().setOpenWindows(new ArrayList<>());

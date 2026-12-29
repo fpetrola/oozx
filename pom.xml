@@ -82,7 +82,7 @@
         <dependency>
             <groupId>com.github.fpetrola.crystal-plugins</groupId>
             <artifactId>framework-api</artifactId>
-            <version>0.1.10</version>
+            <version>0.1.11</version>
         </dependency>
         <!-- Quien escribe que formas de entrar define el modulo. Maven lo agrega solo; esta
              dicho aca para que tambien lo encuentre un IDE que compile por su cuenta, porque
@@ -90,7 +90,7 @@
         <dependency>
             <groupId>com.github.fpetrola.crystal-plugins</groupId>
             <artifactId>framework-build-processor</artifactId>
-            <version>0.1.10</version>
+            <version>0.1.11</version>
             <scope>provided</scope>
         </dependency>
     </dependencies>
@@ -180,7 +180,7 @@
             <plugin>
                 <groupId>com.github.fpetrola.crystal-plugins</groupId>
                 <artifactId>framework-maven-plugin</artifactId>
-                <version>0.1.10</version>
+                <version>0.1.11</version>
                 <extensions>true</extensions>
             </plugin>
             <plugin>
