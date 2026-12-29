@@ -46,10 +46,11 @@ JDK 21 or newer and Maven.
 
 ```bash
 git clone https://github.com/fpetrola/oozx.git
-cd oozx
-mvn -DskipTests -Dcrystal.bundleGroupId= install
-mvn -DskipTests package -pl machine/app
-java -jar machine/app/target/app-<version>-all.jar
+git clone https://github.com/fpetrola/oozx-plugins.git
+mvn -DskipTests -Dcrystal.bundleGroupId= install -f oozx/pom.xml
+mvn -DskipTests install -f oozx-plugins/pom.xml
+mvn -DskipTests package -pl app -f oozx/pom.xml
+java -jar oozx/app/target/app-<version>-all.jar
 ```
 
 The rest is on [Building from source](https://github.com/fpetrola/oozx/wiki/Building-from-source). What

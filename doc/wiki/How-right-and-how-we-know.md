@@ -77,6 +77,7 @@ hard to get right, is still to be written.
 ## Running them
 
 ```bash
+cd oozx-plugins                   # where the emulator is
 mvn test                          # everything
 mvn -pl machine/core test         # one module
 mvn -pl machine/generated test    # the batteries on the generated core

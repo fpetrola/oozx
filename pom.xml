@@ -28,18 +28,17 @@
     <packaging>pom</packaging>
 
     <modules>
-        <module>emulator</module>
-        <module>machine</module>
+        <module>app</module>
+        <module>ui</module>
+        <module>games</module>
     </modules>
 
     <properties>
         <!--
-          This tree is the emulator, not a plugin: what writes down what each jar brings still
+          This tree is the desk, not a plugin: what writes down what each jar brings still
           runs, and what would finish a jar as something to be loaded does not.
         -->
         <crystal.skip>true</crystal.skip>
-        <!-- A module the emulator's plugin carries names it here: what uses it then depends on that plugin. -->
-        <plugin.partOf/>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <jmonkey.version>3.0.10</jmonkey.version>
         <junit-jupiter-version>5.11.4</junit-jupiter-version>
@@ -78,26 +77,28 @@
         </pluginRepository>
     </pluginRepositories>
 
+    <dependencies>
+        <!-- The word a way in is marked with, which every module here may need to say. -->
+        <dependency>
+            <groupId>com.github.fpetrola.crystal-plugins</groupId>
+            <artifactId>framework-api</artifactId>
+            <version>0.1.10</version>
+        </dependency>
+        <!-- Quien escribe que formas de entrar define el modulo. Maven lo agrega solo; esta
+             dicho aca para que tambien lo encuentre un IDE que compile por su cuenta, porque
+             sin el archivo que escribe no se puede construir nada que las pida. -->
+        <dependency>
+            <groupId>com.github.fpetrola.crystal-plugins</groupId>
+            <artifactId>framework-build-processor</artifactId>
+            <version>0.1.10</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
     <!-- Versiones centralizadas. Cada modulo declara solo lo que usa,
          sin <version>; el scope lo decide el modulo. -->
     <dependencyManagement>
         <dependencies>
-
-            <dependency>
-                <groupId>org.apache.commons</groupId>
-                <artifactId>commons-lang3</artifactId>
-                <version>3.12.0</version>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.commons</groupId>
-                <artifactId>commons-collections4</artifactId>
-                <version>4.4</version>
-            </dependency>
-            <dependency>
-                <groupId>org.apache.commons</groupId>
-                <artifactId>commons-text</artifactId>
-                <version>1.10.0</version>
-            </dependency>
 
             <dependency>
                 <groupId>com.fasterxml.jackson.core</groupId>
@@ -109,17 +110,6 @@
                 <artifactId>jackson-annotations</artifactId>
                 <version>2.16.0</version>
             </dependency>
-            <dependency>
-                <groupId>com.google.code.gson</groupId>
-                <artifactId>gson</artifactId>
-                <version>2.8.9</version>
-            </dependency>
-
-            <dependency>
-                <groupId>jakarta.inject</groupId>
-                <artifactId>jakarta.inject-api</artifactId>
-                <version>2.0.1</version>
-            </dependency>
 
             <dependency>
                 <groupId>com.google.inject</groupId>
@@ -127,57 +117,14 @@
                 <version>7.0.0</version>
             </dependency>
             <dependency>
-                <groupId>io.exemplary.guice</groupId>
-                <artifactId>guice-behave</artifactId>
-                <version>1.0.0</version>
-            </dependency>
-            <dependency>
                 <groupId>com.google.guava</groupId>
                 <artifactId>guava</artifactId>
                 <version>31.0.1-jre</version>
-            </dependency>
-
-            <dependency>
-                <groupId>it.unimi.dsi</groupId>
-                <artifactId>fastutil</artifactId>
-                <version>8.2.2</version>
-            </dependency>
-            <dependency>
-                <groupId>com.github.vlsi.mxgraph</groupId>
-                <artifactId>jgraphx</artifactId>
-                <version>4.0.5</version>
-            </dependency>
-
-            <dependency>
-                <groupId>org.cojen</groupId>
-                <artifactId>cojen-maker</artifactId>
-                <version>2.5.4</version>
-            </dependency>
-            <dependency>
-                <groupId>org.soot-oss</groupId>
-                <artifactId>soot</artifactId>
-                <version>4.5.0</version>
-            </dependency>
-            <dependency>
-                <groupId>com.github.javaparser</groupId>
-                <artifactId>javaparser-core</artifactId>
-                <version>3.25.8</version>
             </dependency>
             <dependency>
                 <groupId>org.slf4j</groupId>
                 <artifactId>slf4j-api</artifactId>
                 <version>1.7.5</version>
-            </dependency>
-
-            <dependency>
-                <groupId>junit</groupId>
-                <artifactId>junit</artifactId>
-                <version>4.13.2</version>
-            </dependency>
-            <dependency>
-                <groupId>org.easymock</groupId>
-                <artifactId>easymock</artifactId>
-                <version>5.1.0</version>
             </dependency>
             <dependency>
                 <groupId>org.junit.jupiter</groupId>
@@ -185,25 +132,10 @@
                 <version>${junit-jupiter-version}</version>
             </dependency>
             <dependency>
-                <groupId>org.junit.jupiter</groupId>
-                <artifactId>junit-jupiter-params</artifactId>
-                <version>${junit-jupiter-version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.junit.jupiter</groupId>
-                <artifactId>junit-jupiter-engine</artifactId>
-                <version>${junit-jupiter-version}</version>
-            </dependency>
-            <dependency>
                 <groupId>org.junit.platform</groupId>
                 <artifactId>junit-platform-suite</artifactId>
                 <version>1.11.4</version>
                 <scope>test</scope>
-            </dependency>
-            <dependency>
-                <groupId>org.junit.vintage</groupId>
-                <artifactId>junit-vintage-engine</artifactId>
-                <version>${junit-jupiter-version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -227,7 +159,6 @@
                             <addClasspath>true</addClasspath>
                         </manifest>
                         <manifestEntries>
-                            <Plugin-Part-Of>${plugin.partOf}</Plugin-Part-Of>
                             <Plugin-Version>${project.version}</Plugin-Version>
                         </manifestEntries>
                     </archive>

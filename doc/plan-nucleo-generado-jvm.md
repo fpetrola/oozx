@@ -650,7 +650,7 @@ quedándose con la mejor de varias corridas, como hace `CoreBenchmark`. Los núm
 hoy son el del núcleo puro y el conteo de bytecode.
 
 `RzxCoreMeasurement` ya no tira la excepción, pero ahora se pasa del límite de 60 segundos que
-`machine/app` le pone a un test: el bloque del loop propio corre de verdad y no entra. O el
+`app` le pone a un test: el bloque del loop propio corre de verdad y no entra. O el
 bloque baja de 3000 frames, o la medición sale del suite.
 
 El bloque final de `RzxCoreMeasurement` tiraba `IndexOutOfBounds`, y no era del test:
@@ -677,7 +677,7 @@ centinela `EVENT_NO_EVENTS` vale -1 justamente para que `doOpcodes` no corra.
 | boxing (`Integer`) | 4 | 0 | 0 |
 
 Gate: `emulator` 3003 tests verdes, el emulador de referencia evento por evento sobre los dos núcleos, la ALU
-exhaustiva y el candado de frescura; `machine/core` y `machine/app` verdes con los dos núcleos.
+exhaustiva y el candado de frescura; `machine/core` y `app` verdes con los dos núcleos.
 
 Lo que salió de hacerlo:
 
@@ -1139,7 +1139,7 @@ del generador sino de cada núcleo: depende de qué más hay adentro del método
 pasó a ser del `Target` —dieciséis para el puro, ocho para el de la máquina— y no una constante
 del generador.
 
-De paso, `machine/app` declaraba el test-jar del emulador y no el emulador: Maven se queda con uno
+De paso, `app` declaraba el test-jar del emulador y no el emulador: Maven se queda con uno
 solo de los dos y el que sobrevivía era el de tests. Ahora los declara a los dos.
 
 ## Cómo se verifica

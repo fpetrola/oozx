@@ -396,7 +396,7 @@ condiciones; lo que quedó vale por sí mismo.
 **El arnés.** `Where` (hoy en el scratchpad de la sesión) corre el loop de la app sobre un
 snapshot o una grabación, con la síntesis y la presentación encendidas de a una, sin acompasar:
 la velocidad en un millón por ciento y el sonido siempre en `true` con `SilentSoundDevice`,
-porque con el sonido en `false` el `Timer` acompasa con `sleep`. Va a `machine/app/src/test`, al
+porque con el sonido en `false` el `Timer` acompasa con `sleep`. Va a `app/src/test`, al
 lado de `RzxCoreMeasurement`, que es el mismo tipo de cosa.
 
 **El instrumento miente si se lo deja.** En esta máquina dos corridas iguales difieren un 12 %

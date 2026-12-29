@@ -37,7 +37,7 @@ jobs:
           [ "$version" = "$TAG" ] || { echo "::error::tag $TAG but the poms say $version"; exit 1; }
 
       # The plugins are compiled against these, and the application is packaged after them.
-      - name: Build the emulator
+      - name: Build the desk
         run: mvn -B -U -DskipTests -Dcrystal.bundleGroupId= install
 
       # The plugins go into the jar from the local repository, at this same version: oozx-plugins
@@ -50,13 +50,13 @@ jobs:
         run: mvn -B -U -DskipTests install -f oozx-plugins/pom.xml
 
       - name: Package the application with its plugins
-        run: mvn -B -DskipTests package -pl machine/app
+        run: mvn -B -DskipTests package -pl app
 
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          JAR=machine/app/target/app-$TAG-all.jar
+          JAR=app/target/app-$TAG-all.jar
           cp "$JAR" "oozx-$TAG.jar"
           {
             echo "OOZX $TAG, a ZX Spectrum emulator, with every published plugin inside."

@@ -4,10 +4,11 @@ JDK 21 or newer, and Maven. To use the emulator you need neither: [the jar is en
 
 ```bash
 git clone https://github.com/fpetrola/oozx.git
-cd oozx
-mvn -DskipTests -Dcrystal.bundleGroupId= install   # the whole tree
-mvn -DskipTests package -pl machine/app             # the jar, with its plugins inside
-java -jar machine/app/target/app-<version>-all.jar
+git clone https://github.com/fpetrola/oozx-plugins.git
+mvn -DskipTests -Dcrystal.bundleGroupId= install -f oozx/pom.xml   # the desk
+mvn -DskipTests install -f oozx-plugins/pom.xml                    # the emulator and the rest
+mvn -DskipTests package -pl app -f oozx/pom.xml                    # the jar, with its plugins inside
+java -jar oozx/app/target/app-<version>-all.jar
 ```
 
 A JDK this time, and not only a runtime: the build writes the fast core, which takes about eleven seconds,
@@ -15,6 +16,7 @@ and compiles it, which takes two, whenever the model it comes from has changed. 
 under a second and skips the work otherwise. → [The fast core](The-fast-core)
 
 ```bash
+cd oozx-plugins
 mvn -pl machine/core test              # one module's tests
 mvn -pl machine/generated test         # the processor's batteries on the fast core
 ```
@@ -23,8 +25,8 @@ mvn -pl machine/generated test         # the processor's batteries on the fast c
 
 | | |
 |---|---|
-| [oozx](https://github.com/fpetrola/oozx) | the Z80, the Spectrum, the fast core and the desk. This is what you just built |
-| [oozx-plugins](https://github.com/fpetrola/oozx-plugins) | everything that plugs in: the machines that are not the 48K, the peripherals, the tools, the other file formats, the recordings. Built against the first |
+| [oozx](https://github.com/fpetrola/oozx) | the desk |
+| [oozx-plugins](https://github.com/fpetrola/oozx-plugins) | the Z80, the Spectrum, the fast core, and everything else that plugs in: the machines that are not the 48K, the peripherals, the tools, the other file formats, the recordings. Built against the first |
 | [plugdesk](https://github.com/fpetrola/plugdesk) | the base the desk stands on: windows, menus made of actions, looks, the plugin window |
 | [crystal-plugins](https://github.com/fpetrola/crystal-plugins) | what finds and loads plugins |
 
@@ -37,7 +39,7 @@ One concept, one owner, one module, and the modules can only depend one way, so 
 
 ```
 emulator  →  machine/core  →  machine/machines, machine/media, machine/host
-                           →  machine/ui  →  machine/app
+                           →  ui  →  app
 ```
 
 `machine/bridge` is a leaf: it knows the machine, and nothing knows it.
@@ -49,9 +51,9 @@ emulator  →  machine/core  →  machine/machines, machine/media, machine/host
 | `machine/machines` | the 48K, and the parts every machine is made of |
 | `machine/media` | the snapshot the emulator itself reads |
 | `machine/host` | the other side of the glass: PC keyboard layouts, joysticks, the audio line |
-| `machine/ui` | windows and the picture. **It depends on nothing of the emulator** |
+| `ui` | windows and the picture. **It depends on nothing of the emulator** |
 | `machine/devices/kit` | the shapes a peripheral's window takes, and what a plugin may ask of the desk |
-| `machine/app` | the desk |
+| `app` | the desk |
 | `machine/generated` | the fast core |
 | `machine/bridge` | Fuse's real core behind the same interface, for comparing |
 

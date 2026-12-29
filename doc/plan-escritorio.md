@@ -15,7 +15,7 @@ instalados de Fernando (19 en `installed.tsv`).
 
 Las ventanas del escritorio son de cuatro clases:
 
-- `AttachedFrame` (`machine/ui`): se engancha a una ventana de máquina, la sigue, se pliega, se
+- `AttachedFrame` (`ui`): se engancha a una ventana de máquina, la sigue, se pliega, se
   arrastra de una máquina a otra. Hijos directos: `SettingsInternalFrame` y `MachineFrame`.
 - `MachineFrame` (kit): un `AttachedFrame` que sabe qué `Speccy` tiene enganchado. Hijos: la
   casetera, el player RZX, la impresora y los 9 `DeviceFrame` de los aparatos (27 ventanas en total).

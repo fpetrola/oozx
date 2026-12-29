@@ -13,7 +13,7 @@ Relevamiento hecho sobre oozx (rama `traduccion`, 5661cd036), oozx-plugins (70fb
 
 ### oozx
 
-`ZXSpectrumDesktopApp` (`machine/app`, 2304 líneas; las primeras 354 son `EmulatorInternalFrame`)
+`ZXSpectrumDesktopApp` (`app`, 2304 líneas; las primeras 354 son `EmulatorInternalFrame`)
 es un `JFrame` con un `JDesktopPane` que implementa `Desk` (kit). Lo que tiene, separado por si
 sabe o no del emulador:
 
@@ -46,7 +46,7 @@ GitHub `fpetrola/oozx-plugins`, los prefijos `device-`/`tool-`, quién pregunta)
 `Configuration` (312: `config.json` por secciones, casa `~/.oozx`) y `OOZxConfiguration` (884:
 `WindowState`, ventana principal, ventanas abiertas, look, recientes, favoritos, snapshots, pantalla).
 
-`machine/ui`: `AttachedFrame` (819, engancharse a una máquina), `Widgets` (373), `KnobRows`, los
+`ui`: `AttachedFrame` (819, engancharse a una máquina), `Widgets` (373), `KnobRows`, los
 cargadores de SVG sobre batik, `MachineWindow`, y `screen/*` (del emulador).
 
 Lo publicado que nombra estas cosas (`oozx-plugins`, por módulo): `Desk.theOne()` en 6, `Widgets` en

@@ -49,28 +49,9 @@ PRESENT IN THIS SOURCE TREE
 Files that are not this project's work, kept here because a test or a machine
 cannot do without them. No code here is derived from any of them.
 
-Spectrum and clone ROMs
-
-    machine/core/src/main/resources/roms/*.rom
-
-    Copyright Amstrad, Datel Microelectronics, Nine Tiles Networks Ltd, Garry
-    Lancaster, Andrew Owen and Patrick Persson, each allowing distribution on
-    their own terms, which are not the same terms. Which one covers which file
-    is set out in README.copyright in that directory, and that file is part of
-    this notice.
-
-    A machine needs its ROM to boot, and the emulator ships them for that.
-
-    Some ROMs are not ours to ship, and none of those is here. The same goes for the ones a
-    machine can be run on instead of the set it came with - another language, a later revision -
-    which are not carried either. For all of them the configuration says where the ROM is
-    published and what its bytes have to be; the emulator asks before fetching one, fetches it
-    from whoever publishes it, and keeps the copy under the home directory rather than in this
-    tree.
-
 The ZX Spectrum logotype
 
-    machine/ui/src/main/resources/icons/Sinclair_ZX_Spectrum-02b.svg
+    ui/src/main/resources/icons/Sinclair_ZX_Spectrum-02b.svg
 
     The Sinclair ZX Spectrum logo, by Sinclair Research. Public domain where
     a logo of plain lettering and coloured bars is held to be below the
@@ -88,7 +69,7 @@ The ZX Spectrum logotype
 
 Emoji icons
 
-    machine/ui/src/main/resources/icons/1F308.svg, 1F3F3-FE0F-200D-1F308.svg,
+    ui/src/main/resources/icons/1F308.svg, 1F3F3-FE0F-200D-1F308.svg,
     1F4FA.svg, 1F507.svg, 1F509.svg, 1F513.svg, 1F579.svg, 1F680.svg,
     1F9E9.svg, 23EF.svg, 2699.svg, 2B21-FE0F-200D-1F308.svg, E243.svg,
     E259.svg and E260.svg
@@ -127,48 +108,3 @@ POKE listings
     A poke is a description and an address to write a byte to. Nothing here
     is derived from them: they are read at run time and applied to whatever
     game is loaded.
-
-Spec256 palette
-
-    machine/devices/spec256/src/main/resources/spec256/spec256.pal
-
-    Copyright (c) 1999-2026 Jiri Svoboda, under the MIT-style licence GZX
-    <https://github.com/jxsvoboda/gzx> is published under, which permits
-    redistribution provided the copyright notice and its conditions are kept.
-    Taken from that emulator's sp256.pal, which carries the 256 colours a
-    Spec256 game is painted in - they belong to the format and not to any
-    game - and written here as the 768 bytes they are rather than as text.
-
-    Changed in one place: colour 255 is white rather than red. It is the
-    colour every pixel of an uncoloured graphic comes out as, and what the
-    rules a game's own file describes treat as its ink; ZX-Poly's copy of the
-    same palette has it white.
-
-    Read at run time to fill the palette while a Spec256 game is loaded.
-    Nothing here is derived from GZX's code.
-
-Z80 instruction test vectors
-
-    emulator/src/test/resources/fuse/tests.in
-    emulator/src/test/resources/fuse/tests.expected
-    emulator/src/test/resources/fuse/tests.names
-
-    Copyright Philip Kendall and contributors. GNU General Public License,
-    version 2 or later. Taken unmodified from the Fuse emulator, which
-    distributes them.
-
-    One thousand three hundred and fifty-six tests that say what a Z80 does
-    to its registers, its memory and its clock, event by event. This project's
-    processor is held to them; nothing here is a translation of them, and they
-    reach no artefact but the test jar.
-
-Microdrive cartridge
-
-    machine/devices/interface1/src/test/resources/success.mdr
-
-    Same origin and licence as the vectors above: a formatted cartridge of 179
-    sectors from the Fuse distribution.
-
-    Read by the two tests that ask whether the Interface 1's head gives back
-    what a cartridge holds. That it is somebody else's file is the point: they
-    are bytes this project did not write.

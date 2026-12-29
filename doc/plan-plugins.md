@@ -50,11 +50,11 @@ de oozx-plugins que dependen del módulo, que es la API publicada que hay que cu
 | `emulator` | 229 | el Z80 y sus instrucciones | casi todos | 1 | **queda** |
 | `machine/core` | 99 | el chasis: bus, pantalla, puertos, mezclador, reloj, contención | todos | 18 | **queda** |
 | `machine/spectrum` | 19 | el estado de una máquina y los formatos de snapshot | core | 0 | **queda** (ver etapa 5) |
-| `machine/ui` | 20 | panel de pantalla, widgets, efectos y escaladores | app, rzx | 3 | **queda**: es el SDK de ventanas |
+| `ui` | 20 | panel de pantalla, widgets, efectos y escaladores | app, rzx | 3 | **queda**: es el SDK de ventanas |
 | `machine/devices/kit` | 14 | `Equipment`, `DeskEquipment`, `Desk`, `DeviceFrame`… | app | 26 | **queda**: es la API que implementan los plugins |
 | `machine/generated` | 11 | el núcleo rápido, generado de las fuentes de `emulator` y `core` | app | 0 | **queda**: se deriva de la base |
 | `machine/bridge` | 31 | el puente a Fuse, oráculo de los tests | — | 0 | **queda**: es de los tests |
-| `machine/app` | 23 | el escritorio y la ventana de máquina | — | — | **se parte** (etapas 3 y 4) |
+| `app` | 23 | el escritorio y la ventana de máquina | — | — | **se parte** (etapas 3 y 4) |
 | `machine/machines` | 2 | la 48K y el `Machines` que la registra | 5 | 18 | **queda** (decisión 1) |
 | `machine/machines/ula` | 5 | la ULA y el beeper | host/input | 1 | **queda** (decisión 1) |
 | `machine/machines/memory` | 5 | la paginación 128 y +3 | — | 1 | **plugin** |

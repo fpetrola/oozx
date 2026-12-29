@@ -164,7 +164,7 @@ taskset -c 0-3 java -jar oozx-<version>.jar
 ```
 
 Load a game, turn the dial to its maximum, and read the percentage at the foot of the machine. The harnesses
-that run a fixed amount of work and report a rate are `InstructionsPerSecond` under `machine/app/src/test`
+that run a fixed amount of work and report a rate are `InstructionsPerSecond` under `app/src/test`
 and `LoopCoreMeasurement` under `machine/machines/src/test`.
 
 Next: [How right, and how we know](How-right-and-how-we-know).

@@ -15,19 +15,19 @@ to list separately what the old README claimed and the code did not have.
 
 | Area | Scope | Model | Tool calls / duration | Appendix |
 |---|---|---|---|---|
-| Desktop and windows | `machine/app`, `machine/ui`, `machine/devices/kit`, app resources | opus | 61 / 302 s | A |
+| Desktop and windows | `app`, `ui`, `machine/devices/kit`, app resources | opus | 61 / 302 s | A |
 | Emulation core | `machine/core`, `machine/spectrum`, `zx-rzx`, `doc/plan-configuracion.md` | sonnet | 66 / 584 s | B |
 | Peripherals | `machine/devices/*`, `doc/plan-modulos.md` | sonnet | 39 / 377 s | C |
-| ZXInfo catalogue | `machine/zxinfo` and its callers in `machine/app` | sonnet | 80 / 428 s | D |
+| ZXInfo catalogue | `machine/zxinfo` and its callers in `app` | sonnet | 80 / 428 s | D |
 | Generated core and performance | `doc/plan-nucleo-generado*.md`, `doc/plan-superar-zxspin.md`, `doc/TABLA_ALU_TESTS.md`, `machine/generated`, `machine/bridge` | opus | 41 / 436 s | E |
 | Object-oriented Z80 | `emulator/src/main`, `emulator/src/test`, `emulator/pom.xml` | sonnet | 72 / 460 s | F |
 | Commit history | the whole `git log`, 1389 commits since 2024-11-05 | sonnet | 9 / 409 s | G |
 
 ### 1.1 Direct checks (made in the session, not by the agents)
 
-- Maven modules: 44 `pom.xml`. Java files per module (excluding `target/`): `emulator` 278, `machine/app` 44,
+- Maven modules: 44 `pom.xml`. Java files per module (excluding `target/`): `emulator` 278, `app` 44,
   `machine/bridge` 71, `machine/core` 177, `machine/devices` 141, `machine/generated` 20, `machine/spectrum` 22,
-  `machine/ui` 23, `machine/zxinfo` 24, `zx-rzx` 18, `translation` 199.
+  `ui` 23, `machine/zxinfo` 24, `zx-rzx` 18, `translation` 199.
 - `doc/`: `configuracion.json`, `plan-configuracion.md`, `plan-modulos.md`,
   `plan-nucleo-generado-jvm.md` (71 KB), `plan-nucleo-generado.md` (47 KB), `plan-nucleo-generado-modulo.md`,
   `plan-superar-zxspin.md` (30 KB), `TABLA_ALU_TESTS.md`,
@@ -40,7 +40,7 @@ to list separately what the old README claimed and the code did not have.
 - Machine classes in `machine/core/.../speccy/machine/`: `Spec48`, `Spec48Ntsc`, `Spec128`, `SpecPlus2`,
   `SpecPlus2A`, `SpecPlus3`, `SpecPlus3E`, `Pentagon` (plus `SpecPlus3Constants`, `Spec48RamInfo`). No Timex,
   Scorpion or SE class.
-- 3D sprite viewer: commits `765ac1e4d` "3d viewer" and `7d3641884` exist, but in `machine/app`, `machine/ui`
+- 3D sprite viewer: commits `765ac1e4d` "3d viewer" and `7d3641884` exist, but in `app`, `ui`
   and `machine/core` the word "sprite" only appears in prose in `ScreenEffects` and `ScreenSettings`. What is
   left of it is most likely `prototypes/sprite-inflate`; not verified.
 - `zx-rzx` has `RzxWriter.java` besides the parser and the playback: writing RZX exists at file level.
@@ -127,7 +127,7 @@ to list separately what the old README claimed and the code did not have.
 - Video: `Ula` with per-T-state contention tables, `UlaPeripheral` (partial decode) and
   `UlaFullDecodePeripheral` (Pentagon). `Display` draws each cell as the beam passes and keeps the border as a
   list of changes by beam position; flash every 16 frames. `Picture` is an `int[]` the window wraps without a
-  copy. No snow, no scanlines in core (scanlines are in `machine/ui`), no Timex modes. Floating bus per model
+  copy. No snow, no scanlines in core (scanlines are in `ui`), no Timex modes. Floating bus per model
   (`hasFloatingBus()` false on +2A/+3/Pentagon).
 - Input: `Keyboard` with the full matrix, issue 2/3 in `Machine.Config.issue2`,
   `Input.Config.recreatedSpectrum` wired. Joysticks in `Joystick.java`: Cursor, Kempston, Sinclair 1/2,
@@ -154,7 +154,7 @@ to list separately what the old README claimed and the code did not have.
   `EmulatorModule.configure()`) contributes `Peripheral`s to a `Multibinder` and optionally a configuration
   section. `Equipment` (`name()`, `open()` → `DeviceFrame`) is loaded by `ZXSpectrumDesktopApp` and becomes an
   entry of the Equipment menu. Two one-line service files per jar. `devices/all` has no sources: it depends on
-  the 22 jars so the classpath carries every service file; `machine/app` depends only on it.
+  the 22 jars so the classpath carries every service file; `app` depends only on it.
 - `Peripheral` contract: `activate(machine)`, `deactivate()`, `getPorts()`, `fitsOn(machine)`, `isWanted()`,
   `hasHardReset()`; `Pluggable`: `plugIn(connected)`, `isPluggedIn()`.
 - Window shapes in `kit`: `DriveBayFrame` (one bay per drive: a `MediaSlot` with motor LED,
@@ -174,7 +174,7 @@ to list separately what the old README claimed and the code did not have.
   on 2026-09-01 core had 263 files, 51 with Swing; 338 tests (260/16/33/29). On 2026-09-02 against the reference
   emulator: 23,572 lines of C and 47 peripheral types.
 
-### 2.4 Desktop and windows (`machine/app`, `machine/ui`, appendix A)
+### 2.4 Desktop and windows (`app`, `ui`, appendix A)
 
 - MDI: one `JFrame` (`ZXSpectrumDesktopApp`) with a `JDesktopPane`; everything else is a `JInternalFrame`.
   Several emulators at once, each `EmulatorInternalFrame` with its `EmulatorCore`, its toolbar, its status bar
@@ -182,7 +182,7 @@ to list separately what the old README claimed and the code did not have.
 - Session: main window bounds and the list of open windows in `~/.oozx/config.json`; restores EMULATOR (from
   an embedded packed snapshot, the machine comes back running), GAME_BROWSER and SNAPSHOT_HISTORY; persists
   turbo/mute/pause and applied pokes per emulator.
-- `AttachedFrame` (`machine/ui`): a satellite window clips onto a machine's window, follows it, stays in
+- `AttachedFrame` (`ui`): a satellite window clips onto a machine's window, follows it, stays in
   front, closes with it. Sticky edges of 40 px decided on mouse release, a glow line that previews the snap,
   windows sharing an edge re-share it, compact/expanded fold, a progress bar under the buttons. Tests:
   `AttachedFrameTest`, `PrinterDockingTest`, `RzxPlayerDockingTest`, `CollapseSizesTheFrameTest`,
@@ -385,8 +385,8 @@ From the old README, without backing in the code (union of the "Claimed but not 
 
 ## 5. Discrepancies between reports and how they were resolved
 
-- **Location of the app classes.** Appendix A cites them under `machine/app/.../peripherals/t/`; during the
-  session they appeared moved to `machine/app/.../speccy/desktop/` (21 files, an uncommitted move that was not
+- **Location of the app classes.** Appendix A cites them under `app/.../peripherals/t/`; during the
+  session they appeared moved to `app/.../speccy/desktop/` (21 files, an uncommitted move that was not
   in the initial `git status`). Read A's paths with that shift.
 - **RZX recording.** G says "playback & recording" (`b80110529`); A says the player is playback only; B finds
   `RzxWriter` with extend/splice/prepend modes and `goLive()` optionally recording. Resolution: writing
@@ -409,7 +409,7 @@ From the old README, without backing in the code (union of the "Claimed but not 
 ## 6. Code problems found along the way
 
 ### 6.1 Affecting the README or the build
-- `machine/app/pom.xml` line 156: the shade `mainClass` is `com.fpetrola.oozx.speccy.peripherals.t.OOSpectrumLauncher`,
+- `app/pom.xml` line 156: the shade `mainClass` is `com.fpetrola.oozx.speccy.peripherals.t.OOSpectrumLauncher`,
   and the class is in `com.fpetrola.oozx.speccy.desktop` in the working tree (uncommitted move). `java -jar`
   fails until it is updated.
 - CI on JDK 18 (`maven.yml`) while `machine/generated` compiles with 21.
@@ -470,7 +470,7 @@ From the old README, without backing in the code (union of the "Claimed but not 
   the reference emulator's real core through JNA: that is the way to measure it.
 - Everything in §4 was excluded. The Settings dialog was left out as a feature.
 - The general list compressed into "The usual, in one screen"; the distinctive things in detailed paragraphs.
-- Hero: `doc/zxenv2.gif`. Build: JDK 21+, `mvn -DskipTests install`, `java -jar machine/app/target/app-0.0.2-alu-SNAPSHOT-all.jar`.
+- Hero: `doc/zxenv2.gif`. Build: JDK 21+, `mvn -DskipTests install`, `java -jar app/target/app-0.0.2-alu-SNAPSHOT-all.jar`.
 - Credits: the reference emulator, Cristian Dinu, emuStudio (Peter Jakubčo), ZXInfo.dk, RZX Archive. GNU General Public License v3.
 - Corrections spotted on re-reading, still pending: "the twenty-two devices" in the Equipment menu (§5) and
   "a screenshot per title" (§5).
@@ -479,8 +479,8 @@ From the old README, without backing in the code (union of the "Claimed but not 
 
 # Appendices: the reports in full
 
-The agents' text as they returned it, unedited. Paths in A under `machine/app/.../peripherals/t/` are today
-`machine/app/.../speccy/desktop/` (§5).
+The agents' text as they returned it, unedited. Paths in A under `app/.../peripherals/t/` are today
+`app/.../speccy/desktop/` (§5).
 
 
 ## Appendix A. Desktop and windows (opus)
@@ -489,11 +489,11 @@ I have a complete picture. Here is the inventory.
 
 ### 1. Window model
 
-- **MDI**: one `JFrame` (`ZXSpectrumDesktopApp`) holding a `JDesktopPane`; everything else is a `JInternalFrame`. `/home/fernando/detodo/spectrum/versions/oozx/machine/app/src/main/java/com/fpetrola/oozx/speccy/peripherals/t/ZXSpectrumDesktopApp.java`
+- **MDI**: one `JFrame` (`ZXSpectrumDesktopApp`) holding a `JDesktopPane`; everything else is a `JInternalFrame`. `/home/fernando/detodo/spectrum/versions/oozx/app/src/main/java/com/fpetrola/oozx/speccy/peripherals/t/ZXSpectrumDesktopApp.java`
 - **Multiple simultaneous emulators**: yes — `createNewEmulator(...)` per instance, each cascaded by `(count*30)%400`. Each `EmulatorInternalFrame` owns its own `EmulatorCore`, toolbar, status bar and **its own machine-model combo** (per-emulator model selection), plus per-emulator screen settings and applied-pokes list. Same file.
 - **Arrange**: `Window > Cascade` (Alt+1) and `Window > Tile` (Alt+2), both reshaping all internal frames. Same file (`cascadeWindows`, `tileWindows`).
 - **Persistence across sessions**: main window bounds + list of open windows saved on close to `~/.oozx/config.json`; restores EMULATOR (from an embedded packed snapshot, so the machine comes back *running where it was*), GAME_BROWSER and SNAPSHOT_HISTORY windows. Also persists per-emulator turbo/mute/paused and applied pokes. `ZXSpectrumDesktopApp.java` (`saveOpenWindows`/`restoreOpenWindows`/`saveWindowState`), `/home/fernando/detodo/spectrum/versions/oozx/machine/core/src/main/java/com/fpetrola/oozx/speccy/config/OOZxConfiguration.java`
-- **"Attached"/docking window infrastructure** (unusual): `AttachedFrame` — a satellite window clips onto a machine's window, follows it, stays in front of it, closes with it. Sticky edges (40px), decided on mouse-release; a glow line previews the snap; windows sharing one edge re-share it; compact/expanded fold; a progress bar under the buttons. `/home/fernando/detodo/spectrum/versions/oozx/machine/ui/src/main/java/com/fpetrola/oozx/speccy/peripherals/t/AttachedFrame.java`; tests `.../app/src/test/java/com/fpetrola/oozx/speccy/peripherals/t/AttachedFrameTest.java`, `PrinterDockingTest.java`, `RzxPlayerDockingTest.java`, `CollapseSizesTheFrameTest.java`
+- **"Attached"/docking window infrastructure** (unusual): `AttachedFrame` — a satellite window clips onto a machine's window, follows it, stays in front of it, closes with it. Sticky edges (40px), decided on mouse-release; a glow line previews the snap; windows sharing one edge re-share it; compact/expanded fold; a progress bar under the buttons. `/home/fernando/detodo/spectrum/versions/oozx/ui/src/main/java/com/fpetrola/oozx/speccy/peripherals/t/AttachedFrame.java`; tests `.../app/src/test/java/com/fpetrola/oozx/speccy/peripherals/t/AttachedFrameTest.java`, `PrinterDockingTest.java`, `RzxPlayerDockingTest.java`, `CollapseSizesTheFrameTest.java`
 - **Keyboard routing**: a global `KeyEventDispatcher` sends keys to "the machine in front, or the machine the thing in front is clipped to", suppressed while a text field/combo/modal dialog has focus. `ZXSpectrumDesktopApp.typeIntoTheMachineInFront`
 
 ### 2. Menus and toolbars
@@ -502,7 +502,7 @@ All in `ZXSpectrumDesktopApp.createMenuBar/addWindowMenu/createTvMenu/createMain
 
 - **File** (Alt+F): Open… (Ctrl+O) · Recent Files submenu (items get Ctrl+1…Ctrl+0, plus "Clear Recent Files") · Save State… (Ctrl+S) · Load State… (Ctrl+L) · Quit (Ctrl+Q)
 - **Emulator** (Alt+E): New Emulator (Ctrl+N) · Open Tape… · RZX Player… · Cassette Browser (Ctrl+T) · **Equipment** submenu (populated by `ServiceLoader`) · Real Cassette (audio in)… · Joystick… · Game Browser… (Ctrl+B) · Pause/Resume (Ctrl+Space) · Toggle Turbo Mode (Ctrl+T) · Toggle Mute (Ctrl+M)
-- **Options** (Alt+O): Settings… · **TV** submenu — radio group of TV leads (RGB Monitor / Scart (RGB) / Composite Video / Aerial (RF)) + "Scan lines" checkbox. Leads from `/home/fernando/detodo/spectrum/versions/oozx/machine/ui/src/main/java/com/fpetrola/oozx/speccy/screen/TvScreen.java`
+- **Options** (Alt+O): Settings… · **TV** submenu — radio group of TV leads (RGB Monitor / Scart (RGB) / Composite Video / Aerial (RF)) + "Scan lines" checkbox. Leads from `/home/fernando/detodo/spectrum/versions/oozx/ui/src/main/java/com/fpetrola/oozx/speccy/screen/TvScreen.java`
 - **Window** (Alt+W): Close Active Window (Ctrl+W) · Close All Windows (Ctrl+Shift+W) · Cascade (Alt+1) · Tile (Alt+2) · **Look&Feel** submenu
 - **Help** (Alt+H): View README (F1) · About
 - **Main toolbar**: New Emulator · Open Game Browser · Snapshot History · Favorites · Settings
@@ -511,7 +511,7 @@ All in `ZXSpectrumDesktopApp.createMenuBar/addWindowMenu/createTvMenu/createMain
 
 ### 3. Dialogs and internal frames
 
-- **Settings dialog** (modal, Esc closes), 7 tabs — `/home/fernando/detodo/spectrum/versions/oozx/machine/app/src/main/java/com/fpetrola/oozx/speccy/peripherals/SettingsDialog.java`: Video (border, scanlines, brightness, contrast, ULA type, display filter, aspect, scaling, snow) · Audio (volume, AY on, beeper/AY volumes, stereo, sample rate, HQ beeper) · Input (keyboard layout QWERTY/AZERTY/Spanish/Russian, joystick type, keyboard issue 2/3, emulate mouse, joystick prompt) · Storage (tape speed, disk type, fast/auto/trap load, microdrive, write protect) · Machine (model, custom ROM browse, late timings, contention, hi-res) · Peripherals (IF1, IF2, printer, Kempston mouse, Fuller, Melodik, SpecDrum) · General (turbo by default, **processor implementation**, frame rate, confirm actions, embed snapshot, strict aspect). **Caveat**: only Video border/scanlines, audio volume, machine model, processor and turbo-by-default are actually wired; `setAudioOption`/`setInputOption`/`setStorageOption`/`setPeripheralOption` fall through to `MockEmulatorCore` which just prints to stdout — `/home/fernando/detodo/spectrum/versions/oozx/machine/app/src/main/java/com/fpetrola/oozx/speccy/peripherals/MockEmulatorCore.java`, `.../SpeccyEmulatorCore.java`
+- **Settings dialog** (modal, Esc closes), 7 tabs — `/home/fernando/detodo/spectrum/versions/oozx/app/src/main/java/com/fpetrola/oozx/speccy/peripherals/SettingsDialog.java`: Video (border, scanlines, brightness, contrast, ULA type, display filter, aspect, scaling, snow) · Audio (volume, AY on, beeper/AY volumes, stereo, sample rate, HQ beeper) · Input (keyboard layout QWERTY/AZERTY/Spanish/Russian, joystick type, keyboard issue 2/3, emulate mouse, joystick prompt) · Storage (tape speed, disk type, fast/auto/trap load, microdrive, write protect) · Machine (model, custom ROM browse, late timings, contention, hi-res) · Peripherals (IF1, IF2, printer, Kempston mouse, Fuller, Melodik, SpecDrum) · General (turbo by default, **processor implementation**, frame rate, confirm actions, embed snapshot, strict aspect). **Caveat**: only Video border/scanlines, audio volume, machine model, processor and turbo-by-default are actually wired; `setAudioOption`/`setInputOption`/`setStorageOption`/`setPeripheralOption` fall through to `MockEmulatorCore` which just prints to stdout — `/home/fernando/detodo/spectrum/versions/oozx/app/src/main/java/com/fpetrola/oozx/speccy/peripherals/MockEmulatorCore.java`, `.../SpeccyEmulatorCore.java`
 - **Game Browser** (internal frame): search field + Search button, server-side Machine and Genre filters, client-side "RZX", "Map", "Loadable" checkboxes, lazy-loaded screenshot thumbnails, per-row right-click menu: Load Game (submenu of machines, incl. "As the file says"), Load Version, Play Recording (list of RZX options), View Details, Add to Favorites, Download. `.../t/GameBrowserInternalFrame.java`
 - **Game Details dialog**: cover, star Rating panel, Status and Quick Info panels; tabs **General, Technical, Publishers, Authors, Description, Screenshots, Game map, Releases, Downloads**; Emulation Options (model, speed); buttons Play Game / Download / Open Link / Close; a "Search Another Game" panel. `.../t/GameDetailsDialog.java`
 - **Snapshot History**: table, double-click to load, Load / Remove from History / Clear All, right-click "View Details" (queries ZXInfo). `.../t/SnapshotHistoryInternalFrame.java`
@@ -628,7 +628,7 @@ Scope covered: `machine/core/src/main/java` (177 files), `machine/spectrum/src/m
 
 ### Peripheral inventory — `machine/devices`
 
-Evidence base: `machine/devices/pom.xml` (parent, lists 25 submodules), each module's `pom.xml`, `src/main/java/**/*.java`, `src/main/resources/META-INF/services/*`, `machine/core/.../devices/Extension.java`, `machine/devices/kit/.../{Equipment,DeviceFrame,DriveBayFrame,IdeBayFrame,DacFrame,MediaSlot}.java`, `machine/app/.../ZXSpectrumDesktopApp.java`, `doc/plan-modulos.md`.
+Evidence base: `machine/devices/pom.xml` (parent, lists 25 submodules), each module's `pom.xml`, `src/main/java/**/*.java`, `src/main/resources/META-INF/services/*`, `machine/core/.../devices/Extension.java`, `machine/devices/kit/.../{Equipment,DeviceFrame,DriveBayFrame,IdeBayFrame,DacFrame,MediaSlot}.java`, `app/.../ZXSpectrumDesktopApp.java`, `doc/plan-modulos.md`.
 
 ### 1. The 22 peripheral modules
 
@@ -674,7 +674,7 @@ Two independent `ServiceLoader` lookups, no central registry:
 - **`Equipment`** (`machine/devices/kit/.../Equipment.java`) — methods: `name()`, `open()` (returns a `DeviceFrame<?>`). Loaded and sorted by name in `ZXSpectrumDesktopApp` (`ServiceLoader.load(Equipment.class)...`, line 2309) and turned 1:1 into the desktop's "Equipment" `JMenu` items (line 1097).
 - A `Peripheral` must implement: `activate(machine)`, `deactivate()`, `getPorts()`, `fitsOn(machine)`, `isWanted()`, `hasHardReset()`; a pluggable one also implements `Pluggable`: `plugIn(connected)`, `isPluggedIn()` (usually inherited from `PluggablePeripheral`).
 - Wiring is two one-line text files per jar: `src/main/resources/META-INF/services/com.fpetrola.oozx.speccy.devices.{Extension,Equipment}`.
-- **`devices/all`**: a jar with no source of its own, depending on all 22 peripheral jars, so the classpath carries every service file; `machine/app` depends only on `devices-all` and names no device.
+- **`devices/all`**: a jar with no source of its own, depending on all 22 peripheral jars, so the classpath carries every service file; `app` depends only on `devices-all` and names no device.
 
 ### 3. Minimum to add a peripheral
 - Implement `Peripheral` (+ `Pluggable`/`PluggablePeripheral` if it's plugged/unplugged at runtime).
@@ -701,15 +701,15 @@ Rule: "not how much a peripheral knows, but who knows whom" — a peripheral may
 
 ### ZXInfo Integration — Code Inventory
 
-**Scope read:** all 23 files in `machine/zxinfo/src/main/java/com/fpetrola/oozx/api/`, its one test (`ScreenFromTheApiTest.java`), `machine/zxinfo/pom.xml` (no resources dir exists), and the callers in `machine/app` (`GameBrowserInternalFrame`, `GameDetailsDialog`, `DownloadViewerDialog`, `GameNotFoundDialog`, `SpeccyEmulatorCore`, `ZXSpectrumDesktopApp`, `OOSpectrumLauncher`) plus supporting classes in `machine/core` (`DownloadAndUnzip`, `RzxOption`, `TapeHardware`, `PokesManager`, `OOZxConfiguration`, `EmulatorModule`).
+**Scope read:** all 23 files in `machine/zxinfo/src/main/java/com/fpetrola/oozx/api/`, its one test (`ScreenFromTheApiTest.java`), `machine/zxinfo/pom.xml` (no resources dir exists), and the callers in `app` (`GameBrowserInternalFrame`, `GameDetailsDialog`, `DownloadViewerDialog`, `GameNotFoundDialog`, `SpeccyEmulatorCore`, `ZXSpectrumDesktopApp`, `OOSpectrumLauncher`) plus supporting classes in `machine/core` (`DownloadAndUnzip`, `RzxOption`, `TapeHardware`, `PokesManager`, `OOZxConfiguration`, `EmulatorModule`).
 
 ### 1. Endpoints & base URL
 Base URL `https://api.zxinfo.dk`, all under `/v3` (`ZxInfoApiHandler.java:29`, `ZxInfoClient.java:27`).
 - `GET /v3/search` — ~19 optional filters (`ZxInfoClient.java:40-63`); the app only ever supplies `query`+`machinetype`+`genretype`, fixed `size=150`, `mode=compact` (`ZxInfoApiHandler.java:45-50`).
 - `GET /v3/games/{id}?mode=full` — full detail (`fetchGameDetails`).
 - `GET /v3/metadata/` — facet counts (machinetypes/genretypes/features); only machinetypes+genretypes are used, to fill the two filter combos (`GameBrowserInternalFrame.java:164-189`).
-- `GET /v3/suggest/{term}`, `/suggest/author/{term}`, `/suggest/publisher/{term}` — implemented but **never called** anywhere in `machine/app`.
-- `GET /v3/filecheck/{hash}` — MD5/SHA512 lookup, wrapped by `identifyFile()`, also **never called** from `machine/app`.
+- `GET /v3/suggest/{term}`, `/suggest/author/{term}`, `/suggest/publisher/{term}` — implemented but **never called** anywhere in `app`.
+- `GET /v3/filecheck/{hash}` — MD5/SHA512 lookup, wrapped by `identifyFile()`, also **never called** from `app`.
 - No separate screenshot/cover endpoint: image URLs arrive embedded in the search/game JSON (`screens[].url`/`.scrUrl`/`.filename`) and are turned into absolute URLs by hand across `worldofspectrum.net`, `zxinfo.dk/media`, `spectrumcomputing.co.uk` (`GameBrowserInternalFrame.getFileURL`).
 
 ### 2. Data fetched
@@ -739,7 +739,7 @@ No "recently viewed on ZXInfo" / play-history tied to ZXInfo ids.
 - The method doing the real (non-mock) ZXInfo search call is still named `createMockResults` (`GameBrowserInternalFrame.java:390`).
 - Rating stars comment says "Convert 0-100 to 0-5" but the code only does `Math.round(gameDetail.score)`, no division (`GameDetailsDialog.java:282-286`).
 - RZX recordings are merged from two independent, non-overlapping catalogues (ZXDB's `additionalDownloads` + a local `RzxArchive` keyed by numeric id) — see `RzxOption.java` javadoc (26 in both, 15 ZXDB-only, 108 archive-only).
-- Classes like `GameSearchResult`, `GameBrowserListener`, `DownloadAndUnzip`, `RzxOption` live in `machine/app`/`machine/core`, not `machine/zxinfo`, despite the module's own pom stating "the emulator does not know it exists".
+- Classes like `GameSearchResult`, `GameBrowserListener`, `DownloadAndUnzip`, `RzxOption` live in `app`/`machine/core`, not `machine/zxinfo`, despite the module's own pom stating "the emulator does not know it exists".
 
 ### 6. Claimed but not found (root `README.md`, "Game Browser & Library")
 - "Real-time game search with instant results" — no type-ahead; Enter/click only, `/suggest` unused.
@@ -888,7 +888,7 @@ The surgical-per-layer mechanism, from `doc/plan-superar-zxspin.md` §1: the ULA
 ### 6. Caveats the docs state themselves
 
 - **No measurement of the reference emulator or of ZXSpin exists in this repo.** The opening line of `doc/plan-superar-zxspin.md` ("corre a la velocidad del emulador de referencia. ZXSpin corre un 20 % más rápido que él") is a premise. The three "ventaja sobre la referencia" claims are reasoned from the reference emulator's C source; one of the three (dirty-per-cell) was afterwards discarded as not worth doing.
-- **The `Where` harness that produced every §0–§7 number is not in the repository** — the doc says "hoy en el scratchpad de la sesión" and that it "va a `machine/app/src/test`"; no `Where*.java` exists. `RzxCoreMeasurement` and `LoopCoreMeasurement` exist and are gated on `-Doozx.measure=true`.
+- **The `Where` harness that produced every §0–§7 number is not in the repository** — the doc says "hoy en el scratchpad de la sesión" and that it "va a `app/src/test`"; no `Where*.java` exists. `RzxCoreMeasurement` and `LoopCoreMeasurement` exist and are gated on `-Doozx.measure=true`.
 - **Step C (fetch and executor) is not done.** The generator therefore carries three debts: repeated reads of an operand byte count as one (`MemoryForOpcodes` semantics), fetch wrappers are inlined as part of the graph, and the frame is hand-written (~60 lines).
 - **Three harnesses gave three different answers to the same change**: RZX said −13 %, the idle-ROM loop said nothing, the machine loop with a game said +10 %. "El que vale es el último, porque es lo que la app hace." The third block of `RzxCoreMeasurement` (own loop after `release()`) "nunca funcionó: también en el commit viejo se cuelga a los 60 s".
 - **Everything measured before pinning to a P-core carries ±12 %.** "Cualquier número de este documento tomado antes de esto tiene ±12 % encima. Lo que sobrevive es lo que se midió intercalado muchas veces con diferencias grandes: el 4,5× del núcleo generado y el 14 % del `GROUP_SHIFT` 3."
@@ -961,7 +961,7 @@ Read the full `git log --format='%ad %h %s' --date=short --reverse` (1389 commit
 - **2025-11** (221 commits): Sound (AY8912 + blip-buffer), UI polish (mute, window state, z-order, shortcuts, look-and-feel), snapshot save/load, a Pokes/Cheats system, and early game-details UI.
 - **2025-12** (61 commits): Core ALU/instruction consolidation only (translation internals); then an 8-month gap.
 - **2026-08** (183 commits): Single "jni" commit on the 11th; from the 27th, a rapid, richly-documented sprint — Guice DI rewrite, ZXInfo-backed game browser, RZX playback/recording, cassette browser, display pipeline (xBRZ/scanlines/blur/named presets), a whimsical 3D sprite viewer, docking tool windows, Pentagon machine, 128K/+3 stereo sound, +3 disk controller turned on.
-- **2026-09** (208 commits through the 6th): ZX Printer, Kempston Mouse, real-cassette-via-soundcard input, session save, gamepad support, a module-boundary split (machine/ui, machine/app, machine/devices); then a generated/fast Z80 core with a heavily-measured performance diary; a one-sweep addition of most historical expansion hardware (Interface 1/2, Multiface, +D, DISCiPLE, Beta 128, Opus Discovery, Didaktik, DivIDE/ZXATASP/ZXCF/DivMMC/ZXMMC, Covox/SpecDrum/Fuller); settings-file overhaul; final removal of dead stubs.
+- **2026-09** (208 commits through the 6th): ZX Printer, Kempston Mouse, real-cassette-via-soundcard input, session save, gamepad support, a module-boundary split (ui, app, machine/devices); then a generated/fast Z80 core with a heavily-measured performance diary; a one-sweep addition of most historical expansion hardware (Interface 1/2, Multiface, +D, DISCiPLE, Beta 128, Opus Discovery, Didaktik, DivIDE/ZXATASP/ZXCF/DivMMC/ZXMMC, Covox/SpecDrum/Fuller); settings-file overhaul; final removal of dead stubs.
 
 ### 2. User-visible features (deduplicated)
 

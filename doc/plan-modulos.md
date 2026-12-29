@@ -98,17 +98,17 @@ machine/base       emulación, contratos de dispositivo, roles de máquina, el b
                    y el hardware propio de cada máquina (pagers, FDC, ULA, el AY de una 128).
                    Sin Swing: corre headless, que es lo que quieren los tests y el core libretro.
 
-machine/ui         infraestructura de ventanas: AttachedFrame, los helpers de iconos,
+ui         infraestructura de ventanas: AttachedFrame, los helpers de iconos,
                    los componentes de pantalla.  → depende de base
 
 machine/devices    los periféricos opcionales: impresora, mouse, Melodik, Kempston…
                    cada uno con su modelo y su vista.  → depende de base y de ui
 
-machine/app        el escritorio, los menús, el launcher, main().
+app        el escritorio, los menús, el launcher, main().
                    → depende de base + ui + devices, y los descubre por ServiceLoader
 ```
 
-### Por qué existe `machine/ui`
+### Por qué existe `ui`
 
 Es la pieza que permite que un periférico traiga su propia ventana. Si `AttachedFrame` se queda en
 la aplicación, la ventana de la impresora tiene que vivir ahí, y entonces el periférico no es
@@ -137,7 +137,7 @@ Cada uno deja el gate verde y se commitea solo.
 de emulación importa Swing ni el escritorio, y ningún tipo que lleve la base arrastra uno. Se
 verifica con un grep, sin escribir un pom.
 
-**2. `machine/ui`. HECHO.** 19 archivos: `AttachedFrame`, los cargadores de iconos, y todo lo que
+**2. `ui`. HECHO.** 19 archivos: `AttachedFrame`, los cargadores de iconos, y todo lo que
 dibuja la pantalla (`speccy/screen/*`, `TvScreen`, `SpeccyScreen`, `SpectrumPanel`). No depende de
 nada del emulador, que es lo que sostiene el orden de capas.
 
@@ -152,9 +152,9 @@ Dos cosas tuvieron que cambiar para que pudiera decir eso:
 
 `ScrollPane` se volvió a core en el camino: necesita una galería, así que no era infraestructura.
 
-**3. `machine/app`. HECHO.** 38 archivos: el escritorio y sus ventanas, el launcher, la sesión de
+**3. `app`. HECHO.** 38 archivos: el escritorio y sus ventanas, el launcher, la sesión de
 RZX, el core que maneja una ventana, el diálogo de settings. Lo que queda en `machine/core` es un
-emulador — sin dependencia a `machine/ui`, y con **un solo archivo que dibuja algo**, el papel de
+emulador — sin dependencia a `ui`, y con **un solo archivo que dibuja algo**, el papel de
 la impresora, que se va en el paso 4.
 
 Tres cosas hubo que resolver, y cada una dice dónde está la línea:

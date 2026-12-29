@@ -87,7 +87,7 @@ translator works, but it puts the two under one sentence.
 
 ## Where to start reading
 
-`emulator/src/main/java/com/fpetrola/z80/`: the instructions, the decoder's tables, the registers. Then
+In [oozx-plugins](https://github.com/fpetrola/oozx-plugins), `emulator/src/main/java/com/fpetrola/z80/`: the instructions, the decoder's tables, the registers. Then
 `machine/core/src/main/java/com/fpetrola/oozx/Speccy.java`, which is where a machine is put together. What
 each module owns is on [Building from source](Building-from-source), and the rules all of it is held to are
 on [The rules of the code](The-rules-of-the-code).
