@@ -1,6 +1,6 @@
 # Fase 6: oozx sin emulador (plan)
 
-**Estado: pedido por Fernando el 2026-12-28 para otro día. No empezar sin que él lo diga.** Va antes de publicar la 0.2.0.
+**Estado: empezada el 2026-12-29 por la parte B, en copias.** La 0.2.0 salió antes.
 
 ## Parte A: oozx arranca y sirve sin ningún emulador
 
