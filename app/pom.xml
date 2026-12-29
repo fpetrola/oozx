@@ -38,7 +38,7 @@
         <dependency>
             <groupId>com.github.fpetrola.plugdesk</groupId>
             <artifactId>plugdesk-standard</artifactId>
-            <version>0.1.12</version>
+            <version>0.1.13</version>
         </dependency>
         <dependency>
             <groupId>com.github.fpetrola.oozx</groupId>
@@ -109,6 +109,29 @@
                             <excludes>
                                 <exclude>META-INF/services/com.fpetrola.oozx.speccy.modules.snapshot.SnapshotFormat</exclude>
                             </excludes>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Bundling takes what is in the local repository, and without the emulator there the jar looks as good. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <id>the-emulator-is-bundled</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <evaluateBeanshell>
+                                    <condition>"${crystal.bundleGroupId}".isEmpty() || new java.io.File("${settings.localRepository}/com/github/fpetrola/oozx/oozx-emulator/${project.version}/oozx-emulator-${project.version}.jar").isFile()</condition>
+                                    <message>The emulator is not in the local repository, so this jar would come without it: build oozx-plugins first (mvn install), or build the desk alone with -Dcrystal.bundleGroupId=</message>
+                                </evaluateBeanshell>
+                            </rules>
                         </configuration>
                     </execution>
                 </executions>

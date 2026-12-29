@@ -19,6 +19,11 @@ package com.fpetrola.oozx.speccy.desktop;
 
 import com.fpetrola.oozx.speccy.config.OOZxConfiguration.WindowState;
 
+import javax.swing.JInternalFrame;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+
 /** What a desk does with the windows it has from one start to the next. None is lost on the way: each is open, or kept. */
 interface DeskSession {
 
@@ -33,6 +38,9 @@ interface DeskSession {
 
   /** Every window there is, for the next start; unless they are still coming back, when what was written stays. */
   void write();
+
+  /** Writes every window, lets that close what it will, and keeps what it closed to come back. */
+  void putAway(Consumer<Map<JInternalFrame, List<WindowState>>> closing);
 
   /** Every machine that can be written, written and closed, and what brings them back. */
   Runnable putMachinesAway();

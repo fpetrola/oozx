@@ -19,7 +19,6 @@ package com.fpetrola.oozx.speccy.desktop;
 
 import com.fpetrola.oozx.games.Shelf;
 import com.fpetrola.oozx.games.TheGame;
-import com.fpetrola.oozx.plugins.BesideTheGame;
 import com.fpetrola.oozx.speccy.config.OOZxConfiguration;
 import com.fpetrola.oozx.speccy.config.OOZxConfiguration.WindowState;
 import com.fpetrola.oozx.speccy.devices.*;
@@ -47,13 +46,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CancellationException;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import static dev.plugdesk.desk.Widgets.loadIcon;
 
 public class ZXSpectrumDesktopApp extends JPanel implements Desk {
-  /** Whatever runs the machines; the desk knows nothing else of them. */
-  private final Emulator emulator;
+  private final DeskEmulator emulator;
   /** The windows of the desk, free inside it, and the desk that offers what the menus and the bar have. */
   private dev.plugdesk.desk.Mdi mdi;
   private JDesktopPane desktop;
@@ -85,7 +84,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
   @Override
   public void open(String path) {
     String name = DownloadAndUnzip.nameOf(path);
-    decided("Could not open " + name + ".", () -> chosen(name, path), emulator::openChosen);
+    decided("Could not open " + name + ".", () -> chosen(name, path), emulator()::openChosen);
   }
 
   /**
@@ -113,8 +112,12 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
   }
 
   ZXSpectrumDesktopApp(Emulator emulator) {
+    this(() -> emulator);
+  }
+
+  ZXSpectrumDesktopApp(Supplier<Emulator> installed) {
     super(new BorderLayout());
-    this.emulator = emulator;
+    this.emulator = new EmulatorOfTheDesk(this, kept, () -> workbench.changed(), installed);
     this.config = dev.plugdesk.app.Configuration.shared().of(OOZxConfiguration.class);
     // One place for the keyboard, rather than one per emulator window: which machine is being
     // typed into is a question about this desktop, not about any one of the machines on it.
@@ -122,7 +125,6 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
         .addKeyEventDispatcher(this::typeIntoTheMachineInFront);
     // What the windows that are found ask of whoever put them on the screen: this desk.
     Desk.isRunBy(this);
-    WhatIsMissing.answering(Stream.concat(emulator.answers().stream(), Stream.of(BesideTheGame.class, Session.class)).toList());
     stopsThePersonWhenSomethingIsMissing();
     whatThereIs();
     adoptWhatTheBaseKeepsNow();
@@ -132,16 +134,14 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
     // Made after the saved look is on: a pane takes its look from whoever is on when it is made.
     mdi = new dev.plugdesk.desk.Mdi();
     desktop = mdi.area();
-    emulator.start();
+    emulator.follow();
     whatIsOffered();
   }
 
   private void whatIsOffered() {
     // The menus and the bar are what is offered: this desk's own, the plugins' windows, and what
     // the plugins that are not here would bring, each where its kind goes.
-    List<Class<?>> kinds = Stream.of(Stream.of(Explains.class, DeskEquipment.class), emulator.offeredKinds().stream(),
-        Stream.of(dev.plugdesk.desk.Look.class)).<Class<?>>flatMap(some -> some).toList();
-    offered = new dev.plugdesk.desk.Offered(kinds, null, offer -> {
+    offered = emulator.offered(offer -> {
       somethingWasPluggedIn();
       doWhatIsOffered(offer);
     });
@@ -179,7 +179,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
     }
     // A key let go always reaches the machine: pressed before a dialog opened and released in it, it stayed down.
     if (somebodyIsWriting() && event.getID() != KeyEvent.KEY_RELEASED) return false;
-    return emulator.machineBeingUsed().filter(machine -> {
+    return emulator().machineBeingUsed().filter(machine -> {
       KeyListener keys = machine.keys();
       if (keys == null) return false;
       switch (event.getID()) {
@@ -236,7 +236,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
   /** Every window open, written down for the next start to find it as it was, whichever way the desk closes. */
   public void keepTheSession() {
     kept.write();
-    emulator.closing();
+    emulator().closing();
   }
 
   private static final String PLUGINS = "Plugins";
@@ -247,7 +247,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
         new Offering("File/Open...", "ctrl O", 100, this::openFile),
         new Offering("File/Quit", "ctrl Q", 400, () -> dev.plugdesk.desk.DeskWindow.close(this))));
     offers.addAll(recentFiles());
-    offers.addAll(emulator.menus(offered));
+    offers.addAll(emulator().menus(offered));
     offers.add(pluginsWindow);
     offers.addAll(screens());
     return offers;
@@ -275,7 +275,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
    */
   private void doWhatIsOffered(dev.crystal.plugins.api.Offer offer) {
     workbench.offered().stream().filter(one -> offer.extension().equals(one.offeredBy())).findFirst().ifPresent(workbench::choose);
-    emulator.use(offer.extension());
+    emulator().use(offer.extension());
   }
 
   /** The kinds of television a machine is shown on, and its scan lines. */
@@ -331,7 +331,7 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
     config.setScreenDefaults(defaults);
     config.save();
     ScreenSettings.setDefaults(defaults);
-    emulator.screenChanged(key, value);
+    emulator().screenChanged(key, value);
   }
 
   private String screenDefault(String key, String fallback) {
@@ -358,14 +358,14 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
     String path = workbench.nameOf(mdi.shownIn(window));
     if (path != null) return path.equals(pluginsWindow.path()) ? PLUGINS
         : deskWindows().filter(kind -> kind.path().equals(path)).findFirst().map(DeskEquipment::name).orElse(path);
-    return emulator.nameOf(window).orElse(null);
+    return emulator().nameOf(window).orElse(null);
   }
 
   @Override
   public Optional<JInternalFrame> window(String name) {
     String path = PLUGINS.equals(name) ? pluginsWindow.path()
         : deskWindows().filter(kind -> kind.name().equals(name)).findFirst().map(DeskEquipment::path).orElse(name);
-    return workbench.window(path).map(mdi::frameOf).or(() -> emulator.window(name));
+    return workbench.window(path).map(mdi::frameOf).or(() -> emulator().window(name));
   }
 
   private Stream<DeskEquipment> deskWindows() {
@@ -374,12 +374,12 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
 
   @Override
   public EmulatorCore coreOf(java.awt.Component window) {
-    return emulator.coreOf(window).orElse(null);
+    return emulator().coreOf(window).orElse(null);
   }
 
   @Override
   public Emulator emulator() {
-    return emulator;
+    return emulator.current();
   }
 
   @Override
@@ -539,14 +539,13 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
       .onChange(() -> javax.swing.SwingUtilities.invokeLater(this::somethingWasPluggedIn));
 
   {
-    Plugins.whenHeld(leaving -> kept.putMachinesAway());
     Plugins.whenCatalogArrives(() -> SwingUtilities.invokeLater(() -> offered.look(workbench::changed)));
   }
 
   /** Said once the folder changed: the menus offer what is there now, and only that. */
   public void somethingWasPluggedIn() {
     whatThereIs();
-    emulator.plugged();
+    emulator.follow();
     workbench.changed();
     kept.again();
     // What could not be done before may be done now, so it is worth saying again if it is not.
@@ -562,14 +561,15 @@ public class ZXSpectrumDesktopApp extends JPanel implements Desk {
   @Override
   public List<WindowState> bringBack(Session session, List<WindowState> kept) {
     List<WindowState> packed = kept.stream().filter(state -> config.getSnapshot(state.getSnapshotId()) != null).toList();
-    List<WindowState> shut = packed.stream().filter(state -> !reopenPacked(state)).toList();
-    return Stream.concat(shut.stream(),
-        Desk.super.bringBack(session, kept.stream().filter(state -> !packed.contains(state)).toList()).stream()).toList();
+    List<WindowState> shut = kept.stream().filter(state -> packed.contains(state) ? !reopenPacked(state)
+        : emulator.isMissing() && state.getFilePath() != null).toList();
+    return Stream.concat(shut.stream(), Desk.super.bringBack(session,
+        kept.stream().filter(state -> !packed.contains(state) && !shut.contains(state)).toList()).stream()).toList();
   }
 
   /** A machine kept in the configuration itself goes back where it was; false where nothing here reopens it. */
   private boolean reopenPacked(OOZxConfiguration.WindowState windowState) {
-    Optional<? extends JInternalFrame> reopened = emulator.reopen(windowState);
+    Optional<? extends JInternalFrame> reopened = emulator().reopen(windowState);
     reopened.filter(window -> windowState.getWidth() > 0).ifPresent(window ->
         window.setBounds(windowState.getX(), windowState.getY(), windowState.getWidth(), windowState.getHeight()));
     return reopened.isPresent();

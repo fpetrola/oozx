@@ -35,9 +35,8 @@ public class OOSpectrumLauncher {
 
   /** The desk, and on it the files it was started with: a double click on a tape starts this with that tape. */
   private void init(String... toOpen) {
-    Emulator emulator = Plugins.found(Emulator.class).stream().findFirst().orElse(Emulator.NONE);
-    emulator.asksThePerson();
-    ZXSpectrumDesktopApp desk = new ZXSpectrumDesktopApp(emulator);
+    ZXSpectrumDesktopApp desk = new ZXSpectrumDesktopApp(
+        () -> Plugins.found(Emulator.class).stream().peek(Emulator::asksThePerson).findFirst().orElse(Emulator.NONE));
     inItsWindow(desk, toOpen);
   }
 

@@ -186,3 +186,6 @@ igual con las dos formas y se hacen ya.
   4. falla `ShelvesTest.itsOwnerIsToldWhichAreGoingToBeSeenBeforeTheirCardsAreAskedFor` en plugdesk: ver si ya fallaba;
   5. sin probar: File > Open, Recent Files, doble clic en el buscador, arrastre;
   6. revisar si las líneas netas se pueden bajar.
+- **Parte A commiteada en los dos `main` (2026-12-29), sin subir.** Fernando: "trata de terminar, si tenés que sacar algo sacá los tests visuales". cerco verde en los dos; tests: oozx 170, plugins tocados sin fallas. Punto 1 resuelto (`MachineSession.NONE.loses` avisa); punto 4: `ShelvesTest` pasa 3 de 3, falló por carga. Quedan para después: filas "failed" viejas y "removed on next start" en el panel Plugins, y probar en pantalla File > Open, Recent Files, doble clic y arrastre sin emulador.
+- **Orden para subir:** plugdesk 0.1.13 (commit y etiqueta desde `plugdesk-ventana`) y recién después `git push` de oozx. Plugins no se sube hasta la 0.2.1.
+- **IntelliJ:** para usar oozx con sus plugins, `OOSpectrumLauncher` del proyecto `oozx`; la de `oozx-plugins` corre sin carga de plugins, para depurar.

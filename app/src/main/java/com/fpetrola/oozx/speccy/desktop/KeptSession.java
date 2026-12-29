@@ -33,9 +33,11 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * The windows of a desk from one start to the next. Each one kept is always either open or waiting, and only what the
@@ -125,19 +127,26 @@ class KeptSession implements DeskSession {
    */
   @Override
   public Runnable putMachinesAway() {
-    boolean was = settled;
     List<String> before = desk.configuration().getOpenWindows().stream().map(KeptSession::nameIn).toList();
-    for (JInternalFrame window : desk.backToFront())
-      desk.keep(session(), List.of(window), folder()).stream()
-          .filter(state -> state.getFilePath() != null && !before.contains(nameIn(state))).forEach(machine -> {
-            waiting.add(machine);
-            window.dispose();
-          });
+    putAway(windows -> windows.forEach((window, states) -> {
+      if (states.stream().anyMatch(state -> state.getFilePath() != null && !before.contains(nameIn(state)))) window.dispose();
+    }));
+    return this::again;
+  }
+
+  @Override
+  public void putAway(Consumer<Map<JInternalFrame, List<WindowState>>> closing) {
+    boolean was = settled;
+    Map<JInternalFrame, List<WindowState>> written = new LinkedHashMap<>();
+    desk.backToFront().forEach(window -> written.put(window, desk.keep(session(), List.of(window), folder())));
+    closing.accept(written);
+    written.forEach((window, states) -> {
+      if (window.isClosed()) waiting.addAll(states);
+    });
     write();
     settled = false;
     attendWhatTheyLeftPending();
     settled = was;
-    return this::again;
   }
 
   /**
