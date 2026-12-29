@@ -28,7 +28,7 @@
         <dependency>
             <groupId>com.github.fpetrola.plugdesk</groupId>
             <artifactId>plugdesk-desk</artifactId>
-            <version>0.1.11</version>
+            <version>0.1.12</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -49,7 +49,7 @@
         <dependency>
             <groupId>com.github.fpetrola.plugdesk</groupId>
             <artifactId>plugdesk-app</artifactId>
-            <version>0.1.11</version>
+            <version>0.1.12</version>
             <scope>provided</scope>
         </dependency>
         <dependency>

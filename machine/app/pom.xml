@@ -31,14 +31,14 @@
         <dependency>
             <groupId>com.github.fpetrola.crystal-plugins</groupId>
             <artifactId>framework-swing</artifactId>
-            <version>0.1.9</version>
+            <version>0.1.10</version>
         </dependency>
         <!-- What most applications want on their desk - looks, the window menu, suggestions, the bar of buttons, help,
              docks - each a plugin of plugdesk's, installed the first time like this build's own and removable. -->
         <dependency>
             <groupId>com.github.fpetrola.plugdesk</groupId>
             <artifactId>plugdesk-standard</artifactId>
-            <version>0.1.11</version>
+            <version>0.1.12</version>
         </dependency>
         <!-- The machines, needed to run and never to compile: the desk asks for them by the Emulator role. -->
         <dependency>
